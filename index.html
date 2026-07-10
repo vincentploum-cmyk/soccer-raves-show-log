@@ -12,7 +12,7 @@
 <title>Soccer Raves Show Log</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet" />
 <script>document.documentElement.classList.add('night');</script>
 <style>
   :root {
@@ -965,55 +965,11 @@
     .going-stat-value { font-size: 14px; }
   }
 
-  /* ===== Sticky bottom nav (iOS-style) ===== */
-  .mobile-bottom-nav { display: none; }
   @media (max-width: 768px) {
-    .mobile-bottom-nav {
-      display: flex;
-      position: fixed;
-      left: 10px;
-      right: 10px;
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
-      z-index: 60;
-      padding: 6px;
-      gap: 4px;
-      background: rgba(10,12,18,0.78);
-      border: 1px solid rgba(255,255,255,0.10);
-      border-radius: 22px;
-      box-shadow: 0 18px 44px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.06);
-      backdrop-filter: blur(22px) saturate(1.4);
-      -webkit-backdrop-filter: blur(22px) saturate(1.4);
-    }
-    .mb-tab {
-      flex: 1;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      padding: 8px 6px 7px;
-      border-radius: 16px;
-      background: transparent;
-      color: rgba(255,255,255,0.62);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.10em;
-      text-transform: uppercase;
-      min-height: 48px;
-      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
-    }
-    .mb-tab .mb-icon { font-size: 17px; line-height: 1; }
-    .mb-tab .mb-label { font-size: 9px; line-height: 1; }
-    .mb-tab.active { background: linear-gradient(180deg, rgba(181,255,90,0.22) 0%, rgba(181,255,90,0.10) 100%); color: #B5FF5A; box-shadow: inset 0 0 0 1px rgba(181,255,90,0.28); }
-    .mb-tab:active { transform: scale(0.96); }
-    /* Top tabs are the primary nav on mobile (bottom nav was removed) */
+    /* Top tabs are the primary nav on mobile (bottom nav was removed).
+       #root bottom padding is handled by the earlier mobile rules. */
     .top-shell .tabs { display: flex; }
-    /* Reserve room above the bottom nav */
-    #root { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 92px) !important; }
   }
-  html:not(.night) .mobile-bottom-nav { background: rgba(255,255,255,0.86); border-color: rgba(7,16,8,0.10); box-shadow: 0 18px 40px rgba(16,24,18,0.14), inset 0 1px 0 rgba(255,255,255,0.7); }
-  html:not(.night) .mb-tab { color: rgba(7,16,8,0.58); }
-  html:not(.night) .mb-tab.active { background: linear-gradient(180deg, #d6ff8a 0%, #B5FF5A 100%); color: #1a2a05; box-shadow: 0 4px 14px rgba(141,211,39,0.32); }
 
   /* ===== Day-mode card readability ===== */
   html:not(.night) .show-card { color: #071008; }
@@ -1209,7 +1165,7 @@ const photoGradient = (artist) => {
 };
 
 function ArtistPhoto({ artist, imgUrl, className, style: extraStyle }) {
-  if (imgUrl) return h('img', { src: imgUrl, alt: artist || '', className, style: { ...extraStyle, objectFit: 'cover', objectPosition: 'center top', display: 'block' } });
+  if (imgUrl) return h('img', { src: imgUrl, alt: artist || '', className, loading: 'lazy', decoding: 'async', style: { ...extraStyle, objectFit: 'cover', objectPosition: 'center top', display: 'block' } });
   return h('div', { className, style: { ...extraStyle, background: photoGradient(artist) } }, initials(artist));
 }
 
@@ -1839,10 +1795,9 @@ function Hero({ totals, nextShow, currentUser, isNight, onOpenShows, onOpenMyTic
       loop: true,
       playsInline: true,
       preload: 'metadata',
-      poster: 'Soccer.png',
+      poster: 'soccer-poster.jpg',
     },
-      h('source', { src: baseVideo, type: 'video/mp4' }),
-      h('source', { src: 'hero-header-video.mp4', type: 'video/mp4' })
+      h('source', { src: baseVideo, type: 'video/mp4' })
     ),
     fireworksVideo && h('video', {
       className: 'hero-video hero-video-fireworks',
@@ -1851,7 +1806,7 @@ function Hero({ totals, nextShow, currentUser, isNight, onOpenShows, onOpenMyTic
       loop: true,
       playsInline: true,
       preload: 'metadata',
-      poster: 'Soccer.png',
+      poster: 'soccer-poster.jpg',
       'aria-hidden': 'true',
     },
       h('source', { src: fireworksVideo, type: 'video/mp4' })
@@ -2326,7 +2281,7 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
           onClick: (e) => { e.stopPropagation(); window.open(e.currentTarget.href, '_blank', 'noopener,noreferrer'); e.preventDefault(); },
           style: { width: 'auto', flex: '0 0 auto', justifyContent: 'center', padding: '5px 10px', minHeight: 26, height: 26, borderRadius: 999, fontSize: 11, gap: 5, whiteSpace: 'nowrap', cursor: 'pointer', pointerEvents: 'auto', position: 'relative', zIndex: 2 },
         },
-          h('img', { src: 'https://www.crowdvolt.com/favicon.ico', alt: '', style: { width: 12, height: 12, pointerEvents: 'none' }, onError: e => { e.target.style.display = 'none'; } }),
+          h('img', { src: 'https://www.crowdvolt.com/favicon.ico', alt: '', loading: 'lazy', style: { width: 12, height: 12, pointerEvents: 'none' }, onError: e => { e.target.style.display = 'none'; } }),
           noTicketsOnCrowdvolt ? 'No tickets' : 'Crowdvolt',
           !noTicketsOnCrowdvolt && ticketPrice && h('span', { className: 'get-tickets-price', style: { fontSize: 10, opacity: 0.7, pointerEvents: 'none' } }, `$${Number.isInteger(ticketPrice) ? ticketPrice : ticketPrice.toFixed(2)}`),
         ),
@@ -2337,7 +2292,7 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
           onClick: (e) => { e.stopPropagation(); window.open(e.currentTarget.href, '_blank', 'noopener,noreferrer'); e.preventDefault(); },
           style: { width: 'auto', flex: '0 0 auto', justifyContent: 'center', padding: '5px 10px', minHeight: 26, height: 26, borderRadius: 999, fontSize: 11, gap: 5, whiteSpace: 'nowrap', cursor: 'pointer', pointerEvents: 'auto', position: 'relative', zIndex: 2 },
         },
-          h('img', { src: 'https://dice.fm/favicon.ico', alt: '', style: { width: 12, height: 12, pointerEvents: 'none' }, onError: e => { e.target.style.display = 'none'; } }),
+          h('img', { src: 'https://dice.fm/favicon.ico', alt: '', loading: 'lazy', style: { width: 12, height: 12, pointerEvents: 'none' }, onError: e => { e.target.style.display = 'none'; } }),
           'Dice',
           dicePrice && h('span', { className: 'get-tickets-price', style: { fontSize: 10, opacity: 0.7, pointerEvents: 'none' } }, `$${Number.isInteger(dicePrice) ? dicePrice : dicePrice.toFixed(2)}`),
         )
@@ -3506,7 +3461,7 @@ function FriendRow({ show, friendId, friends, currentUser, onOpenMedia }) {
           className: 'get-tickets-btn', href: show.crowdvolt_url, target: '_blank', rel: 'noopener noreferrer',
           onClick: e => e.stopPropagation(),
         },
-          h('img', { src: 'https://www.crowdvolt.com/favicon.ico', alt: '', onError: e => { e.target.style.display = 'none'; } }),
+          h('img', { src: 'https://www.crowdvolt.com/favicon.ico', alt: '', loading: 'lazy', onError: e => { e.target.style.display = 'none'; } }),
           'Crowdvolt',
           ticketPrice && h('span', { className: 'get-tickets-price' }, `· from $${Number.isInteger(ticketPrice) ? ticketPrice : ticketPrice.toFixed(2)} excl. fees`),
         ),
@@ -3514,7 +3469,7 @@ function FriendRow({ show, friendId, friends, currentUser, onOpenMedia }) {
           className: 'get-tickets-btn', href: show.dice_url, target: '_blank', rel: 'noopener noreferrer',
           onClick: e => e.stopPropagation(),
         },
-          h('img', { src: 'https://dice.fm/favicon.ico', alt: '', onError: e => { e.target.style.display = 'none'; } }),
+          h('img', { src: 'https://dice.fm/favicon.ico', alt: '', loading: 'lazy', onError: e => { e.target.style.display = 'none'; } }),
           'Dice',
           dicePrice && h('span', { className: 'get-tickets-price' }, `· from $${Number.isInteger(dicePrice) ? dicePrice : dicePrice.toFixed(2)}`),
         ),

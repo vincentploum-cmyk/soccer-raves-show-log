@@ -28,6 +28,7 @@ export default async function handler(req, res) {
       return res.status(403).json({ error: 'Sheet is not public. In Google Sheets, click Share → General access → "Anyone with the link can view".' });
     }
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
     return res.status(200).send(text);
   } catch (err) {
     return res.status(500).json({ error: err.message });
