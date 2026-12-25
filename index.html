@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="color-scheme" content="dark" />
 <meta name="supported-color-schemes" content="dark" />
-<meta name="theme-color" content="#07070d" />
+<meta name="theme-color" content="#10172b" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
@@ -1179,13 +1179,342 @@
     .rave-builder-panel .modal-title { display: none; }
     .rave-viewer { align-items: center; }
   }
+  /* Feed-first layout. Kept last to override the legacy hero/mobile cascade. */
+  :root, html.night { --bg: #10172b; --html-bg: #10172b; --surface: #19223a; --text-2: #bac2d7; --text-3: #929db8; --lime: #ff8dbc; }
+  body { background: #10172b; }
+  .bg-pattern, body::before { display: none; }
+  #root { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)) !important; }
+  .feed-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; padding: 8px 0; }
+  .feed-brand { color: #ff8dbc; font: 800 clamp(26px, 4vw, 40px)/1.05 'Bricolage Grotesque', sans-serif; letter-spacing: -.04em; }
+  .feed-tagline { color: var(--text-2); font-size: 13px; margin-top: 6px; }
+  .feed-header-count { color: var(--text-2); font-size: 12px; text-align: right; }
+  .primary-btn, html.night .user-picker-new, .my-tickets-pill.active { background: #ff8dbc !important; border-color: #ff8dbc; color: #172036; box-shadow: none; }
+  .show-card.upcoming::before, .modal::before { background: #ff8dbc; }
+  html.night .show-card { background: #19223a !important; box-shadow: none !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .show-card::after { content: none; }
+  .show-card-body { padding-right: 108px; }
+  .show-title, .show-note, .friend-row-title, .friend-row-sub, .profile-card-name, .modal-title, .modal-sub { overflow-wrap: anywhere; }
+  .show-title { line-height: 1.2; }
+  .venue-link { white-space: normal; line-height: 1.35; overflow-wrap: anywhere; }
+  .venue-link svg { flex-shrink: 0; }
+  .chip { overflow-wrap: anywhere; text-align: left; }
+  .chip-count { flex-shrink: 0; }
+  .filter-summary { color: var(--text-2); font-size: 12px; line-height: 1.5; }
+  .filter-reset { text-decoration: underline; color: #ff8dbc; padding: 8px; }
+  .shows-toolbar-row { align-items: flex-start; }
+  .shows-toolbar-row > .roster-shell-compact { flex: 1; height: auto; display: block; padding: 0; border: 0; }
+  .roster-shell-compact .profile-preview { width: 100%; margin-bottom: 0; flex-wrap: wrap; }
+  .roster-shell-compact .profile-preview > div { min-width: 80px; }
+  .filter-toolbar { flex-wrap: nowrap; }
+  .filter-panel { box-shadow: none; }
+  button, a, input, select, textarea { touch-action: manipulation; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #ff8dbc; outline-offset: 3px; }
+  button:disabled { cursor: default; opacity: .55; }
+  .modal { color: #172036; overscroll-behavior: contain; scroll-padding-block: 20px; overflow-wrap: anywhere; }
+  .modal-overlay { top: var(--viewport-top, 0px); height: var(--viewport-height, 100dvh); bottom: auto; padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+  .modal { max-height: 100%; }
+  .field, .modal input, .modal select, .modal textarea { min-width: 0; max-width: 100%; }
+  .modal input[type=checkbox] { appearance: auto; -webkit-appearance: checkbox; accent-color: #b52665; flex-shrink: 0; }
+  .save-feedback { font-size: 13px; line-height: 1.5; padding: 10px 12px; margin-bottom: 14px; border-radius: 10px; background: #fff0f4; color: #952247; }
+  .toast { max-width: calc(100vw - 24px); width: max-content; border-radius: 14px; overflow-wrap: anywhere; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  @media (max-width: 768px) {
+    #root { padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+    .feed-header { gap: 8px; }
+    .feed-header-count { max-width: 80px; }
+    .top-shell { margin-bottom: 8px; }
+    .user-picker { flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
+    .user-picker-main { flex: 1 1 160px; }
+    .user-picker-actions { height: auto; flex: 1 1 auto; justify-content: flex-start; align-self: center; }
+    .user-picker select { width: 100%; max-width: 100%; min-height: 44px; height: 44px; font-size: 16px; padding: 8px 12px; }
+    .user-picker-stack { width: 0; }
+    .my-tickets-pill, .user-picker-edit, .user-picker-new { min-height: 44px; height: auto; }
+    .user-picker-edit { min-width: 44px; justify-content: center; }
+    .roster-shell-compact .roster-picker select, input, select, textarea, .modal textarea { font-size: 16px !important; }
+    .filter-panel select { flex: 1 1 100%; width: 100% !important; min-height: 44px; }
+    .filter-toolbar .primary-btn { flex: 1 1 50% !important; width: auto; }
+    .filter-toolbar .ghost-btn { flex: 1 1 50% !important; padding-inline: 8px; }
+    button, .get-tickets-btn, .venue-link { min-height: 44px; }
+    .show-card { padding: 14px; border-radius: 18px; }
+    .artist-row { gap: 12px; }
+    .artist-photo { width: 76px !important; height: 76px !important; border-radius: 12px; font-size: 22px; box-shadow: none; }
+    .show-card-body { padding-right: 0; display: block; }
+    .show-card-main { display: block; }
+    .show-title { font-size: 20px; margin-top: 5px; }
+    .show-meta { font-size: 10px; letter-spacing: .04em; line-height: 1.5; }
+    .show-card-top > span:first-child { padding: 0; background: none; }
+    .show-time { font-size: 11px; line-height: 1.5; letter-spacing: 0; margin: 6px 0 0; }
+    .venue-link { font-size: 13px; margin-top: 2px; }
+    .show-note { font-size: 12px; margin-top: 4px; }
+    .show-card .going-stat-wrap { position: static !important; align-items: flex-start !important; margin-top: 8px !important; }
+    html.night .going-stat { padding: 8px 10px; box-shadow: none !important; border-color: #6d4769 !important; background: #25273e !important; }
+    .going-stat-value { font-size: 18px; color: #ff8dbc; -webkit-text-fill-color: #ff8dbc; }
+    .going-stat-label { font-size: 10px; color: #d3d8e6; }
+    .going-stat-label:last-child { display: block; }
+    .chips { gap: 6px; margin-top: 10px; }
+    .chip { min-height: 44px; padding: 7px 10px; font-size: 12px; }
+    .chip img { width: 24px !important; height: 24px !important; }
+    .show-card-add-tickets-solo { width: 100% !important; min-height: 44px !important; font-size: 13px !important; margin-top: 10px !important; }
+    .show-card-footer { flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .show-card-footer .show-card-admin { width: auto; display: flex; gap: 8px; }
+    .show-card-admin .text-action { min-height: 44px; min-width: 52px; padding: 8px; }
+    .show-card .show-ticket-links { flex-direction: row !important; flex-wrap: wrap; gap: 8px !important; margin-left: auto; }
+    .show-card .show-ticket-links .get-tickets-btn { min-height: 44px !important; height: auto !important; padding: 8px 10px !important; font-size: 12px !important; }
+    .reactions { padding: 8px; }
+    .react-btn, .media-btn { min-height: 44px; }
+    .modal-overlay { align-items: flex-end; }
+    .modal { border-radius: 18px; padding: 20px 16px; }
+    .stepper { padding: 12px; }
+    .stepper-btn { width: 44px; height: 44px; }
+    .modal input:not([type=checkbox]), .modal select { min-height: 44px; }
+    .friend-page-actions { width: 100%; }
+    .friend-page-actions select { min-width: 0; max-width: 100%; flex: 1 1 160px; }
+    .friend-row { padding: 12px; }
+    .friend-row-head { gap: 8px; }
+    .friend-row-head > .chip { flex-shrink: 0; padding: 6px; }
+    .friend-row-title { font-size: 14px; }
+    .friend-row-sub { font-size: 10px; line-height: 1.5; }
+    .profile-preview, .profile-card { max-width: 100%; }
+    html.night .show-card:hover { transform: none !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+
+  .view-switch { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--border-2); border-radius: 14px; margin-bottom: 14px; background: #19223a; }
+  .view-option { flex: 1; min-height: 44px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #bac2d7; }
+  .view-option.active { color: #172036; background: #ff8dbc; }
+  .planning-view { display: grid; gap: 16px; }
+  .view-note { color: var(--text-2); font-size: 13px; line-height: 1.5; }
+  .planning-group { min-width: 0; display: grid; gap: 8px; }
+  .planning-group h2 { font-size: 16px; overflow-wrap: anywhere; }
+  .planning-event { min-width: 0; border: 1px solid var(--border-2); border-radius: 14px; background: #19223a; }
+  .planning-summary { display: flex; width: 100%; gap: 10px; align-items: center; padding: 14px; text-align: left; }
+  .planning-meta { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 5px; overflow-wrap: anywhere; }
+  .planning-meta strong { font-size: 16px; }
+  .planning-meta > span { color: var(--text-2); font-size: 12px; }
+  .planning-meta .planning-date { color: #ff8dbc; font-size: 11px; }
+  .planning-attendees { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; font-size: 11px; color: var(--text-2); }
+  .planning-avatars { display: flex; gap: 2px; }
+  .crew-heading { display: flex; align-items: center; gap: 10px; }
+  .crew-rsvp { font-size: 11px; color: #ff8dbc; margin: 8px 0 5px; }
+
+  /* Keep the upstream avatar dialogs compatible with shared mobile viewport rules. */
+  .modal-overlay.rave-viewer { align-items: center; }
+  .rave-viewer-card { max-height: 100%; }
+  @media (max-width: 768px) {
+    .rave-swatch { width: 44px; height: 44px; min-width: 44px; flex-shrink: 0; }
+  }
+  .modal-overlay[data-short-viewport="true"] .rave-builder { grid-template-columns: 1fr; grid-template-rows: 80px minmax(0, 1fr); height: 100%; }
+  .modal-overlay[data-short-viewport="true"] .rave-builder-panel { overflow-y: auto; }
+  .modal-overlay[data-short-viewport="true"] .rave-options { flex: none; overflow: visible; }
+  /* Rekod visual system: narrow rail, editorial type, artwork grid, restrained fuchsia. */
+  :root, html.night { --bg:#171f2d; --html-bg:#171f2d; --surface:#1d2839; --text:#f5f6fa; --body-color:#f5f6fa; --text-2:#b0bacb; --text-3:#8b99ae; --lime:#ff2366; --lime-dark:#ff2366; }
+  html.night, html.night body { background:#171f2d; }
+  #root { max-width:none; padding:0 !important; margin:0; }
+  .rekod-content { max-width:1600px; margin:0 auto 0 88px; padding:36px 44px 56px; min-width:0; }
+  .rekod-rail { position:fixed; left:0; top:0; bottom:0; width:88px; background:#101724; border-right:1px solid #263043; z-index:30; display:flex; align-items:center; flex-direction:column; }
+  .rail-monogram { font-size:34px; font-weight:700; letter-spacing:-4px; color:#fff; text-decoration:none; height:100px; display:flex; align-items:center; }
+  .rail-monogram span { color:#ff2366; }
+  .rail-links { display:flex; flex-direction:column; width:100%; gap:10px; padding:12px 10px; }
+  .rail-link { color:#9aa8bc; min-height:65px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; border-radius:7px; font-size:10px; position:relative; }
+  .rail-link:hover { color:#fff; background:#1e293c; }
+  .rail-link.active { color:#ff4c84; background:#ff23660c; }
+  .rail-link.active::before { content:''; position:absolute; width:2px; height:28px; background:#ff2366; left:-10px; top:18px; }
+  .rail-footer { margin-top:auto; writing-mode:vertical-rl; transform:rotate(180deg); font-size:9px; letter-spacing:2px; color:#68768c; padding:30px 0; }
+  .feed-header { position:relative; padding:0 0 26px; margin:0; border-bottom:1px solid #303b4c; overflow:hidden; }
+  .brand-eyebrow, .section-eyebrow { color:#98a7bd; font:500 10px/1.6 'JetBrains Mono',monospace; letter-spacing:2px; }
+  .feed-brand { color:#f5f6fa; font:400 clamp(40px,4.8vw,72px)/1.05 'Space Grotesk',sans-serif; letter-spacing:-4px; margin:10px 0 8px; }
+  .feed-brand span { font-weight:700; }
+  .feed-brand i { color:#ff2366; font-style:normal; }
+  .feed-tagline { font-size:13px; color:#aebacd; margin-top:0; }
+  .header-stamp { transform:rotate(-7deg); display:flex; flex-direction:column; font:400 11px/1.5 'JetBrains Mono',monospace; letter-spacing:2px; padding:12px 18px; border:1px solid #4c3448; color:#c5b4ca; }
+  .header-stamp strong { color:#ff4c84; font-size:14px; }
+  html.night .top-shell { margin:0 0 28px !important; padding:0 !important; }
+  .user-picker { padding:12px 0; border-bottom:1px solid #303b4c !important; gap:16px; }
+  .user-picker-main { flex:0 1 260px; }
+  .user-picker-actions { margin-left:auto; }
+  .user-picker-label { display:none; }
+  .user-picker select { background:#202b3d; border:1px solid #364257; border-radius:6px; padding:9px 12px; width:100%; max-width:220px; font-size:13px; min-height:40px; }
+  .user-picker-stack { min-width:0; }
+  .user-picker-edit { color:#b6c0d0; min-height:40px; min-width:40px; }
+  .my-tickets-pill { border-radius:5px; background:#242f42; padding:10px 14px; border:1px solid #364257; font-size:12px; color:#e0e5ef; }
+  html.night .my-tickets-pill.active { background:#d71955 !important; color:#fff; }
+  .discovery-heading { display:flex; align-items:flex-end; gap:20px; justify-content:space-between; margin-bottom:20px; }
+  .discovery-heading h2 { font:400 clamp(27px,3vw,40px)/1.1 'Space Grotesk',sans-serif; letter-spacing:-1.5px; margin-top:5px; }
+  .discovery-heading h2 span { color:#ff2366; }
+  .event-count { color:#93a2b8; font:11px 'JetBrains Mono',monospace; white-space:nowrap; padding-bottom:4px; }
+  .discovery-search { display:flex; align-items:center; gap:12px; padding:0 14px; height:48px; background:#111a29; border:1px solid #303c51; border-radius:5px; color:#97a7bd; margin-bottom:12px; }
+  .discovery-search .search { background:transparent; border:0; box-shadow:none; outline:0; flex:1; width:100%; min-width:0; color:#f5f6fa; padding:0; font-size:14px; }
+  .discovery-search:focus-within { outline:2px solid #ff4c84; outline-offset:2px; }
+  .filter-shell { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; margin:0 0 10px; }
+  .shows-toolbar-row { margin:0; gap:10px; align-items:flex-start; min-width:0; }
+  .filter-toolbar { margin:0; gap:8px; align-items:flex-start; }
+  .filter-toolbar .primary-btn, .filter-toolbar .ghost-btn { flex:0 0 auto !important; min-height:44px; font-size:12px; padding:10px 16px; border-radius:5px; }
+  html.night .primary-btn, html.night .user-picker-new { background:#d71955 !important; color:white !important; border-color:#d71955 !important; box-shadow:none; }
+  .ghost-btn { background:#222e42; color:#dbe3f0; border:1px solid #3b485f; border-radius:5px; }
+  .roster-shell-compact .roster-picker select { background:#202c3e; border:1px solid #364257; border-radius:5px; color:#c6d0e0; padding:10px 12px; min-height:44px; max-width:100%; width:100%; }
+  .filter-icon-btn { border-radius:5px; background:#202c3e; border-color:#364257; width:44px; height:44px; min-height:44px; flex-shrink:0; }
+  .filter-panel { grid-column:1/-1; border-radius:5px; background:#121c2c; border:1px solid #344159; padding:12px; }
+  .filter-panel select { background:#202c3e; border:1px solid #364257; border-radius:4px; color:#d2dbea; }
+  .filter-summary { font-size:11px; color:#9aa9be; }
+  .filter-reset { color:#ff6b99; }
+  .view-switch { width:100%; border:0; border-bottom:1px solid #344159; padding:0; gap:24px; border-radius:0; background:none; margin:0 0 22px; }
+  .view-option { flex:0 0 auto; padding:0 4px 12px; border-radius:0; min-height:44px; font-size:13px; color:#a8b5c9; border-bottom:2px solid transparent; }
+  .view-option.active { background:transparent; color:#fff; border-bottom-color:#ff2366; }
+  .shows-stack { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; align-items:start; }
+  html.night .show-card, .show-card { padding:0 0 16px; border:1px solid #303c50 !important; border-radius:6px; background:#1b2638 !important; box-shadow:none !important; backdrop-filter:none; overflow:hidden; min-width:0; }
+  html.night .show-card:hover { transform:none !important; border-color:#56627a !important; box-shadow:none !important; }
+  .show-card::before, .show-card::after { display:none; }
+  .event-artwork { height:190px; position:relative; overflow:hidden; background:#252d47; }
+  .event-artwork::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,#0e15270a 40%,#121a2cba); pointer-events:none; }
+  .event-artwork .artist-photo { width:100% !important; height:100% !important; border-radius:0; box-shadow:none; object-fit:cover; object-position:center 32% !important; font:500 68px 'Space Grotesk',sans-serif; color:#ffffffb3; display:flex; align-items:center; justify-content:center; }
+  .event-date-tile { position:absolute; top:12px; left:12px; z-index:1; background:#111b2be8; border:1px solid #ffffff29; width:47px; padding:7px 0; text-align:center; border-radius:3px; }
+  .event-date-tile span { display:block; font:10px 'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:1px; color:#ced7e5; }
+  .event-date-tile strong { font:500 24px/1.2 'Space Grotesk',sans-serif; color:#fff; }
+  .artwork-label { position:absolute; bottom:12px; left:16px; z-index:1; color:#fff; font:9px 'JetBrains Mono',monospace; letter-spacing:2px; }
+  .artist-row { display:block; padding:16px 16px 0; }
+  .show-card-body { padding:0; }
+  .show-card-main { display:block; }
+  .show-card-top { display:flex; align-items:center; font-size:9px; letter-spacing:1px; color:#aab7cb; }
+  .show-card-top > span:first-child { padding:0; background:none; }
+  .show-title { font:500 22px/1.2 'Space Grotesk',sans-serif; letter-spacing:-.5px; margin:8px 0 4px; }
+  .show-time { color:#b8c4d7; font-size:11px; line-height:1.6; margin:8px 0 0; }
+  .venue-link { display:flex; color:#aab9d0; font-size:12px; margin:4px 0 0; line-height:1.5; min-height:32px; }
+  .show-note { font-size:12px; line-height:1.5; color:#aab7cb; margin-top:6px; }
+  .show-card .going-stat-wrap { position:static !important; margin-top:10px !important; align-items:flex-start !important; }
+  html.night .going-stat, .going-stat { display:flex; flex-direction:row; align-items:center; gap:6px; min-height:36px; padding:6px 10px; border:1px solid #4c3956 !important; border-radius:4px; background:#36263f !important; box-shadow:none !important; }
+  .going-stat-value { font:600 15px 'Space Grotesk',sans-serif; color:#ff78a2; -webkit-text-fill-color:#ff78a2; order:-1; }
+  .going-stat-label { font-size:10px; color:#d6bdcf; letter-spacing:.5px; }
+  .going-stat-label:last-child { display:none; }
+  .event-crew-line { display:flex; align-items:center; gap:10px; padding:12px 16px 0; min-height:40px; font-size:11px; color:#c7d1e2; }
+  .event-crew-avatars { display:flex; flex-shrink:0; padding-left:3px; }
+  .event-crew-avatars > * { margin-left:-3px; box-shadow:0 0 0 2px #1b2638; }
+  .chips { padding:0 16px; margin-top:10px; gap:5px; }
+  html.night .chip { border:1px solid #3b4860; background:#222f45; color:#d1daea; box-shadow:none; min-height:36px; padding:5px 8px; font-size:11px; }
+  html.night .chip-mine, html.night .chip-vip { border-color:#5c3e5c; background:#35273f; color:#ffb6d0; }
+  .chip-count { background:#141e30; color:#c0ccdf; }
+  .chip-interested { opacity:.85; }
+  .show-card-add-tickets-solo { margin:14px 16px 0 !important; width:calc(100% - 32px) !important; min-height:44px !important; font-size:12px !important; border-radius:4px; background:#ff23660d; border-color:#8d3c5a; color:#ff91b2; }
+  .show-card-footer { padding:0 16px; margin-top:12px; gap:8px; flex-wrap:wrap; }
+  .show-card-admin { gap:8px; }
+  .show-card-admin .text-action { font-size:10px; color:#a8b7cc; min-height:36px; padding:6px; border:0; background:none; }
+  .show-card .show-ticket-links { flex-direction:row !important; flex-wrap:wrap; gap:6px !important; margin:0 0 0 auto; }
+  .show-card .show-ticket-links .get-tickets-btn { min-height:36px !important; height:auto !important; border-radius:4px !important; padding:7px 9px !important; background:#26334b; color:#d9e1ee; border-color:#3c4a63; font-size:10px !important; }
+  .reactions { margin:12px 16px 0; flex-wrap:wrap; padding:8px; border-radius:4px; }
+  .badge { font-size:8px; }
+  .planning-view { gap:24px; }
+  .planning-group h2 { font-weight:400; font-size:22px; padding-bottom:10px; border-bottom:1px solid #344159; }
+  .planning-event { background:#1b2638; border-color:#344159; border-radius:5px; }
+  .planning-event .show-card { max-width:620px; margin:0 16px 16px; }
+  .planning-summary { padding:18px; }
+  .planning-meta .planning-date { color:#ff78a2; }
+  .planning-meta strong { font-weight:500; }
+  .crew-rsvp { color:#ff91b2; }
+  .empty-state { background:#121d2e; border:1px dashed #43516a; border-radius:6px; padding:36px 20px; }
+  .empty-state h3 { font-size:24px; font-weight:400; }
+  .footnote { color:#96a6bd; font-size:11px; }
+  button:focus-visible, a:focus-visible { outline-color:#ff6b99; }
+  @media(min-width:1600px) { .shows-stack { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  @media(min-width:769px) and (max-width:1180px) { .shows-stack { grid-template-columns:repeat(2,minmax(0,1fr)); } .rekod-content { padding:28px; } }
+  @media(max-width:768px) {
+    .rekod-rail { position:sticky; top:0; width:100%; height:58px; bottom:auto; flex-direction:row; border-right:0; border-bottom:1px solid #303b4c; padding:0 12px; }
+    .rail-monogram { height:auto; font-size:26px; width:36px; flex-shrink:0; }
+    .rail-links { flex:1; width:auto; flex-direction:row; gap:2px; padding:0; justify-content:flex-end; }
+    .rail-link { min-height:48px; width:48px; gap:3px; font-size:8px; border-radius:0; }
+    .rail-link svg { width:17px; height:17px; }
+    .rail-link.active::before { width:18px; height:2px; top:auto; bottom:-5px; left:15px; }
+    .rail-footer { display:none; }
+    .rekod-content { margin:0; padding:20px 16px calc(28px + env(safe-area-inset-bottom,0px)); }
+    .feed-header { padding-bottom:18px; gap:8px; }
+    .brand-eyebrow { font-size:8px; letter-spacing:1.4px; }
+    .feed-brand { font-size:40px; letter-spacing:-2.8px; margin:8px 0 6px; }
+    .feed-tagline { font-size:11px; }
+    .header-stamp { padding:7px; font-size:7px; letter-spacing:1px; margin-right:3px; }
+    .header-stamp strong { font-size:9px; }
+    html.night .top-shell { margin-bottom:24px !important; }
+    .user-picker { flex-wrap:nowrap; padding:10px 0; gap:8px; }
+    .user-picker-main { flex:1 1 0; gap:7px; min-width:0; }
+    .user-picker-main > .avatar-display { width:28px !important; height:28px !important; }
+    .user-picker-stack { width:0; }
+    .user-picker select { min-height:44px; height:44px; font-size:16px; padding:8px; max-width:100%; }
+    .user-picker-actions { flex:0 0 auto; margin-left:0; gap:0; height:auto; justify-content:flex-end; }
+    .my-tickets-pill { min-height:44px; padding:8px 9px; font-size:10px; }
+    .user-picker-edit { min-width:32px; min-height:44px; font-size:10px; }
+    .discovery-heading { margin-bottom:14px; gap:8px; }
+    .section-eyebrow { font-size:8px; letter-spacing:1.5px; }
+    .discovery-heading h2 { font-size:28px; letter-spacing:-1px; }
+    .event-count { font-size:10px; }
+    .discovery-search { height:44px; }
+    .discovery-search .search { font-size:16px !important; }
+    .filter-shell { gap:8px; grid-template-columns:minmax(0,1fr) auto; }
+    .shows-toolbar-row { gap:6px; }
+    .roster-shell-compact .roster-picker select { padding:8px 6px; font-size:16px !important; min-width:0; }
+    .filter-toolbar { gap:6px; }
+    .filter-toolbar .primary-btn, .filter-toolbar .ghost-btn { font-size:10px; padding:8px; }
+    .filter-toolbar .ghost-btn { display:block; }
+    .filter-panel select { width:100% !important; min-height:44px; }
+    .filter-summary { font-size:10px; }
+    .view-switch { gap:28px; margin-bottom:16px; }
+    .view-option { font-size:12px; padding-bottom:10px; }
+    .shows-stack { grid-template-columns:1fr; gap:22px; }
+    .event-artwork { height:138px; }
+    .rekod-content { padding-top:12px; }
+    .feed-header { padding-bottom:12px; }
+    .brand-eyebrow, .feed-tagline, .header-stamp, .section-eyebrow { display:none; }
+    .feed-brand { font-size:32px; margin:0; letter-spacing:-2px; }
+    html.night .top-shell { margin-bottom:14px !important; }
+    .discovery-heading { margin-bottom:10px; }
+    .discovery-heading h2 { font-size:26px; margin-top:0; }
+    .roster-shell-compact .roster-picker select { font-size:16px !important; }
+    .show-card .going-stat-wrap { position:absolute !important; top:12px !important; right:12px !important; margin:0 !important; }
+    html.night .going-stat { background:#1c2034ed !important; }
+    .show-title { font-size:23px; }
+    .venue-link { font-size:12px; min-height:44px; }
+    html.night .going-stat { min-height:44px; }
+    html.night .chip { min-height:44px; font-size:11px; }
+    .show-card-admin .text-action { min-height:44px; min-width:44px; }
+    .show-card .show-ticket-links .get-tickets-btn { min-height:44px !important; }
+    .planning-summary { padding:14px; }
+    .planning-meta strong { font-size:15px; }
+    .planning-attendees { max-width:85px; }
+    .planning-event .show-card { margin:0 8px 8px; }
+  }
+  @media(max-width:360px) { .header-stamp { display:none; } .rekod-content { padding-inline:12px; } .rail-link { width:44px; } .feed-brand { font-size:38px; } .filter-toolbar .primary-btn { padding-inline:7px; } }
+
+
+  .artwork-fallback { position:relative; isolation:isolate; }
+  .artwork-fallback::before { content:''; position:absolute; width:280px; height:280px; right:-80px; top:-100px; border:34px solid #ffffff1c; border-radius:50%; box-shadow:0 0 0 24px #ffffff08,0 0 0 50px #ffffff12; z-index:-1; }
+  .artwork-fallback-name { display:block; padding:48px 24px 28px 76px; font:700 clamp(24px,2.5vw,38px)/.95 'Space Grotesk',sans-serif; text-transform:uppercase; letter-spacing:-1px; color:#fff; text-align:right; width:100%; overflow-wrap:anywhere; text-shadow:0 2px 14px #10172b33; }
+  .roster-shell-compact .roster-picker select { line-height:1.3; }
+  .filter-icon-btn.is-open { color:#ff80a8; background:#39263e; border-color:#8d3c5a; }
+  .filter-icon-dot { background:#ff4c84; box-shadow:none; }
+  @media(min-width:1181px) {
+    .rekod-content { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:28px; }
+    .rekod-content > :not(.feed-header):not(.top-shell) { grid-column:1/-1; }
+    .feed-header { border:0; padding-bottom:24px; }
+    .feed-brand { font-size:52px; margin:6px 0; letter-spacing:-3px; }
+    .header-stamp { display:none; }
+    html.night .top-shell { align-self:center; width:380px; margin:0 0 24px !important; }
+    .user-picker { border:0 !important; }
+    .raves-browser { display:grid; grid-template-columns:minmax(0,1fr) 500px; column-gap:18px; }
+    .raves-browser > :not(.discovery-search):not(.filter-shell) { grid-column:1/-1; }
+    .discovery-search { height:44px; }
+    .filter-shell { align-self:start; }
+    .discovery-heading { padding-top:20px; border-top:1px solid #303b4c; }
+  }
+  @media(max-width:768px) {
+    .filter-summary { margin-bottom:4px !important; min-height:18px; }
+    .filter-reset { padding:4px; min-height:30px; }
+    .view-switch { margin-bottom:14px; }
+    .artwork-fallback-name { font-size:30px; padding-top:32px; padding-bottom:24px; }
+  }
+
+  html.night .show-meta { color:#ff91b2 !important; font-size:10px; }
+  .badge-past { color:#b8c5d9; background:#26344b; }
+  @media(min-width:1181px) { .user-picker-actions { flex-wrap:nowrap; } }
 </style>
 </head>
 <body>
-<div class="bg-pattern" aria-hidden="true">
-  <div class="scatter" id="ballScatter"></div>
-  <div class="lasers"></div>
-</div>
 <div id="root"><div class="loading">loading</div></div>
 
 <script type="importmap">
@@ -1244,8 +1573,10 @@ const photoGradient = (artist) => {
 };
 
 function ArtistPhoto({ artist, imgUrl, className, style: extraStyle }) {
-  if (imgUrl) return h('img', { src: imgUrl, alt: artist || '', className, style: { ...extraStyle, objectFit: 'cover', objectPosition: 'center top', display: 'block' } });
-  return h('div', { className, style: { ...extraStyle, background: photoGradient(artist) } }, initials(artist));
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [imgUrl]);
+  if (imgUrl && !failed) return h('img', { onError: () => setFailed(true), loading: 'lazy', decoding: 'async', src: imgUrl, alt: artist || '', className, style: { ...extraStyle, objectFit: 'cover', objectPosition: 'center top', display: 'block' } });
+  return h('div', { className: className === 'artist-photo' ? 'artist-photo artwork-fallback' : className, style: { ...extraStyle, background: photoGradient(artist) } }, className === 'artist-photo' ? h('span', { className: 'artwork-fallback-name' }, artist || 'Night out') : initials(artist));
 }
 
 const formatDate = (iso) => {
@@ -1284,14 +1615,93 @@ const setManualEventUrl = (showId, url) => {
 // ===== Toast =====
 function useToast() {
   const [msg, setMsg] = useState(null);
-  const show = useCallback((m) => { setMsg(m); setTimeout(() => setMsg(null), 2500); }, []);
-  const toastEl = msg ? h('div', { className: 'toast' }, msg) : null;
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const show = useCallback((m) => { clearTimeout(timer.current); setMsg(m); timer.current = setTimeout(() => setMsg(null), 5000); }, []);
+  const toastEl = msg ? h('div', { className: 'toast', role: 'status', 'aria-live': 'polite' }, msg) : null;
   return { show, toastEl };
+}
+
+// Shared dialog behavior, including the smaller visual viewport above a phone keyboard.
+function ModalFrame({ children, onClick, onDismiss, busy = false, className = '', dialogSelector = '.modal', label }) {
+  const ref = useRef(null);
+  const busyRef = useRef(busy);
+  const dismissRef = useRef(onDismiss);
+  busyRef.current = busy;
+  dismissRef.current = onDismiss;
+  useEffect(() => {
+    const overlay = ref.current;
+    const dialog = overlay.querySelector(dialogSelector);
+    const previous = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-label', label || dialog.querySelector('.modal-title')?.textContent || 'Dialog');
+    dialog.tabIndex = -1;
+    const controls = () => [...dialog.querySelectorAll('button, a[href], input, select, textarea, [tabindex="0"]')].filter(el => !el.disabled && el.getClientRects().length);
+    const syncViewport = () => {
+      const viewport = window.visualViewport;
+      overlay.style.setProperty('--viewport-height', `${viewport?.height || window.innerHeight}px`);
+      overlay.style.setProperty('--viewport-top', `${viewport?.offsetTop || 0}px`);
+      overlay.dataset.shortViewport = String((viewport?.height || window.innerHeight) <= 500);
+    };
+    syncViewport();
+    window.visualViewport?.addEventListener('resize', syncViewport);
+    window.visualViewport?.addEventListener('scroll', syncViewport);
+    // Focus the heading/container on phones without summoning the keyboard.
+    dialog.focus({ preventScroll: true });
+    const onKey = (event) => {
+      if ([...document.querySelectorAll('.modal-overlay')].at(-1) !== overlay) return;
+      if (event.key === 'Escape' && !busyRef.current) dismissRef.current?.();
+      if (event.key !== 'Tab') return;
+      const nodes = controls();
+      const first = nodes[0], last = nodes.at(-1);
+      if (!first) { event.preventDefault(); dialog.focus(); return; }
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener('keydown', onKey);
+      window.visualViewport?.removeEventListener('resize', syncViewport);
+      window.visualViewport?.removeEventListener('scroll', syncViewport);
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, []);
+  return h('div', { className: 'modal-overlay' + (className ? ' ' + className : ''), ref, onClick: busy ? undefined : onClick, 'aria-busy': busy }, children);
+}
+
+// A ref guards same-frame double taps; failed submissions keep the form and input intact.
+function useSaveAction(onClose) {
+  const lock = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const run = async (action) => {
+    if (lock.current) return;
+    lock.current = true;
+    setSaving(true);
+    setError('');
+    try {
+      const ok = await action();
+      if (ok === false) setError('Could not save. Your changes are still here — please try again.');
+    } catch (error) {
+      setError('Could not confirm the save. Your changes are still here. Check your connection before retrying.');
+    } finally {
+      lock.current = false;
+      setSaving(false);
+    }
+  };
+  return { saving, error, run, close: () => { if (!lock.current) onClose(); } };
+}
+function SaveFeedback({ error }) {
+  return error ? h('p', { className: 'save-feedback', role: 'alert' }, error) : null;
 }
 
 // ===== Welcome modal =====
 function WelcomeModal({ friends, onPick, onNew }) {
-  return h('div', { className: 'modal-overlay' },
+  return h(ModalFrame, { },
     h('div', { className: 'modal' },
       h('p', { className: 'modal-sub' }, 'welcome'),
       h('h2', { className: 'modal-title' }, "Who are you?"),
@@ -1328,6 +1738,7 @@ function App() {
     return saved ? parseInt(saved) : null;
   });
   const [tab, setTab] = useState('shows');
+  const [eventView, setEventView] = useState('feed');
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [addFriendModalOpen, setAddFriendModalOpen] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
@@ -1375,6 +1786,10 @@ function App() {
       ]);
       setFriends(f.data || []);
       setShows(s.data || []);
+      // An all-past library opens on its clearly labelled archive, not a dead landing page.
+      if (s.data?.length && s.data.every(show => isPast(show.date))) {
+        setFilter(f => f.status === 'upcoming' && !f.search && f.year === 'all' && f.venue === 'all' ? { ...f, status: 'past' } : f);
+      }
       setTickets(t || []);
       setReactions(r.data || []);
       setMedia(m.data || []);
@@ -1493,8 +1908,8 @@ function App() {
 
   // Sort: all shows ascending by date (earliest first)
   const sorted = useMemo(() => {
-    return [...filtered].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  }, [filtered]);
+    return [...filtered].sort((a, b) => filter.status === 'past' ? (b.date || '').localeCompare(a.date || '') : (a.date || '').localeCompare(b.date || ''));
+  }, [filtered, filter.status]);
 
   const totals = useMemo(() => {
     const upcoming = showsEnriched.filter((s) => !s.past).length;
@@ -1559,8 +1974,10 @@ function App() {
   };
 
   const addShow = async ({ date, artist, venue, note, crowdvolt_url, dice_url }) => {
-    const { error } = await sb.from('shows').insert({ date, artist, venue, note: note || null, crowdvolt_url: crowdvolt_url || null, dice_url: dice_url || null });
+    const { data, error } = await sb.from('shows').insert({ date, artist, venue, note: note || null, crowdvolt_url: crowdvolt_url || null, dice_url: dice_url || null }).select().single();
     if (error) { showToast('Error: ' + error.message); return false; }
+    if (!data) { showToast('Could not confirm the save'); return false; }
+    setShows(cur => [...cur.filter(s => s.id !== data.id), data]);
     showToast('Show added');
     return true;
   };
@@ -1570,10 +1987,10 @@ function App() {
       // Delete by composite key so a stale local cache (missing the row) still
       // clears any server-side row that exists.
       const { error } = await sb.from('tickets').delete().eq('show_id', showId).eq('friend_id', friendId);
-      if (error) { showToast('Error: ' + (error.message || error.code || JSON.stringify(error))); return; }
+      if (error) { showToast('Error: ' + (error.message || error.code || JSON.stringify(error))); return false; }
       setTickets(cur => cur.filter(t => !(t.show_id === showId && t.friend_id === friendId)));
       showToast('Removed');
-      return;
+      return true;
     }
     const payload = { show_id: showId, friend_id: friendId, count };
     if (isPrivate !== undefined) payload.private = !!isPrivate;
@@ -1582,14 +1999,14 @@ function App() {
       // Likely cause: the `private` column hasn't been added yet. Retry without it.
       if (isPrivate !== undefined && /private/i.test(error.message || '')) {
         showToast('⚠️ Run migration: ALTER TABLE tickets ADD COLUMN private BOOLEAN DEFAULT false;');
-        return;
+        return false;
       }
       showToast('Error: ' + (error.message || error.code || JSON.stringify(error)));
-      return;
+      return false;
     }
     if (!data || data.length === 0) {
       showToast('Save returned no rows — check Supabase RLS');
-      return;
+      return false;
     }
     const row = data[0];
     setTickets(cur => {
@@ -1597,6 +2014,7 @@ function App() {
       return [...without, row];
     });
     showToast('Saved');
+    return true;
   };
 
   const toggleReaction = async (showId, friendId, vote) => {
@@ -1611,8 +2029,10 @@ function App() {
   };
 
   const updateShow = async (id, fields) => {
-    const { error } = await sb.from('shows').update(fields).eq('id', id);
+    const { data, error } = await sb.from('shows').update(fields).eq('id', id).select().single();
     if (error) { showToast('Error: ' + error.message); return false; }
+    if (!data) { showToast('Could not confirm the save'); return false; }
+    setShows(cur => [...cur.filter(s => s.id !== data.id), data]);
     showToast('Show updated');
     return true;
   };
@@ -1678,8 +2098,16 @@ function App() {
   if (loading) return h('div', { className: 'loading' }, 'loading');
 
 
-  return h('div', null,
-    // Hero
+  return h('div', { className: 'rekod-app' },
+    h(RaveNavigation, { tab, eventView, status: filter.status, currentUser, onNavigate: (destination) => {
+      if (destination === 'tickets') { setTab('friend'); return; }
+      setTab('shows');
+      if (destination === 'archive') { setFilter(f => ({ ...f, status: 'past' })); setEventView('feed'); }
+      else { setEventView(destination); if (destination === 'feed') setFilter(f => ({ ...f, status: 'upcoming' })); }
+      window.scrollTo({ top: 0 });
+    }}),
+    h('main', { className: 'rekod-content', id: 'raves-main' },
+    // Compact brand masthead
     h(Hero, {
       totals,
       nextShow,
@@ -1696,7 +2124,7 @@ function App() {
           h(Avatar, { friend: currentUser, size: 36 }),
           h('div', { className: 'user-picker-stack' },
             h('span', { className: 'user-picker-label' }, 'you are'),
-            h('select', { value: currentUserId || '', onChange: (e) => {
+            h('select', { 'aria-label': 'Your profile', value: currentUserId || '', onChange: (e) => {
               const v = e.target.value;
               if (v === 'new') { setProfileTarget(false); return; }
               switchUser(v ? parseInt(v) : null);
@@ -1717,7 +2145,7 @@ function App() {
           currentUser && h('button', {
             className: 'tab my-tickets-pill' + (tab === 'friend' ? ' active' : ''),
             onClick: () => setTab(tab === 'friend' ? 'shows' : 'friend'),
-          }, 'My tickets'),
+          }, tab === 'friend' ? '← All shows' : 'My tickets'),
           currentUser
             ? h('button', { className: 'user-picker-edit', onClick: () => setProfileTarget(currentUser) }, 'edit')
             : isAdmin && h('button', { className: 'user-picker-new', onClick: () => setProfileTarget(false) }, '＋ Create profile')
@@ -1736,7 +2164,7 @@ function App() {
     ), // end header panel
     // Content below panel (events are their own cards, no outer wrapper)
     tab === 'shows' && h(ShowsView, {
-      shows: sorted, allShows: showsEnriched, friends, currentUser,
+      shows: sorted, allShows: showsEnriched, friends, currentUser, view: eventView, setView: setEventView,
       isAdmin,
       filter, setFilter,
       viewedFriendId, setViewedFriendId,
@@ -1763,12 +2191,14 @@ function App() {
       onRemoveFriend: removeFriend,
       onOpenMedia: (showId) => setMediaShowId(showId),
     }),
+    ), // main content
     // Modals
     addModalOpen && h(AddShowModal, {
       onClose: () => setAddModalOpen(false),
       onSave: async (data) => {
         const ok = await addShow(data);
         if (ok) setAddModalOpen(false);
+        return ok;
       },
     }),
     addFriendModalOpen && h(AddFriendModal, {
@@ -1801,9 +2231,15 @@ function App() {
       friends, currentUser,
       friendId: editModal.friendId,
       onClose: () => setEditModal(null),
+      onRemove: async () => {
+        const ok = await setTicketCount(editModal.showId, editModal.friendId, 0);
+        if (ok) setEditModal(null);
+        return ok;
+      },
       onSave: async (count, actorId, friendId, isPrivate) => {
-        await setTicketCount(editModal.showId, friendId ?? editModal.friendId, count, actorId, isPrivate);
-        setEditModal(null);
+        const ok = await setTicketCount(editModal.showId, friendId ?? editModal.friendId, count, actorId, isPrivate, { removeOnZero: false });
+        if (ok) setEditModal(null);
+        return ok;
       },
     }),
     addTicketsModal !== null && h(AddTicketsModal, {
@@ -1812,8 +2248,9 @@ function App() {
       friends, shows: showsEnriched, currentUser,
       onClose: () => setAddTicketsModal(null),
       onSave: async (showId, friendId, count, isPrivate) => {
-        await setTicketCount(showId, friendId, count, currentUser?.id || friendId, isPrivate, { removeOnZero: false });
-        setAddTicketsModal(null);
+        const ok = await setTicketCount(showId, friendId, count, currentUser?.id || friendId, isPrivate, { removeOnZero: false });
+        if (ok) setAddTicketsModal(null);
+        return ok;
       },
     }),
     editShowModal !== null && h(EditShowModal, {
@@ -1822,6 +2259,7 @@ function App() {
       onSave: async (fields) => {
         const ok = await updateShow(editShowModal, fields);
         if (ok) setEditShowModal(null);
+        return ok;
       },
     }),
     profileTarget !== null && h(ProfileModal, {
@@ -1873,90 +2311,35 @@ function App() {
   );
 }
 
-// ===== Hero =====
-function Hero({ totals, nextShow, currentUser, isNight, onOpenShows, onOpenMyTickets }) {
-  const marqueeItems = [
-    'Real-time crew tracking',
-    'Ticket intel',
-    'Venue links',
-    'Past show reactions',
-    'Lineup memory',
-    'Party logistics',
-  ];
-  const baseVideo = 'hero-background-video.mp4';
-  const fireworksVideo = null;
-  const userFirstName = currentUser?.name?.split(' ')[0] || 'My';
-  return h('div', { className: 'hero ' + (isNight ? 'is-night' : 'is-day') },
-    h('video', {
-      className: 'hero-video hero-video-base',
-      autoPlay: true,
-      muted: true,
-      loop: true,
-      playsInline: true,
-      preload: 'metadata',
-      poster: 'Soccer.png',
-    },
-      h('source', { src: baseVideo, type: 'video/mp4' }),
-      h('source', { src: 'hero-header-video.mp4', type: 'video/mp4' })
+// ===== Rekod-inspired app shell =====
+function NavIcon({ name }) {
+  const paths = {
+    feed: ['M3 3h7v7H3z', 'M14 3h7v7h-7z', 'M3 14h7v7H3z', 'M14 14h7v7h-7z'],
+    timeline: ['M8 2v4M16 2v4M3 10h18', 'M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z'],
+    crew: ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.87', 'M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0'],
+    archive: ['M3 4h18v5H3zM5 9v12h14V9M10 13h4'],
+    tickets: ['M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4Z', 'M15 5v3m0 3v2m0 3v3']
+  };
+  return h('svg', { width: 21, height: 21, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, (paths[name] || paths.feed).map((d,i) => h('path', { key:i,d })));
+}
+function RaveNavigation({ tab, eventView, status, currentUser, onNavigate }) {
+  const items = [['feed','Raves','Raves — browse raves'],['timeline','Dates','Dates — plan by date'],['crew','Crew','Crew — see crew plans'],['archive','Archive','Archive — browse past raves']];
+  return h('nav', { className: 'rekod-rail', 'aria-label': 'Main navigation' },
+    h('a', { className: 'rail-monogram', href: '#raves-main', 'aria-label': 'Soccer Raves home' }, 'sr', h('span', null, '.')),
+    h('div', { className: 'rail-links' }, items.map(([id,label,accessible]) => h('button', { key:id, className: 'rail-link' + (tab === 'shows' && (eventView === 'feed' && status === 'past' ? id === 'archive' : eventView === id) ? ' active' : ''), 'aria-label': accessible, 'aria-current': tab === 'shows' && (eventView === 'feed' && status === 'past' ? id === 'archive' : eventView === id) ? 'page' : undefined, title: label, onClick: () => onNavigate(id) }, h(NavIcon, { name:id }), h('span', null, label))),
+      currentUser && h('button', { className: 'rail-link' + (tab === 'friend' ? ' active' : ''), 'aria-label': 'Open my tickets', 'aria-current': tab === 'friend' ? 'page' : undefined, title:'My tickets', onClick: () => onNavigate('tickets') }, h(NavIcon, {name:'tickets'}), h('span', null, 'Tickets'))
     ),
-    fireworksVideo && h('video', {
-      className: 'hero-video hero-video-fireworks',
-      autoPlay: true,
-      muted: true,
-      loop: true,
-      playsInline: true,
-      preload: 'metadata',
-      poster: 'Soccer.png',
-      'aria-hidden': 'true',
-    },
-      h('source', { src: fireworksVideo, type: 'video/mp4' })
+    h('span', { className: 'rail-footer' }, 'GOOD PEOPLE. GOOD NIGHTS.')
+  );
+}
+function Hero({ totals }) {
+  return h('header', { className: 'feed-header' },
+    h('div', null,
+      h('p', { className: 'brand-eyebrow' }, 'MADE BY SOCCER RAVERS'),
+      h('h1', { className: 'feed-brand' }, 'soccer', h('span', null, 'raves'), h('i', null, '.')),
+      h('p', { className: 'feed-tagline' }, 'Same crew. New dance floors.')
     ),
-    h('div', { className: 'hero-ambient a' }),
-    h('div', { className: 'hero-ambient b' }),
-    h('a', { className: 'hero-spotify-badge', href: 'https://open.spotify.com', target: '_blank', rel: 'noopener noreferrer' },
-      h('svg', { xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 24 24', width: 16, height: 16, style: { flexShrink: 0 } },
-        h('circle', { cx: 12, cy: 12, r: 12, fill: '#1DB954' }),
-        h('path', { d: 'M6.5 8.8 C9 7.2 15 7.2 17.5 8.8', stroke: '#fff', strokeWidth: 1.6, strokeLinecap: 'round', fill: 'none' }),
-        h('path', { d: 'M7.5 11.5 C9.5 10.1 14.5 10.1 16.5 11.5', stroke: '#fff', strokeWidth: 1.5, strokeLinecap: 'round', fill: 'none' }),
-        h('path', { d: 'M8.5 14.2 C10 13.1 14 13.1 15.5 14.2', stroke: '#fff', strokeWidth: 1.4, strokeLinecap: 'round', fill: 'none' }),
-      ),
-      'Soundtrack mode'
-    ),
-    h('div', { className: 'hero-grid' },
-      h('div', { className: 'hero-content' },
-        h('h1', { className: 'hero-title' }, 'Soccer Raves'),
-        h('p', { className: 'hero-sub' }, 'made by soccer ravers'),
-        h('div', { className: 'hero-proof-row' },
-          h('div', { className: 'hero-proof-card' },
-            h('div', { className: 'hero-proof-label' }, 'Next drop'),
-            h('div', { className: 'hero-proof-value' }, nextShow ? formatDate(nextShow.date) : 'TBD'),
-            h('div', { className: 'hero-proof-meta' }, nextShow?.venue || 'Waiting on the next venue lock')
-          ),
-          h('div', { className: 'hero-proof-card' },
-            h('div', { className: 'hero-proof-label' }, 'Headliner'),
-            h('div', { className: 'hero-proof-value' }, nextShow?.artist || 'No show loaded'),
-            h('div', { className: 'hero-proof-meta' }, nextShow ? `${nextShow.goingCount || 0} friends already in` : 'Build the next night out')
-          ),
-          h('div', { className: 'hero-proof-card' },
-            h('div', { className: 'hero-proof-label' }, 'System'),
-            h('div', { className: 'hero-proof-value' }, 'Live'),
-            h('div', { className: 'hero-proof-meta' }, 'Tickets, venues, reactions, and crew movement in one place')
-          ),
-        ),
-        h('div', { className: 'hero-cta-row' },
-          h('div', { className: 'hero-pill' }, h('strong', null, 'LIVE'), 'See the crew move in real time'),
-          h('div', { className: 'hero-pill' }, h('strong', null, 'LOCKED'), 'Track who already has tickets'),
-          h('div', { className: 'hero-pill' }, h('strong', null, 'MAP'), 'Jump straight into venue logistics'),
-        ),
-        h('div', { className: 'hero-marquee' },
-          h('div', { className: 'hero-marquee-track' },
-            [...marqueeItems, ...marqueeItems].map((item, index) =>
-              h('span', { key: `${item}-${index}` }, item)
-            )
-          )
-        )
-      ),
-    )
+    h('div', { className:'header-stamp', 'aria-hidden':true }, h('span', null, 'SEE YOU'), h('span', null, 'IN THE'), h('strong', null, 'CROWD ↗'))
   );
 }
 
@@ -2060,13 +2443,13 @@ function VisitLog({ visits, friends }) {
   );
 }
 
-function ShowsView({ shows, allShows, friends, currentUser, isAdmin, filter, setFilter, viewedFriendId, setViewedFriendId, onEditProfile, onAdd, onAddFriend, onImport, onRefreshImages, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList }) {
-  const firstUpcomingIdx = shows.findIndex((s) => !s.past);
-  const [filtersOpen, setFiltersOpen] = useState(() => typeof window === 'undefined' ? true : window.innerWidth > 820);
+function ShowsView({ shows, allShows, friends, currentUser, view, setView, isAdmin, filter, setFilter, viewedFriendId, setViewedFriendId, onEditProfile, onAdd, onAddFriend, onImport, onRefreshImages, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList }) {
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const venues = useMemo(() => {
-    const set = new Set((allShows || []).filter(s => !s.past).map(s => s.venue).filter(Boolean));
+    const set = new Set((allShows || []).map(s => s.venue).filter(Boolean));
     return [...set].sort();
   }, [allShows]);
+  const years = [...new Set([String(new Date().getFullYear()), ...(allShows || []).map(s => s.date?.slice(0, 4)).filter(Boolean)])].sort().reverse();
   const activeFilterCount = [
     filter.year !== 'all',
     filter.status !== 'upcoming',
@@ -2074,19 +2457,32 @@ function ShowsView({ shows, allShows, friends, currentUser, isAdmin, filter, set
     Boolean(filter.search.trim()),
   ].filter(Boolean).length;
   const filterSummary = [
-    filter.status === 'upcoming' ? 'Upcoming first' : filter.status === 'past' ? 'Past only' : 'All shows',
+    filter.status === 'upcoming' ? 'Upcoming' : filter.status === 'past' ? 'Past only' : 'All shows',
+    filter.year !== 'all' ? filter.year : null,
     filter.venue !== 'all' ? filter.venue : null,
     filter.search.trim() ? 'Search on' : null,
   ].filter(Boolean).join(' · ');
 
-  return h('div', null,
+  const cardProps = { friends, currentUser, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList };
+
+  return h('section', { className: 'raves-browser', 'aria-label': 'Rave discovery' },
+    h('div', { className: 'discovery-heading' },
+      h('div', null, h('p', { className: 'section-eyebrow' }, filter.status === 'past' ? 'THE NIGHTS WE KEEP' : 'YOUR NEXT NIGHT OUT'),
+        h('h2', null, filter.status === 'past' ? 'The archive' : filter.status === 'all' ? 'All raves' : 'Find your people', h('span', null, '.'))),
+      h('span', { className: 'event-count' }, `${shows.length} ${shows.length === 1 ? 'rave' : 'raves'}`)
+    ),
+    h('div', { className: 'discovery-search' },
+      h('svg', { width:18, height:18, viewBox:'0 0 24 24', fill:'none', stroke:'currentColor', strokeWidth:1.5, 'aria-hidden':true }, h('circle',{cx:10,cy:10,r:6}),h('path',{d:'m15 15 6 6'})),
+      h('input', { className:'search', type:'search', 'aria-label':'Search artist or venue', placeholder:'Find an artist or a venue', value:filter.search, onChange:e=>setFilter({...filter,search:e.target.value}) })
+    ),
     h('div', { className: 'filter-shell' },
-      friends.length > 0 && h('div', { className: 'shows-toolbar-row' },
+      h('div', { className: 'shows-toolbar-row' },
         h(FriendRoster, { friends, viewedFriendId, setViewedFriendId, currentUser, onEditProfile, compact: true }),
         h('button', {
           className: 'filter-icon-btn' + (filtersOpen ? ' is-open' : ''),
           onClick: () => setFiltersOpen((open) => !open),
           'aria-expanded': filtersOpen,
+          'aria-controls': 'show-filters',
           'aria-label': activeFilterCount ? `Filters (${activeFilterCount} active)` : 'Filters',
           title: activeFilterCount ? `${activeFilterCount} filter${activeFilterCount === 1 ? '' : 's'} active` : 'Filters',
         },
@@ -2100,45 +2496,100 @@ function ShowsView({ shows, allShows, friends, currentUser, isAdmin, filter, set
         h('button', { className: 'primary-btn', onClick: onAdd, style: { flex: '0 0 60%' } }, '+ Add show'),
         h('button', { className: 'ghost-btn', onClick: onAddFriend, style: { flex: 1, whiteSpace: 'nowrap' } }, '+ Add friend')
       ),
-      filtersOpen && h('div', { className: 'filter-panel' },
-        h('select', { value: filter.year, onChange: (e) => setFilter({ ...filter, year: e.target.value }), style: { width: 'auto' } },
+      filtersOpen && h('div', { className: 'filter-panel', id: 'show-filters' },
+        h('select', { 'aria-label': 'Filter by year', value: filter.year, onChange: (e) => setFilter({ ...filter, year: e.target.value }), style: { width: 'auto' } },
           h('option', { value: 'all' }, 'All years'),
-          h('option', { value: '2026' }, '2026'),
-          h('option', { value: '2025' }, '2025'),
-          h('option', { value: '2024' }, '2024'),
+          years.map(y => h('option', { key: y, value: y }, y)),
         ),
-        h('select', { value: filter.status, onChange: (e) => setFilter({ ...filter, status: e.target.value }), style: { width: 'auto' } },
+        h('select', { 'aria-label': 'Filter by status', value: filter.status, onChange: (e) => setFilter({ ...filter, status: e.target.value }), style: { width: 'auto' } },
           h('option', { value: 'all' }, 'All shows'),
           h('option', { value: 'upcoming' }, 'Upcoming only'),
           h('option', { value: 'past' }, 'Past only'),
         ),
-        h('select', { value: filter.venue, onChange: (e) => setFilter({ ...filter, venue: e.target.value }), style: { width: 'auto' } },
+        h('select', { 'aria-label': 'Filter by venue', value: filter.venue, onChange: (e) => setFilter({ ...filter, venue: e.target.value }), style: { width: 'auto' } },
           h('option', { value: 'all' }, 'All venues'),
           venues.map(v => h('option', { key: v, value: v }, v)),
         ),
-        h('input', {
-          className: 'search', type: 'text', placeholder: 'Search artist or venue...',
-          value: filter.search, onChange: (e) => setFilter({ ...filter, search: e.target.value })
-        }),
         h('div', { className: 'filter-actions' },
           isAdmin && h('button', { className: 'ghost-btn', onClick: onRefreshImages, title: 'Re-fetch artist images for shows that are missing one' }, '↻ Refresh images')
         )
       )
     ),
+    h('div', { className: 'filter-summary', role: 'status', style: { marginBottom: 12 } },
+      `${shows.length} shows · ${filterSummary}`,
+      activeFilterCount > 0 && h('button', { className: 'filter-reset', onClick: () => setFilter({ year: 'all', status: 'upcoming', venue: 'all', search: '' }) }, 'Reset filters')
+    ),
     !currentUser && h('div', { className: 'notice-banner' },
-      '↑ Pick your name (top right) to add tickets or react to shows'
+      '↑ Pick your name above to add tickets or react to shows'
+    ),
+    h('div', { className: 'view-switch', role: 'group', 'aria-label': 'Event view' },
+      ['feed', 'timeline', 'crew'].map(mode => h('button', {
+        key: mode, className: 'view-option' + (view === mode ? ' active' : ''),
+        'aria-pressed': view === mode, onClick: () => setView(mode),
+      }, mode[0].toUpperCase() + mode.slice(1)))
     ),
     shows.length === 0 && h('div', { className: 'empty-state' },
-      h('h3', null, 'No shows match'),
-      h('p', null, 'Try adjusting filters or add a new show.')
+      h('h3', null, filter.status === 'upcoming' ? 'No upcoming raves yet' : 'No shows match'),
+      h('p', null, filter.status === 'upcoming' ? 'Add your next night out or revisit past raves.' : 'Try adjusting your search, year or venue.'),
+      filter.status === 'upcoming' && h('button', { className: 'primary-btn', style: { marginTop: 16 }, onClick: () => setFilter({ ...filter, status: 'past' }) }, 'View past raves'),
+      filter.status === 'upcoming' && activeFilterCount > 0 && h('p', { style: { marginTop: 10, fontSize: 12 } }, 'Your search, year and venue filters will stay on.')
     ),
-    h('div', { className: 'shows-stack' },
-      shows.map((s, idx) => h(React.Fragment, { key: s.id },
-        idx === firstUpcomingIdx && firstUpcomingIdx > 0 && h('div', { className: 'section-divider' }, 'Upcoming shows'),
-        h(ShowCard, { show: s, friends, currentUser, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList })
+    view === 'feed' && h(FeedEvents, { shows, cardProps }),
+    view === 'timeline' && h(TimelineEvents, { shows, cardProps }),
+    view === 'crew' && h(CrewEvents, { shows, cardProps }),
+    shows.length > 0 && h('div', { className: 'footnote' }, '💡 Tap a name to edit tickets for that friend · anyone can add for anyone')
+  );
+}
+
+// All three layouts receive exactly the same filtered event scope.
+function FeedEvents({ shows, cardProps }) {
+  return h('div', { className: 'shows-stack' }, shows.map(show => h(ShowCard, { key: show.id, show, ...cardProps })));
+}
+function PlanningEvent({ show, cardProps }) {
+  const [open, setOpen] = useState(false);
+  const going = show.tickets.filter(t => t.count > 0 && (!t.private || t.friend_id === cardProps.currentUser?.id));
+  return h('div', { className: 'planning-event' },
+    h('button', { className: 'planning-summary', 'aria-expanded': open, onClick: () => setOpen(!open) },
+      h('div', { className: 'planning-meta' },
+        h('span', { className: 'planning-date' }, formatDate(show.date)),
+        h('strong', null, show.artist),
+        h('span', null, show.venue || 'Venue TBD')
+      ),
+      h('span', { className: 'planning-attendees' },
+        h('span', { className: 'planning-avatars' }, going.slice(0, 3).map(t => h(Avatar, { key: t.id, friend: cardProps.friends.find(f => f.id === t.friend_id), size: 24 }))),
+        h('span', null, `${going.length} ${show.past ? 'went' : 'going'} ${open ? '−' : '+'}`)
+      )
+    ),
+    open && h(ShowCard, { show, ...cardProps })
+  );
+}
+function TimelineEvents({ shows, cardProps }) {
+  const dates = [...new Set(shows.map(s => s.date))];
+  return h('section', { className: 'planning-view', 'aria-label': 'Timeline' },
+    h('p', { className: 'view-note' }, 'Plan by date. Open a show for attendees, tickets and available event times.'),
+    dates.map(date => h('section', { key: date || 'unknown', className: 'planning-group' },
+      h('h2', null, date ? `${formatDate(date)} · ${date.slice(0, 4)}` : 'Date TBD'),
+      shows.filter(s => s.date === date).map(show => h(PlanningEvent, { key: show.id, show, cardProps }))
+    ))
+  );
+}
+function CrewEvents({ shows, cardProps }) {
+  const visible = t => !t.private || t.friend_id === cardProps.currentUser?.id;
+  const people = cardProps.friends.map(friend => ({ friend, events: shows.filter(s => s.tickets.some(t => t.friend_id === friend.id && visible(t))) })).filter(p => p.events.length);
+  const unclaimed = shows.filter(s => !s.tickets.some(visible));
+  return h('section', { className: 'planning-view', 'aria-label': 'Crew attendance' },
+    h('p', { className: 'view-note' }, 'Plan around friends who are going or interested. Private RSVPs stay hidden from other viewers.'),
+    people.map(({ friend, events }) => h('section', { key: friend.id, className: 'planning-group' },
+      h('h2', { className: 'crew-heading' }, h(Avatar, { friend, size: 32 }), friend.name),
+      events.map(show => h('div', { key: show.id },
+        h('p', { className: 'crew-rsvp' }, show.tickets.find(t => t.friend_id === friend.id)?.count === 0 ? 'Interested' : (show.past ? 'Went' : 'Going')),
+        h(PlanningEvent, { show, cardProps })
       ))
-    ),
-    shows.length > 0 && h('div', { className: 'footnote' }, '💡 click a chip to edit tickets for that friend · anyone can add for anyone')
+    )),
+    unclaimed.length > 0 && h('section', { className: 'planning-group' },
+      h('h2', null, 'No visible RSVPs yet'),
+      unclaimed.map(show => h(PlanningEvent, { key: show.id, show, cardProps }))
+    )
   );
 }
 
@@ -2155,6 +2606,16 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
   const goingFriendIds = new Set(going.map((t) => t.friend_id));
   const nonGoing = friends.filter((f) => !goingFriendIds.has(f.id));
 
+  const cardRef = useRef(null);
+  const [nearViewport, setNearViewport] = useState(false);
+  useEffect(() => {
+    if (!window.IntersectionObserver) { setNearViewport(true); return; }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setNearViewport(true); observer.disconnect(); }
+    }, { rootMargin: '400px' });
+    if (cardRef.current) observer.observe(cardRef.current);
+    return () => observer.disconnect();
+  }, []);
   const [ticketPrice, setTicketPrice] = useState(null);
   const [crowdvoltLoaded, setCrowdvoltLoaded] = useState(false);
   const [dicePrice, setDicePrice] = useState(null);
@@ -2168,7 +2629,7 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
   // rotated their CDN.
   // Both fetches are awaited together so the decision is deterministic.
   useEffect(() => {
-    if (!show.crowdvolt_url && !show.dice_url) return;
+    if (!nearViewport || (!show.crowdvolt_url && !show.dice_url)) return;
     (async () => {
       const tryFetch = (url) => fetch(`/api/event-image?url=${encodeURIComponent(url)}`).then(r => r.json()).catch(() => ({}));
       const [cv, dc] = await Promise.all([
@@ -2199,7 +2660,7 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
         sb.from('shows').update({ artist_image_url: chosen }).eq('id', show.id);
       }
     })();
-  }, [show.crowdvolt_url, show.dice_url, show.id, show.artist_image_url]);
+  }, [nearViewport, show.crowdvolt_url, show.dice_url, show.id, show.artist_image_url]);
 
   const artistHref = `https://open.spotify.com/search/${encodeURIComponent(show.artist || '')}`;
 
@@ -2214,12 +2675,13 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
   if (!show.past) cardClass += ' upcoming';
   else cardClass += ' past';
 
-  const cardBg = show.artist_image_url
-    ? { backgroundImage: `linear-gradient(180deg, rgba(8,10,15,0.86) 0%, rgba(8,10,15,0.93) 70%, rgba(8,10,15,0.96) 100%), url("${show.artist_image_url}")`, backgroundSize: 'cover, 130%', backgroundPosition: 'center, center', backgroundRepeat: 'no-repeat, no-repeat' }
-    : null;
-  return h('div', { className: cardClass, style: cardBg },
+  return h('article', { className: cardClass, ref: cardRef },
+    h('div', { className: 'event-artwork' },
+      h(ArtistPhoto, { artist: show.artist, imgUrl: show.artist_image_url || null, className: 'artist-photo' }),
+      h('div', { className: 'event-date-tile' }, h('span', null, show.date ? new Date(show.date + 'T12:00:00').toLocaleString('en-US', {month:'short'}) : 'DATE'), h('strong', null, show.date ? show.date.slice(8,10) : '—')),
+      h('span', { className: 'artwork-label' }, show.past ? 'FROM THE ARCHIVE' : 'ON THE RADAR')
+    ),
     h('div', { className: 'artist-row' },
-      h(ArtistPhoto, { artist: show.artist, imgUrl: show.artist_image_url || null, className: 'artist-photo', style: { width: 141, height: 141 } }),
       h('div', { className: 'show-card-body' },
         h('div', { className: 'show-card-main' },
           h('div', { style: { flex: 1, minWidth: 0 } },
@@ -2244,7 +2706,8 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
             show.note && h('p', { className: 'show-note' }, show.note),
           ),
           h('div', { className: 'going-stat-wrap', style: { position: 'absolute', top: 10, right: 10, zIndex: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8, flexShrink: 0, margin: 0 } },
-            h('div', {
+            h('button', {
+              type: 'button', disabled: going.length === 0, 'aria-label': `${going.length} ${show.past ? 'went' : 'going'} — see attendees`,
               className: 'going-stat' + (going.length === 0 ? ' disabled' : ''),
               onClick: going.length > 0 ? () => onOpenGoingList && onOpenGoingList(show.id) : null,
               title: going.length > 0 ? 'See who\'s going' : null,
@@ -2257,7 +2720,11 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
         )
       )
     ),
-    // Chips
+    h('div', { className: 'event-crew-line' },
+      h('div', { className: 'event-crew-avatars', 'aria-hidden': true }, going.slice(0,4).map(t => h(Avatar,{key:t.id, friend:friendsById[t.friend_id],size:28}))),
+      h('span', null, going.length ? `${going.length} ${show.past ? 'went with the crew' : 'going with the crew'}` : (interested.length ? `${interested.length} interested` : 'Be the first to join'))
+    ),
+    // Named attendance remains directly actionable; existing private visibility retained.
     h('div', { className: 'chips' },
       going.map((t) => {
         const friend = friendsById[t.friend_id];
@@ -2265,13 +2732,13 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
         const isMe = currentUser && t.friend_id === currentUser.id;
         const cls = show.past ? 'chip-past' : (t.count >= 2 ? 'chip-vip' : (isMe ? 'chip-mine' : 'chip-1'));
         const isHidden = isMe && t.private;
-        return h('span', {
+        return h(show.past || !currentUser ? 'span' : 'button', {
           key: t.id,
           className: 'chip ' + cls,
           onClick: show.past || !currentUser ? null : () => onEditChip(show.id, friend.id),
           title: show.past ? null : (isHidden ? "Only you see this — click to edit" : `Click to edit ${friend.name}'s tickets`),
         },
-          friend.avatar_url && h('img', { src: friend.avatar_url, style: { width: 18, height: 18, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 } }),
+          h('span', { 'aria-hidden': true, style: { display: 'inline-flex', flexShrink: 0 } }, h(Avatar, { friend, size: 22 })),
           friend.name,
           isHidden ? ' 🔒' : (isMe && !show.past ? ' ✓' : null),
           h('span', { className: 'chip-count' }, t.count));
@@ -2280,13 +2747,13 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
         const friend = friendsById[t.friend_id];
         if (!friend) return null;
         const isHidden = (currentUser && t.friend_id === currentUser.id) && t.private;
-        return h('span', {
+        return h(!currentUser ? 'span' : 'button', {
           key: 'i-' + t.id,
           className: 'chip chip-interested',
           onClick: !currentUser ? null : () => onEditChip(show.id, friend.id),
           title: isHidden ? 'Only you see this — click to edit' : `${friend.name} is interested`,
         },
-          friend.avatar_url && h('img', { src: friend.avatar_url, style: { width: 18, height: 18, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, opacity: 0.85 } }),
+          h('span', { 'aria-hidden': true, style: { display: 'inline-flex', flexShrink: 0 } }, h(Avatar, { friend, size: 22 })),
           friend.name,
           isHidden ? ' 🔒' : null,
           h('span', { className: 'chip-count chip-count-interested' }, 'interested'));
@@ -2410,7 +2877,7 @@ function GoingListModal({ show, friends, going, onClose }) {
     .sort((a, b) => a.friend.name.localeCompare(b.friend.name));
   const visibleTotalTix = going.reduce((a, t) => a + (t.count || 0), 0);
 
-  return h('div', { className: 'modal-overlay', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
+  return h(ModalFrame, { onDismiss: onClose, onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
     h('div', { className: 'modal' },
       h('p', { className: 'modal-sub' }, formatDate(show.date) + (show.venue ? ' · ' + show.venue : '')),
       h('h2', { className: 'modal-title', style: { marginBottom: 4 } }, show.past ? 'Who went' : "Who's going"),
@@ -2446,14 +2913,14 @@ function AddFriendModal({ onClose, onSave }) {
     try { await onSave({ firstName, lastName }); } finally { setSaving(false); }
   };
 
-  return h('div', { className: 'modal-overlay', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
+  return h(ModalFrame, { onDismiss: onClose, onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
     h('div', { className: 'modal', style: { maxWidth: 400 } },
       h('p', { className: 'modal-sub' }, 'new member'),
       h('h2', { className: 'modal-title', style: { marginBottom: 20 } }, 'Add Friend'),
       h('div', { style: { display: 'flex', gap: 10 } },
         h('label', { className: 'field', style: { flex: 1 } },
           h('span', { className: 'field-label' }, 'First name *'),
-          h('input', { type: 'text', value: firstName, onChange: e => setFirstName(e.target.value), placeholder: 'e.g. Alex', autoFocus: true, onKeyDown: e => e.key === 'Enter' && submit() })
+          h('input', { type: 'text', value: firstName, onChange: e => setFirstName(e.target.value), placeholder: 'e.g. Alex', onKeyDown: e => e.key === 'Enter' && submit() })
         ),
         h('label', { className: 'field', style: { flex: 1 } },
           h('span', { className: 'field-label' }, 'Last name'),
@@ -2477,45 +2944,44 @@ function AddShowModal({ onClose, onSave }) {
   const [note, setNote] = useState('');
   const [crowdvoltUrl, setCrowdvoltUrl] = useState('');
   const [diceUrl, setDiceUrl] = useState('');
-  const [saving, setSaving] = useState(false);
+  const { saving, error, run, close } = useSaveAction(onClose);
 
   const submit = async () => {
     if (!artist.trim()) return;
-    setSaving(true);
-    await onSave({ date, artist: artist.trim(), venue: venue.trim() || null, note: note.trim(), crowdvolt_url: crowdvoltUrl.trim() || null, dice_url: diceUrl.trim() || null });
-    setSaving(false);
+    await run(() => onSave({ date, artist: artist.trim(), venue: venue.trim() || null, note: note.trim(), crowdvolt_url: crowdvoltUrl.trim() || null, dice_url: diceUrl.trim() || null }));
   };
 
-  return h('div', { className: 'modal-overlay', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
+  return h(ModalFrame, { onDismiss: close, busy: saving, onClick: (e) => { if (e.target === e.currentTarget) close(); } },
     h('div', { className: 'modal' },
       h('p', { className: 'modal-sub' }, 'new entry'),
       h('h2', { className: 'modal-title', style: { marginTop: 4, marginBottom: 20 } }, 'Add show'),
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'Date'),
-        h('input', { type: 'date', value: date, onChange: (e) => setDate(e.target.value), style: { color: '#0F0F0F', WebkitTextFillColor: '#0F0F0F', colorScheme: 'light' } })
+        h('input', { disabled: saving, type: 'date', value: date, onChange: (e) => setDate(e.target.value), style: { color: '#0F0F0F', WebkitTextFillColor: '#0F0F0F', colorScheme: 'light' } })
       ),
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'DJ / artist *'),
-        h('input', { type: 'text', value: artist, onChange: (e) => setArtist(e.target.value), placeholder: 'e.g. Carl Cox', autoFocus: true })
+        h('input', { disabled: saving, type: 'text', value: artist, onChange: (e) => setArtist(e.target.value), placeholder: 'e.g. Carl Cox' })
       ),
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'Venue'),
-        h('input', { type: 'text', value: venue, onChange: (e) => setVenue(e.target.value), placeholder: 'e.g. Brooklyn Storehouse' })
+        h('input', { disabled: saving, type: 'text', value: venue, onChange: (e) => setVenue(e.target.value), placeholder: 'e.g. Brooklyn Storehouse' })
       ),
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'Note (optional)'),
-        h('input', { type: 'text', value: note, onChange: (e) => setNote(e.target.value), placeholder: 'Lineup, presale info, etc.' })
+        h('input', { disabled: saving, type: 'text', value: note, onChange: (e) => setNote(e.target.value), placeholder: 'Lineup, presale info, etc.' })
       ),
       h('div', { className: 'field' },
         h('span', { className: 'field-label', style: { display: 'block', marginBottom: 6 } }, 'CrowdVolt event link (optional)'),
-        h('input', { type: 'url', value: crowdvoltUrl, onChange: (e) => setCrowdvoltUrl(e.target.value), placeholder: 'https://www.crowdvolt.com/event/...' }),
+        h('input', { disabled: saving, type: 'url', value: crowdvoltUrl, onChange: (e) => setCrowdvoltUrl(e.target.value), placeholder: 'https://www.crowdvolt.com/event/...' }),
       ),
       h('div', { className: 'field' },
         h('span', { className: 'field-label', style: { display: 'block', marginBottom: 6 } }, 'Dice event link (optional)'),
-        h('input', { type: 'url', value: diceUrl, onChange: (e) => setDiceUrl(e.target.value), placeholder: 'https://dice.fm/event/...' }),
+        h('input', { disabled: saving, type: 'url', value: diceUrl, onChange: (e) => setDiceUrl(e.target.value), placeholder: 'https://dice.fm/event/...' }),
       ),
+      h(SaveFeedback, { error }),
       h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 8 } },
-        h('button', { className: 'ghost-btn', onClick: onClose }, 'Cancel'),
+        h('button', { className: 'ghost-btn', onClick: close }, 'Cancel'),
         h('button', { className: 'primary-btn', onClick: submit, disabled: saving || !artist.trim() }, saving ? 'Saving...' : 'Save show')
       )
     )
@@ -2799,7 +3265,7 @@ function ImportModal({ friends, shows, tickets, currentUser, onClose, onComplete
 
   if (result) {
     const fmt = (d) => formatDate(d);
-    return h('div', { className: 'modal-overlay', onClick: (e) => { if (e.target === e.currentTarget) finishAndClose(); } },
+    return h(ModalFrame, { onDismiss: finishAndClose, onClick: (e) => { if (e.target === e.currentTarget) finishAndClose(); } },
       h('div', { className: 'modal', style: { maxWidth: 560 } },
         h('p', { className: 'modal-sub' }, 'import complete'),
         h('h2', { className: 'modal-title', style: { marginTop: 4, marginBottom: 16, color: '#0F0F0F' } }, '✓ Imported successfully'),
@@ -2843,7 +3309,7 @@ function ImportModal({ friends, shows, tickets, currentUser, onClose, onComplete
       )
     );
   }
-  return h('div', { className: 'modal-overlay', onClick: (e) => { if (e.target === e.currentTarget && !busy) onClose(); } },
+  return h(ModalFrame, { onDismiss: onClose, busy, onClick: (e) => { if (e.target === e.currentTarget && !busy) onClose(); } },
     h('div', { className: 'modal', style: { maxWidth: 560 } },
       h('p', { className: 'modal-sub' }, 'bulk import'),
       h('h2', { className: 'modal-title', style: { marginTop: 4, marginBottom: 8 } }, 'Import shows from spreadsheet'),
@@ -2916,7 +3382,7 @@ function Avatar({ friend, size = 36, style: extraStyle, zoomable = false }) {
       onClick: () => setZoomed(false),
       style: { position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out', backdropFilter: 'blur(8px)' },
     },
-      h('img', { src: friend.avatar_url, style: { width: 'min(80vw, 80vh)', height: 'min(80vw, 80vh)', borderRadius: '50%', boxShadow: '0 8px 40px rgba(0,0,0,0.6)', objectFit: 'cover' } })
+      h('img', { src: friend.avatar_url, alt: '', loading: 'lazy', style: { width: 'min(80vw, 80vh)', height: 'min(80vw, 80vh)', borderRadius: '50%', boxShadow: '0 8px 40px rgba(0,0,0,0.6)', objectFit: 'cover' } })
     ),
   );
 }
@@ -2973,22 +3439,11 @@ function RaveStage({ config, dancing, stageRef, onReady }) {
   );
 }
 
-function useEscape(fn) {
-  const ref = useRef(fn);
-  ref.current = fn;
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') ref.current(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-}
-
 function RaveViewer({ name, config, onClose }) {
   const stageRef = useRef(null);
-  useEscape(onClose);
   // Portalled: the profile card's backdrop-filter would otherwise contain this fixed overlay.
-  return createPortal(h('div', {
-    className: 'modal-overlay rave-viewer', role: 'dialog', 'aria-modal': true, 'aria-label': `${name}'s rave avatar`,
+  return createPortal(h(ModalFrame, {
+    className: 'rave-viewer', dialogSelector: '.rave-viewer-card', label: `${name}'s rave avatar`, onDismiss: onClose,
     onClick: (e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); },
   },
     h('div', { className: 'rave-viewer-card' },
@@ -3017,7 +3472,6 @@ function RaveBuilderModal({ initial, currentPhoto, saveLabel, onClose, onSave })
   // Hair color matched from a photo, kept so it can be picked again.
   const [photoHair, setPhotoHair] = useState(isCustomColor(config.hairColor) ? config.hairColor : null);
   const close = () => { if (!saving) onClose(); };
-  useEscape(close);
   const set = (key, value) => setConfig((c) => ({ ...c, [key]: value }));
 
   const matchPhoto = async (getBlob) => {
@@ -3073,7 +3527,7 @@ function RaveBuilderModal({ initial, currentPhoto, saveLabel, onClose, onSave })
     }, o.label));
   };
 
-  return h('div', { className: 'modal-overlay' },
+  return h(ModalFrame, { onDismiss: close, busy: saving, label: 'Build your 3D rave avatar' },
     h('div', { className: 'modal rave-builder', role: 'dialog', 'aria-modal': true, 'aria-label': 'Build your 3D rave avatar' },
       h('div', { className: 'rave-builder-stage' },
         h(RaveStage, { config, dancing, stageRef, onReady: () => setReady(true) }),
@@ -3135,6 +3589,7 @@ function FriendRoster({ friends, viewedFriendId, setViewedFriendId, currentUser,
     h('div', { className: 'roster-picker' },
       !compact && h('span', { className: 'user-picker-label' }, 'profiles'),
       h('select', {
+        'aria-label': 'Browse profiles',
         value: viewedFriendId || '',
         onChange: (e) => setViewedFriendId(e.target.value ? parseInt(e.target.value) : null),
       },
@@ -3339,7 +3794,7 @@ function ProfileModal({ friend, onClose, onSave, showToast }) {
     onSave: (result) => { setRave(result); setFile(null); setCropData(null); setPreviewUrl(URL.createObjectURL(result.blob)); setRaveOpen(false); },
   });
 
-  return h('div', { className: 'modal-overlay', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
+  return h(ModalFrame, { onDismiss: onClose, onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
     h('div', { className: 'modal' },
       h('p', { className: 'modal-sub' }, friend ? 'edit your profile' : 'welcome!'),
       h('h2', { className: 'modal-title', style: { marginBottom: 20 } }, friend ? 'Edit Profile' : 'Create Profile'),
@@ -3378,7 +3833,7 @@ function ProfileModal({ friend, onClose, onSave, showToast }) {
 
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'Name'),
-        h('input', { value: name, onChange: (e) => setName(e.target.value), placeholder: 'Your name', autoFocus: true })
+        h('input', { value: name, onChange: (e) => setName(e.target.value), placeholder: 'Your name' })
       ),
 
       h('label', { className: 'field' },
@@ -3501,7 +3956,7 @@ function MediaModal({ show, friends, currentUser, onClose, showToast }) {
 
   if (!show) return null;
 
-  return h('div', { className: 'modal-overlay', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
+  return h(ModalFrame, { onDismiss: onClose, onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
     h('div', { className: 'modal' },
       h('p', { className: 'modal-sub' }, formatDate(show.date) + (show.venue ? ' · ' + show.venue : '')),
       h('h2', { className: 'modal-title', style: { marginBottom: 4 } }, show.artist),
@@ -3562,14 +4017,14 @@ function MediaModal({ show, friends, currentUser, onClose, showToast }) {
 }
 
 // ===== Edit chip modal =====
-function EditChipModal({ show, friends, currentUser, friendId, onClose, onSave }) {
+function EditChipModal({ show, friends, currentUser, friendId, onClose, onSave, onRemove }) {
   const friendsWithoutTickets = friends.filter((f) => !show.tickets.some((t) => t.friend_id === f.id && t.count > 0));
   const defaultPickedId = friendId ?? friendsWithoutTickets[0]?.id ?? friends[0]?.id;
   const existing = friendId ? show.tickets.find((t) => t.friend_id === friendId) : null;
-  const [count, setCount] = useState(existing?.count || 1);
+  const [count, setCount] = useState(existing?.count ?? 1);
   const [actorId, setActorId] = useState(currentUser?.id || friendId);
   const [isPrivate, setIsPrivate] = useState(!!existing?.private);
-  const [saving, setSaving] = useState(false);
+  const { saving, error, run, close } = useSaveAction(onClose);
   const [pickedFriend, setPickedFriend] = useState(defaultPickedId);
 
   // If no existing ticket (or opened via "+ add tickets"), allow picking which friend to add
@@ -3583,17 +4038,16 @@ function EditChipModal({ show, friends, currentUser, friendId, onClose, onSave }
   const canTogglePrivacy = currentUser && activeFriendId === currentUser.id;
 
   const submit = async () => {
-    setSaving(true);
-    await onSave(count, actorId, activeFriendId, canTogglePrivacy ? isPrivate : undefined);
+    await run(() => onSave(count, actorId, activeFriendId, canTogglePrivacy ? isPrivate : undefined));
   };
 
-  return h('div', { className: 'modal-overlay', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } },
+  return h(ModalFrame, { onDismiss: close, busy: saving, onClick: (e) => { if (e.target === e.currentTarget) close(); } },
     h('div', { className: 'modal', style: { maxWidth: 400 } },
       h('p', { className: 'modal-sub' }, show.artist + ' · ' + (show.venue || 'TBD')),
       h('h2', { className: 'modal-title', style: { marginTop: 4, marginBottom: 20 } }, isNew ? 'Add a friend' : 'Tickets for ' + friend.name),
       isNew && h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'Friend'),
-        h('select', { value: pickedFriend, onChange: (e) => setPickedFriend(parseInt(e.target.value)) },
+        h('select', { disabled: saving, value: pickedFriend, onChange: (e) => setPickedFriend(parseInt(e.target.value)) },
           friendsWithoutTickets.map((f) =>
             h('option', { key: f.id, value: f.id }, f.name)
           )
@@ -3601,23 +4055,23 @@ function EditChipModal({ show, friends, currentUser, friendId, onClose, onSave }
       ),
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, "Who's adding this?"),
-        h('select', { value: actorId || '', onChange: (e) => setActorId(parseInt(e.target.value)) },
+        h('select', { disabled: saving, value: actorId || '', onChange: (e) => setActorId(parseInt(e.target.value)) },
           friends.map((f) => h('option', { key: f.id, value: f.id }, f.name + (currentUser?.id === f.id ? ' (you)' : '')))
         )
       ),
       h('div', { className: 'stepper' },
-        h('button', { className: 'stepper-btn', onClick: () => setCount(Math.max(0, count - 1)), disabled: count === 0 }, '−'),
+        h('button', { className: 'stepper-btn', onClick: () => setCount(Math.max(0, count - 1)), disabled: saving || count === 0 }, '−'),
         h('div', { style: { textAlign: 'center' } },
           h('div', { className: 'stepper-count' }, count),
-          h('div', { style: { fontSize: 10, color: '#666', textTransform: 'uppercase', letterSpacing: '0.15em', fontFamily: 'JetBrains Mono, monospace', marginTop: 4 } }, count === 1 ? 'ticket' : 'tickets')
+          h('div', { style: { fontSize: 10, color: '#666', textTransform: 'uppercase', letterSpacing: '0.15em', fontFamily: 'JetBrains Mono, monospace', marginTop: 4 } }, count === 0 ? 'interested' : count === 1 ? 'ticket' : 'tickets')
         ),
-        h('button', { className: 'stepper-btn', onClick: () => setCount(count + 1) }, '+')
+        h('button', { className: 'stepper-btn', onClick: () => setCount(count + 1), disabled: saving }, '+')
       ),
-      count === 0 && h('p', { style: { fontSize: 11, color: 'var(--red)', textAlign: 'center', marginBottom: 12, fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.05em' } }, (activeFriend?.name) + ' will be removed from this show'),
+      count === 0 && h('p', { style: { fontSize: 11, color: 'var(--red)', textAlign: 'center', marginBottom: 12, fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.05em' } }, 'Interested — no tickets yet'),
       canTogglePrivacy && count > 0 && h('label', {
         style: { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: 'rgba(0,0,0,0.06)', border: '1px solid rgba(0,0,0,0.10)', borderRadius: 10, marginBottom: 14, cursor: 'pointer', fontSize: 13, color: '#0F0F0F' },
       },
-        h('input', {
+        h('input', { disabled: saving,
           type: 'checkbox',
           checked: isPrivate,
           onChange: (e) => setIsPrivate(e.target.checked),
@@ -3628,8 +4082,10 @@ function EditChipModal({ show, friends, currentUser, friendId, onClose, onSave }
           h('div', { style: { fontSize: 11, color: '#666', marginTop: 2 } }, "Only you'll see you have tickets for this show")
         )
       ),
+      !isNew && h('button', { className: 'ghost-btn', disabled: saving, onClick: () => run(onRemove), style: { marginBottom: 12 } }, 'Remove RSVP'),
+      h(SaveFeedback, { error }),
       h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8 } },
-        h('button', { className: 'ghost-btn', onClick: onClose }, 'Cancel'),
+        h('button', { className: 'ghost-btn', onClick: close }, 'Cancel'),
         h('button', { className: 'primary-btn', onClick: submit, disabled: saving }, saving ? 'Saving...' : 'Save')
       )
     )
@@ -3809,60 +4265,60 @@ function FriendRow({ show, friendId, friends, currentUser, onOpenMedia }) {
 
 // ===== Add tickets modal =====
 function AddTicketsModal({ friendId, showId, friends, shows, currentUser, onClose, onSave }) {
-  const allShows = [...shows].filter(s => !s.past).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const allShows = [...shows].filter(s => !s.past || s.id === showId).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   const [selFriendId, setSelFriendId] = useState(friendId || currentUser?.id || friends[0]?.id);
   const [selShowId, setSelShowId] = useState(showId ?? allShows[0]?.id ?? null);
   const [count, setCount] = useState(0);
   const [isPrivate, setIsPrivate] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const { saving, error, run, close } = useSaveAction(onClose);
   const selFriend = friends.find(f => f.id === selFriendId);
   // Privacy toggle is only meaningful for the viewer's own ticket.
   const canTogglePrivacy = currentUser && selFriendId === currentUser.id && count > 0;
 
   const submit = async () => {
     if (!selShowId || !selFriendId) return;
-    setSaving(true);
-    await onSave(selShowId, selFriendId, count, canTogglePrivacy ? isPrivate : undefined);
+    await run(() => onSave(selShowId, selFriendId, count, canTogglePrivacy ? isPrivate : undefined));
   };
 
   const stepperLabel = count === 0 ? 'interested' : count === 1 ? 'ticket' : 'tickets';
 
-  return h('div', { className: 'modal-overlay', onClick: e => { if (e.target === e.currentTarget) onClose(); } },
+  return h(ModalFrame, { onDismiss: close, busy: saving, onClick: e => { if (e.target === e.currentTarget) close(); } },
     h('div', { className: 'modal', style: { maxWidth: 400 } },
       h('p', { className: 'modal-sub' }, 'add tickets'),
       h('h2', { className: 'modal-title', style: { marginTop: 4, marginBottom: 20 } }, selFriend ? 'Tickets for ' + selFriend.name : 'Add tickets'),
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'Friend'),
-        h('select', { value: selFriendId || '', onChange: e => setSelFriendId(parseInt(e.target.value)) },
+        h('select', { disabled: saving, value: selFriendId || '', onChange: e => setSelFriendId(parseInt(e.target.value)) },
           friends.map(f => h('option', { key: f.id, value: f.id }, f.name + (currentUser?.id === f.id ? ' (you)' : '')))
         )
       ),
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'Show'),
-        h('select', { value: selShowId || '', onChange: e => setSelShowId(parseInt(e.target.value)) },
+        h('select', { disabled: saving, value: selShowId || '', onChange: e => setSelShowId(parseInt(e.target.value)) },
           allShows.map(s => h('option', { key: s.id, value: s.id }, formatDate(s.date) + ' · ' + s.artist))
         )
       ),
       h('div', { className: 'stepper' },
-        h('button', { className: 'stepper-btn', onClick: () => setCount(Math.max(0, count - 1)), disabled: count <= 0 }, '−'),
+        h('button', { className: 'stepper-btn', onClick: () => setCount(Math.max(0, count - 1)), disabled: saving || count <= 0 }, '−'),
         h('div', { style: { textAlign: 'center' } },
           h('div', { className: 'stepper-count' }, count),
           h('div', { style: { fontSize: 10, color: '#666', textTransform: 'uppercase', letterSpacing: '0.15em', fontFamily: 'JetBrains Mono, monospace', marginTop: 4 } }, stepperLabel)
         ),
-        h('button', { className: 'stepper-btn', onClick: () => setCount(count + 1) }, '+')
+        h('button', { className: 'stepper-btn', onClick: () => setCount(count + 1), disabled: saving }, '+')
       ),
       count === 0 && h('p', { style: { fontSize: 12, color: '#0F0F0F', textAlign: 'center', marginBottom: 12, fontFamily: 'JetBrains Mono, monospace', letterSpacing: '0.05em', background: '#B5FF5A', padding: '8px 10px', borderRadius: 10 } }, 'Marked as interested — no tickets yet'),
       canTogglePrivacy && h('label', {
         style: { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: 'rgba(0,0,0,0.06)', border: '1px solid rgba(0,0,0,0.10)', borderRadius: 10, marginBottom: 14, cursor: 'pointer', fontSize: 13, color: '#0F0F0F' },
       },
-        h('input', { type: 'checkbox', checked: isPrivate, onChange: e => setIsPrivate(e.target.checked), style: { width: 16, height: 16, cursor: 'pointer' } }),
+        h('input', { disabled: saving, type: 'checkbox', checked: isPrivate, onChange: e => setIsPrivate(e.target.checked), style: { width: 16, height: 16, cursor: 'pointer' } }),
         h('span', { style: { flex: 1 } },
           h('div', { style: { fontWeight: 600 } }, '🔒 Hide from others'),
           h('div', { style: { fontSize: 11, color: '#666', marginTop: 2 } }, "Only you'll see this on the card")
         )
       ),
+      h(SaveFeedback, { error }),
       h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8 } },
-        h('button', { className: 'ghost-btn', onClick: onClose }, 'Cancel'),
+        h('button', { className: 'ghost-btn', onClick: close }, 'Cancel'),
         h('button', { className: 'primary-btn', onClick: submit, disabled: saving || !selShowId }, saving ? 'Saving...' : 'Save')
       )
     )
@@ -3877,45 +4333,45 @@ function EditShowModal({ show, onClose, onSave }) {
   const [note, setNote] = useState(show?.note || '');
   const [crowdvoltUrl, setCrowdvoltUrl] = useState(show?.crowdvolt_url || '');
   const [diceUrl, setDiceUrl] = useState(show?.dice_url || '');
-  const [saving, setSaving] = useState(false);
+  const { saving, error, run, close } = useSaveAction(onClose);
   if (!show) return null;
 
   const submit = async () => {
     if (!artist.trim()) return;
-    setSaving(true);
-    await onSave({ date: date || null, artist: artist.trim(), venue: venue.trim() || null, note: note.trim() || null, crowdvolt_url: crowdvoltUrl.trim() || null, dice_url: diceUrl.trim() || null });
+    await run(() => onSave({ date: date || null, artist: artist.trim(), venue: venue.trim() || null, note: note.trim() || null, crowdvolt_url: crowdvoltUrl.trim() || null, dice_url: diceUrl.trim() || null }));
   };
 
-  return h('div', { className: 'modal-overlay', onClick: e => { if (e.target === e.currentTarget) onClose(); } },
+  return h(ModalFrame, { onDismiss: close, busy: saving, onClick: e => { if (e.target === e.currentTarget) close(); } },
     h('div', { className: 'modal' },
       h('p', { className: 'modal-sub' }, 'edit show'),
       h('h2', { className: 'modal-title', style: { marginTop: 4, marginBottom: 20 } }, show.artist),
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'Date'),
-        h('input', { type: 'date', value: date, onChange: e => setDate(e.target.value), style: { color: '#0F0F0F', WebkitTextFillColor: '#0F0F0F', colorScheme: 'light' } })
+        h('input', { disabled: saving, type: 'date', value: date, onChange: e => setDate(e.target.value), style: { color: '#0F0F0F', WebkitTextFillColor: '#0F0F0F', colorScheme: 'light' } })
       ),
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'DJ / artist *'),
-        h('input', { type: 'text', value: artist, onChange: e => setArtist(e.target.value) })
+        h('input', { disabled: saving, type: 'text', value: artist, onChange: e => setArtist(e.target.value) })
       ),
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'Venue'),
-        h('input', { type: 'text', value: venue, onChange: e => setVenue(e.target.value) })
+        h('input', { disabled: saving, type: 'text', value: venue, onChange: e => setVenue(e.target.value) })
       ),
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'Note'),
-        h('input', { type: 'text', value: note, onChange: e => setNote(e.target.value) })
+        h('input', { disabled: saving, type: 'text', value: note, onChange: e => setNote(e.target.value) })
       ),
       h('div', { className: 'field' },
         h('span', { className: 'field-label', style: { display: 'block', marginBottom: 6 } }, 'CrowdVolt event link (optional)'),
-        h('input', { type: 'url', value: crowdvoltUrl, onChange: e => setCrowdvoltUrl(e.target.value), placeholder: 'https://www.crowdvolt.com/event/...' }),
+        h('input', { disabled: saving, type: 'url', value: crowdvoltUrl, onChange: e => setCrowdvoltUrl(e.target.value), placeholder: 'https://www.crowdvolt.com/event/...' }),
       ),
       h('div', { className: 'field' },
         h('span', { className: 'field-label', style: { display: 'block', marginBottom: 6 } }, 'Dice event link (optional)'),
-        h('input', { type: 'url', value: diceUrl, onChange: e => setDiceUrl(e.target.value), placeholder: 'https://dice.fm/event/...' }),
+        h('input', { disabled: saving, type: 'url', value: diceUrl, onChange: e => setDiceUrl(e.target.value), placeholder: 'https://dice.fm/event/...' }),
       ),
+      h(SaveFeedback, { error }),
       h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 8 } },
-        h('button', { className: 'ghost-btn', onClick: onClose }, 'Cancel'),
+        h('button', { className: 'ghost-btn', onClick: close }, 'Cancel'),
         h('button', { className: 'primary-btn', onClick: submit, disabled: saving || !artist.trim() }, saving ? 'Saving...' : 'Save')
       )
     )
@@ -3924,39 +4380,6 @@ function EditShowModal({ show, onClose, onSave }) {
 
 createRoot(document.getElementById('root')).render(h(App));
 </script>
-<script>
-(function scatterBalls(){
-  const host = document.getElementById('ballScatter');
-  if (!host) return;
-  let seed = 1337;
-  const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-  const render = () => {
-    host.innerHTML = '';
-    const W = window.innerWidth, H = Math.max(window.innerHeight, document.body.scrollHeight);
-    const points = [], minDist = 140, target = Math.round((W * H) / 42000);
-    let tries = 0;
-    seed = 1337;
-    while (points.length < target && tries < target * 40) {
-      tries++;
-      const x = rand() * W, y = rand() * H;
-      let ok = true;
-      for (const p of points) { const dx = p.x - x, dy = p.y - y; if (dx*dx + dy*dy < minDist*minDist) { ok = false; break; } }
-      if (ok) points.push({ x, y });
-    }
-    const frag = document.createDocumentFragment();
-    for (const p of points) {
-      const size = 40 + Math.floor(rand() * 90), rot = Math.floor(rand() * 360), tilt = (rand() - 0.5) * 20;
-      const el = document.createElement('div');
-      el.className = 'ball';
-      el.style.cssText = `left:${p.x - size/2}px;top:${p.y - size/2}px;width:${size}px;height:${size}px;transform:rotate(${rot}deg) skew(${tilt}deg)`;
-      frag.appendChild(el);
-    }
-    host.appendChild(frag);
-  };
-  render();
-  let t;
-  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 120); });
-})();
-</script>
+
 </body>
 </html>
