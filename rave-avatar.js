@@ -54,7 +54,7 @@ export const RAVE_FIELDS = [
 export const RAVE_TABS = [...new Set(RAVE_FIELDS.map(f => f.tab))];
 
 export const DEFAULT_RAVE = {
-  skin: 's3', face: 'happy', gems: 'gems', eyewear: 'none', hair: 'short', hairColor: 'dark', hat: 'bucket', hatColor: 'lime',
+  skin: 's3', face: 'happy', gems: 'gems', eyewear: 'none', hair: 'short', hairColor: 'dark', hat: 'bucket', hatColor: 'purple',
   top: 'jersey', topColor: 'pink', num: '10', bottom: 'shorts', bottomColor: 'black', shoes: 'sneakers', shoeColor: 'white',
   prop: 'glowsticks', wings: 'none', kandi: 'on', glow: 'cyan', dance: 'bounce', scene: 'lasers',
 };
@@ -507,8 +507,8 @@ function pose(rig, dance, t, still) {
 const SCENES = {
   lasers: { sky: ['#150a35', '#3a1168', '#12061f'], floor: '#1d1236', key: '#ffffff', rim: ['#ff2d92', '#00e5ff'] },
   sunset: { sky: ['#40246e', '#f0567a', '#ffb45e'], floor: '#b8714c', key: '#ffe9d0', rim: ['#ff8a1f', '#ff2d92'] },
-  warehouse: { sky: ['#0b1018', '#26364a', '#0a0d13'], floor: '#2a313c', key: '#e6f0ff', rim: ['#b5ff5a', '#7fa6ff'] },
-  forest: { sky: ['#04191d', '#0f5a51', '#0a2a22'], floor: '#17382b', key: '#eafff2', rim: ['#b5ff5a', '#b67fff'] },
+  warehouse: { sky: ['#0b1018', '#26364a', '#0a0d13'], floor: '#2a313c', key: '#e6f0ff', rim: ['#ffb27f', '#7fa6ff'] },
+  forest: { sky: ['#04191d', '#0f5a51', '#0a2a22'], floor: '#17382b', key: '#eafff2', rim: ['#7fe9ff', '#b67fff'] },
 };
 
 function buildStage(T, cfg) {
@@ -525,7 +525,7 @@ function buildStage(T, cfg) {
 
   const add = (geo, m, px, py, pz) => { const o = new T.Mesh(geo, m); o.position.set(px, py, pz); g.add(o); return o; };
   if (cfg.scene === 'lasers' || cfg.scene === 'warehouse') {
-    const hexes = cfg.scene === 'lasers' ? ['#ff2d92', '#00e5ff', '#b5ff5a', '#9d5cff'] : ['#dfeaff', glow];
+    const hexes = cfg.scene === 'lasers' ? ['#ff2d92', '#00e5ff', '#2f6bff', '#9d5cff'] : ['#dfeaff', glow];
     for (let i = 0; i < 8; i++) {
       const geo = new T.CylinderGeometry(cfg.scene === 'lasers' ? 0.018 : 0.03, cfg.scene === 'lasers' ? 0.018 : 0.45, 9, 16, 1, true); geo.translate(0, -4.5, 0);
       const b = add(geo, new T.MeshBasicMaterial({ color: hexes[i % hexes.length], transparent: true, opacity: cfg.scene === 'lasers' ? 0.6 : 0.09, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }), (i - 3.5) * 0.65, 4.6, -2.6);
