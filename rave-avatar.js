@@ -7,6 +7,8 @@
 //   https://…/avatars/123.jpg#rave=1&hair=mohawk&top=jersey…
 // Every <img> that shows friend.avatar_url keeps working (fragments are never
 // sent to the server), and the settings can be read back to edit or animate it.
+// Avatars made from a photo also have a face texture next to the portrait, named
+// by `photo=` in the fragment (`photo` is its full URL once parsed).
 
 const color = (id, hex) => ({ id, hex });
 const NEONS = [
@@ -18,11 +20,11 @@ const opts = (...pairs) => pairs.map(([id, label]) => ({ id, label }));
 
 // `tab` groups fields in the builder. Ids are saved in URLs: add, don't rename.
 export const RAVE_FIELDS = [
-  { key: 'skin', tab: 'Face', label: 'Skin', colors: [
+  { key: 'skin', tab: 'Face', label: 'Skin', when: c => !c.photo, colors: [
     color('s1', '#FFE0CC'), color('s2', '#F2C19E'), color('s3', '#D99E73'), color('s4', '#B37548'),
     color('s5', '#85502F'), color('s6', '#54301F'), color('alien', '#7CE577'), color('cyber', '#8FA8FF'),
   ] },
-  { key: 'face', tab: 'Face', label: 'Expression', options: opts(['happy', 'Happy'], ['grin', 'Big grin'], ['chill', 'Chill'], ['wink', 'Wink'], ['wow', 'Drop face']) },
+  { key: 'face', tab: 'Face', label: 'Expression', when: c => !c.photo, options: opts(['happy', 'Happy'], ['grin', 'Big grin'], ['chill', 'Chill'], ['wink', 'Wink'], ['wow', 'Drop face']) },
   { key: 'gems', tab: 'Face', label: 'Face paint', options: opts(['none', 'None'], ['gems', 'Face gems'], ['stripes', 'Match-day stripes']) },
   { key: 'eyewear', tab: 'Face', label: 'Eyewear', options: opts(['none', 'None'], ['shutter', 'Shutter shades'], ['goggles', 'Kaleidoscope'], ['visor', 'Cyber visor']) },
 
@@ -57,7 +59,10 @@ export const DEFAULT_RAVE = {
   prop: 'glowsticks', wings: 'none', kandi: 'on', glow: 'cyan', dance: 'bounce', scene: 'lasers',
 };
 
-const isValid = (f, v) => f.number ? /^[1-9]?\d$/.test(v) : (f.colors || f.options).some(o => o.id === v);
+// Skin and hair can also be an exact colour (six hex digits) matched from a photo.
+export const isCustomColor = v => /^[0-9a-f]{6}$/.test(v);
+const isValid = (f, v) => f.number ? /^[1-9]?\d$/.test(v)
+  : (f.colors || f.options).some(o => o.id === v) || (['skin', 'hairColor'].includes(f.key) && isCustomColor(v));
 
 /** Settings for a rave avatar URL, or null if it's an ordinary photo. */
 export function parseRaveAvatar(url) {
@@ -69,12 +74,15 @@ export function parseRaveAvatar(url) {
     const v = params.get(f.key);
     if (v !== null && isValid(f, v)) cfg[f.key] = v;
   }
+  const photo = params.get('photo');
+  if (/^[\w-]+\.jpg$/.test(photo || '')) cfg.photo = url.slice(0, url.lastIndexOf('/', at) + 1) + photo;
   return cfg;
 }
 
 export function raveAvatarUrl(imageUrl, cfg) {
   const params = new URLSearchParams({ rave: '1' });
   for (const f of RAVE_FIELDS) params.set(f.key, isValid(f, cfg[f.key]) ? cfg[f.key] : DEFAULT_RAVE[f.key]);
+  if (cfg.photo) params.set('photo', cfg.photo.split('/').pop());
   return `${imageUrl.split('#')[0]}#${params}`;
 }
 
@@ -83,12 +91,12 @@ export function randomRave() {
   return Object.fromEntries(RAVE_FIELDS.map(f => [f.key, f.number ? String(1 + Math.floor(Math.random() * 99)) : pick(f.colors || f.options)]));
 }
 
-const hexOf = (key, cfg) => RAVE_FIELDS.find(f => f.key === key).colors.find(c => c.id === cfg[key]).hex;
+const hexOf = (key, cfg) => isCustomColor(cfg[key]) ? '#' + cfg[key] : RAVE_FIELDS.find(f => f.key === key).colors.find(c => c.id === cfg[key]).hex;
 
 // ===== Character =====
 const HEAD_R = 0.5;
 
-function buildCharacter(T, cfg) {
+function buildCharacter(T, cfg, faceImg) {
   const c = {};
   for (const k of ['skin', 'hairColor', 'hatColor', 'topColor', 'bottomColor', 'shoeColor', 'glow']) c[k] = hexOf(k, cfg);
 
@@ -302,7 +310,25 @@ function buildCharacter(T, cfg) {
 
   // --- Head
   const head = group(chest, 0, 1.08, 0);
-  mesh(head, ball(HEAD_R), skin);
+  if (faceImg) {
+    head.scale.set(0.93, 1.03, 0.96); // less of a ball; hair and hats follow
+    // Project the photo straight onto the front of the head. Its border is plain
+    // skin, so the back of the head just samples a corner.
+    const geo = new T.SphereGeometry(HEAD_R, 72, 56), p = geo.attributes.position, uv = geo.attributes.uv, nm = geo.attributes.normal;
+    const n = new T.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      if (z < 0) { uv.setXY(i, 0.01, 0.01); continue; }
+      uv.setXY(i, x + 0.5, y + 0.5);
+      // A little relief so the nose catches the light.
+      const dx = x / 0.055, dy = (y + 0.07) / 0.085, bump = 0.045 * Math.exp(-(dx * dx + dy * dy) / 2);
+      if (bump < 0.0005) continue;
+      n.set(x, y, z).normalize(); n.x += bump * dx / 0.055 * 0.7; n.y += bump * dy / 0.085 * 0.7; n.normalize();
+      nm.setXYZ(i, n.x, n.y, n.z); p.setZ(i, z + bump);
+    }
+    const map = new T.Texture(faceImg); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true;
+    mesh(head, geo, new T.MeshStandardMaterial({ map, roughness: 0.7 }));
+  } else mesh(head, ball(HEAD_R), skin);
   // Place something on the face: az/el in radians from straight ahead.
   const onFace = (geo, m, az, el, r = HEAD_R, parent = head) => {
     const p = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
@@ -318,6 +344,7 @@ function buildCharacter(T, cfg) {
   };
   for (const s of [1, -1]) {
     mesh(head, ball(0.1), skin, s * 0.49, -0.03, 0).scale.set(0.6, 1, 0.8);
+    if (!faceImg) {
     const shut = cfg.face === 'chill' || (cfg.face === 'wink' && s === -1);
     if (shut) stroke([[s * 0.24, 0.02], [s * 0.36, cfg.face === 'chill' ? -0.05 : 0.08], [s * 0.48, 0.02]], ink);
     else {
@@ -328,13 +355,14 @@ function buildCharacter(T, cfg) {
     stroke([[s * 0.24, 0.27], [s * 0.36, 0.31], [s * 0.48, 0.26]], cfg.hair === 'none' ? ink : hairM, 0.016);
     const blush = new T.MeshBasicMaterial({ color: '#ff5a7d', transparent: true, opacity: 0.28, depthWrite: false });
     onFace(new T.CircleGeometry(0.062, 24), blush, s * 0.58, -0.2, HEAD_R + 0.012);
+    }
     if (cfg.gems === 'gems') [[0.5, -0.1], [0.6, -0.06], [0.69, 0], [0.75, 0.08]].forEach(([a, e], i) =>
       onFace(new T.OctahedronGeometry(0.026 - i * 0.002), glowMat(i % 2 ? '#ffffff' : c.glow, 0.8), s * a, e, HEAD_R + 0.008));
     if (cfg.gems === 'stripes') [c.topColor, c.glow].forEach((hex, i) =>
       stroke([[s * 0.46, -0.13 - i * 0.09], [s * 0.72, -0.1 - i * 0.09]], glowMat(hex, 0.7), 0.018));
   }
-  onFace(ball(0.045), skin, 0, -0.08, HEAD_R + 0.008);
-  if (cfg.face === 'grin' || cfg.face === 'wow') {
+  if (!faceImg) onFace(ball(0.045), skin, 0, -0.08, HEAD_R + 0.008);
+  if (faceImg) { /* the photo has its own mouth */ } else if (cfg.face === 'grin' || cfg.face === 'wow') {
     const wow = cfg.face === 'wow';
     const s = new T.Shape();
     if (wow) s.absellipse(0, 0, 0.065, 0.085, 0, Math.PI * 2);
@@ -367,10 +395,10 @@ function buildCharacter(T, cfg) {
 
   // --- Hair (flattened styles under hats that cover the crown)
   const covered = cfg.hat === 'bucket' || cfg.hat === 'cap';
-  const cap = (r = HEAD_R + 0.03, len = 0.5, tilt = -0.42) => { mesh(head, new T.SphereGeometry(r, 40, 24, 0, Math.PI * 2, 0, Math.PI * len), hairM).rotation.x = tilt; };
+  const cap = (r = HEAD_R + 0.03, len = 0.5, tilt = faceImg ? -0.62 : -0.42) => { mesh(head, new T.SphereGeometry(r, 40, 24, 0, Math.PI * 2, 0, Math.PI * len), hairM).rotation.x = tilt; };
   if (cfg.hair === 'short') {
     cap();
-    if (!covered) fuzz(head, hairM, spiral(120, HEAD_R + 0.03, ([, y, z]) => y > 0.2 && y - z * 0.45 > 0.22), 0.085);
+    if (!covered) fuzz(head, hairM, spiral(300, HEAD_R + 0.015, ([, y, z]) => y > 0.1 && y - z * (faceImg ? 0.7 : 0.45) > 0.06), 0.066);
   } else if (cfg.hair === 'mohawk') {
     mesh(head, new T.SphereGeometry(HEAD_R + 0.008, 40, 24, 0, Math.PI * 2, 0, Math.PI * 0.46), mat(c.hairColor, { transparent: true, opacity: 0.45 })).rotation.x = -0.45;
     for (let i = 0; i < 9; i++) {
@@ -393,7 +421,7 @@ function buildCharacter(T, cfg) {
     for (const s of [1, -1]) { const l = mesh(head, new T.CapsuleGeometry(0.09, 0.55, 8, 16), hairM, s * 0.47, -0.22, 0.04); l.rotation.z = s * 0.06; l.scale.z = 1.4; }
   } else if (cfg.hair === 'curly') {
     cap();
-    fuzz(head, hairM, spiral(170, HEAD_R + 0.09, ([, y, z]) => y - z * 0.75 > 0.13 && (!covered || y < 0.18)), 0.135);
+    fuzz(head, hairM, spiral(170, HEAD_R + 0.09, ([, y, z]) => y - z * (faceImg ? 0.9 : 0.75) > 0.13 && (!covered || y < 0.18)), 0.135);
   } else if (cfg.hair === 'braids') {
     cap();
     for (const s of [1, -1]) for (let i = 0; i < 8; i++) {
@@ -553,6 +581,20 @@ export async function createRaveStage(host, initial, { dancing = true } = {}) {
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, 0.1, 40);
   let cfg, rig, stage, yaw = 0, moving = dancing, t = 0, last = 0, raf = 0, dead = false;
 
+  // Face photos load in the background; the cartoon face stands in until then,
+  // and for good if the photo is gone.
+  const faces = new Map(); // url → { img, done }
+  const loadFace = url => {
+    if (!faces.has(url)) {
+      const img = new Image(), entry = { img: null };
+      img.crossOrigin = 'anonymous'; img.src = url;
+      entry.done = img.decode().then(() => { entry.img = img; if (cfg?.photo === url) update(cfg); },
+        err => console.warn('[rave avatar] face photo unavailable', err));
+      faces.set(url, entry);
+    }
+    return faces.get(url);
+  };
+
   const update = next => {
     if (dead) return;
     if (rig) { scene.remove(rig.root); dispose(rig.root); }
@@ -560,7 +602,7 @@ export async function createRaveStage(host, initial, { dancing = true } = {}) {
       if (stage) { scene.remove(stage.g); dispose(stage.g); stage.sky.dispose(); }
       stage = buildStage(T, next); scene.add(stage.g); scene.background = stage.sky;
     }
-    cfg = next; rig = buildCharacter(T, cfg); scene.add(rig.root);
+    cfg = next; rig = buildCharacter(T, cfg, cfg.photo ? loadFace(cfg.photo).img : null); scene.add(rig.root);
   };
 
   // Fit the whole character (~3.2 tall, ~2.6 wide with arms up) in any aspect.
@@ -591,13 +633,16 @@ export async function createRaveStage(host, initial, { dancing = true } = {}) {
   canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('keydown', keydown);
 
+  if (initial.photo) await loadFace(initial.photo).done;
   update(initial); frame(); raf = requestAnimationFrame(n => { last = n; loop(n); });
 
   return {
     update,
     setDancing: v => { moving = v; },
     // Head-and-shoulders shot, since it's mostly seen as a small circle.
-    portrait: (size = 512) => new Promise((resolve, reject) => {
+    portrait: async (size = 512) => {
+      if (cfg.photo) await loadFace(cfg.photo).done;
+      return new Promise((resolve, reject) => {
       pose(rig, 'bounce', 0, true); stage.animate(0.6); rig.root.rotation.y = 0.16;
       renderer.setPixelRatio(1); renderer.setSize(size, size, false);
       const y = rig.baseY + 1.13;
@@ -607,7 +652,8 @@ export async function createRaveStage(host, initial, { dancing = true } = {}) {
       out.getContext('2d').drawImage(canvas, 0, 0, size, size); // same task as render, so the buffer is still valid
       frame();
       out.toBlob(b => b ? resolve(b) : reject(new Error('Could not render portrait')), 'image/jpeg', 0.9);
-    }),
+      });
+    },
     destroy: () => {
       dead = true; cancelAnimationFrame(raf); ro.disconnect();
       dispose(scene); stage.sky.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove();
