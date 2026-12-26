@@ -332,7 +332,6 @@
 @media(max-width:820px){.toolbar>.roster-shell{flex:1 1 45%}.toolbar>.ghost-btn,.toolbar>.primary-btn{flex:auto}.site-nav-inner{gap:0 4px}.user-picker{max-width:48vw}.nav-link{padding:0 2px}}
 </style>
 <style>body{background:#190f29}
-body:before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,#36116359,#10082477 38%,#160b2ee8 90%),url(club.webp) center/cover}
 .site-nav{background:#160c2bbd}
 .show-card.tf-card-box,.dates{border-radius:18px;background:#150f25f5;border:1px solid #ffffff26}
 .show-body{position:relative}.show-body .badge{position:static;display:inline-block;margin-bottom:6px}.show-body h3,.show-meta{padding-right:44px}
@@ -349,7 +348,6 @@ body:before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradi
 <style>
 
 html{background:#241248}body{isolation:isolate;background:transparent}
-body:before{pointer-events:none;background:radial-gradient(ellipse at 0 15%,#a12cce80,transparent 58%),radial-gradient(ellipse at 100% 73%,#394bf0a8,transparent 60%),linear-gradient(150deg,#270e468a,#25165491 54%,#59174a99),url(club.webp) center/cover}
 .show-card.tf-card-box,.dates{background:linear-gradient(125deg,#2c174ce8,#191538ee);border-color:#dacaff45}
 .site-nav{background:#251340df;backdrop-filter:blur(18px)}
 .tf-card-box,.event-artwork.card-media,.dates section{cursor:zoom-in}
@@ -364,8 +362,46 @@ html:has(.flyer-view[open]){overflow:hidden}
 .flyer-view h2{font-size:clamp(21px,3vw,30px);line-height:1.1;margin:0 0 6px}
 .flyer-view a{display:inline-block;color:#d8bcff;padding-top:10px}
 .flyer-view .poster{min-height:48dvh;display:grid;place-items:center;padding:32px;font-size:clamp(26px,6vw,66px);font-weight:850;text-align:center;line-height:1.02;overflow-wrap:anywhere}
+/* Scroll-driven stage lighting */
+#stage-light{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:#241248;contain:strict}
+#stage-light i{position:absolute;display:block;inset:-9%;background:linear-gradient(155deg,#300b5a72,#1d12438a 56%,#40124ca6),url(club.webp) center/cover}
+#stage-light b,#stage-light span{position:absolute;top:-12%;width:115%;height:140%;transform-origin:50% 0;mask-image:linear-gradient(#000 10%,transparent 92%)}
+#stage-light b{left:-47%;background:radial-gradient(ellipse at 50% 24%,#ed45dd88,transparent 54%),conic-gradient(from 140deg at 50% 0,transparent,#eb8bff50 14deg,transparent 19deg,#bb5aff8a 30deg,transparent 45deg,transparent 360deg);transform:rotate(-17deg)}
+#stage-light span{right:-45%;background:radial-gradient(ellipse at 58% 41%,#416cffbb,transparent 55%),conic-gradient(from 162deg at 50% 0,transparent,#728dff66 16deg,transparent 22deg,#74dfff66 30deg,transparent 40deg,transparent 360deg);transform:rotate(19deg)}
+@media(prefers-reduced-motion:reduce){#stage-light>*{transform:none!important}}
 </style></head>
 <body>
+<div id="stage-light" aria-hidden="true"><i></i><b></b><span></span></div>
+<script>
+(()=>{
+  const [scene,pink,blue]=document.getElementById('stage-light').children;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let pending=0;
+  function paint(){
+    pending=0;
+    if(reduced.matches)return;
+    const t=Math.max(0,window.scrollY)/Math.max(500,document.documentElement.clientHeight);
+    scene.style.transform='translate3d('+3*Math.sin(t*.95)+'%,'+(-6*Math.sin(t*1.3))+'%,0) scale('+(1.035-.035*Math.cos(t*1.5))+')';
+    pink.style.transform='rotate('+(-17+26*Math.sin(t*1.85))+'deg)';
+    blue.style.transform='rotate('+(19-32*Math.sin(t*1.34))+'deg)';
+    pink.style.opacity=.76+.24*Math.sin(t*2.3);
+    blue.style.opacity=.77-.23*Math.sin(t*2.3);
+  }
+  function schedule(){if(!pending&&!reduced.matches)pending=requestAnimationFrame(paint)}
+  function sync(){
+    if(reduced.matches){
+      window.removeEventListener('scroll',schedule);
+      for(const el of [scene,pink,blue])el.removeAttribute('style');
+    }else{
+      window.addEventListener('scroll',schedule,{passive:true});
+      schedule();
+    }
+  }
+  reduced.addEventListener('change',sync);
+  window.addEventListener('resize',schedule);
+  sync();
+})();
+</script>
 <div id="root"><div class="loading">loading</div></div>
 
 <script type="importmap">
@@ -3187,3 +3223,4 @@ createRoot(document.getElementById('root')).render(h(App));
 
 </body>
 </html>
+
