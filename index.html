@@ -426,6 +426,9 @@ html:has(.flyer-view[open]){overflow:hidden}
 .vm-card h2{margin:6px 0 12px;font-size:22px}
 .vm-card article{padding:12px 0;border-top:1px solid #ffffff26;overflow-wrap:anywhere}
 .vm time{color:#dfc6ff;margin-bottom:6px}
+.vm-event-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.vm-event-row .sales{margin:0}
+.vm .vm-crew{flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0;font-size:14px;line-height:1.25;text-align:left;color:#e2d9f5}
+.vm button.vm-crew:hover{color:white;text-decoration:underline}.vm-crew .stacked-avatars{flex:none}
 .vm .vm-close{float:right;font-size:25px;width:44px;height:44px;background:#ffffff14;border-radius:50%}
 .vm-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.58) brightness(1.32) contrast(.92)}
 .vm-labels,.vm-labels svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
@@ -878,7 +881,20 @@ function venueLabels(m,node,venues,open,project){
  return ()=>{for(const type of ['move','resize','moveend'])m.off(type,draw);observer.disconnect();cancelAnimationFrame(frame);layer.remove()};
 }
 
-function VenueMap({shows}){
+// Who has tickets: you first, then the crew. Private tickets show only to their owner.
+function EventCrew({event,friends,user,onOpen}){
+ const going=(event.tickets||[]).filter(t=>t.count>0&&(!t.private||t.friend_id===user?.id))
+   .map(t=>friends.find(f=>f.id===t.friend_id)).filter(Boolean)
+   .sort((a,b)=>(b.id===user?.id)-(a.id===user?.id));
+ if(!going.length)return h('span',{className:'vm-crew'},'No one going yet');
+ const names=going.map(f=>f.id===user?.id?'You':f.name.trim().split(/\s+/)[0]);
+ const text=(names.length>3?names.slice(0,2).join(', ')+' +'+(names.length-2):names.join(', '))+' going';
+ return h('button',{type:'button',className:'vm-crew','aria-label':names.join(', ')+' going, see details',onClick:()=>onOpen(event.id)},
+   h('span',{className:'stacked-avatars','aria-hidden':true},going.slice(0,3).map(f=>h(Avatar,{key:f.id,friend:f,size:30}))),
+   h('span',null,text));
+}
+
+function VenueMap({shows,friends,user,onOpenGoing}){
  const [days,setDays]=useState(7),[area,setArea]=useState('All'),[selected,select]=useState(null);
  const [mode,setMode]=useState('3D'),[fallback,setFallback]=useState(false);
  const [failed,fail]=useState(false),[loading,setLoading]=useState(true);
@@ -954,7 +970,8 @@ function VenueMap({shows}){
          h('h2',null,active.name),
          active.events.length?active.events.map((e,i)=>h('article',{key:i},
            h('time',{dateTime:e.date},new Date(e.date+'T12:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})),
-           h('strong',null,e.artist),h(Sales,{event:e})
+           h('strong',null,e.artist),
+           h('div',{className:'vm-event-row'},h(Sales,{event:e}),h(EventCrew,{event:e,friends,user,onOpen:onOpenGoing}))
          )):h('p',null,'No events listed for these dates.')
        )
      ),
@@ -1574,7 +1591,7 @@ function App() {
     ),
     h('main', { className: 'page', id: 'raves' },
     // Content below panel (events are their own cards, no outer wrapper)
-    tab==='map'&&h(VenueMap,{shows:showsEnriched}),
+    tab==='map'&&h(VenueMap,{shows:showsEnriched,friends,user:currentUser,onOpenGoing:setGoingListShowId}),
     tab==='home'&&h(Home,{shows:showsEnriched,friends,user:currentUser,add:()=>setAddModalOpen(true),onPlan:e=>e.id!=null?setEditModal({showId:e.id,friendId:currentUser.id}):setAddModalOpen(e),browse:()=>{setTab('shows');setEventView('feed');setFilter({year:'all',status:'upcoming',venue:'all',search:''});window.scrollTo(0,0)}}),
     tab === 'shows' && h(ShowsView, {onPlan:e=>setAddModalOpen(e),
       shows: sorted, allShows: showsEnriched, friends, currentUser, view: eventView,
