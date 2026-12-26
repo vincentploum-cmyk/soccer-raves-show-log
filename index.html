@@ -250,7 +250,12 @@
   .rave-stage-tools { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; justify-content: space-between; pointer-events: none; }
   .rave-stage-btn { pointer-events: auto; min-height: 44px; padding: 8px 17px; border-radius: 999px; background: rgba(0,0,0,.66); color: #fff; font-size: 14px; font-weight: 500; }
   .rave-builder-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; padding: 26px; }
-  .rave-tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .rave-tabs { display: flex; background: #ffffff0c; padding: 4px; border-radius: 24px; }
+  .rave-builder .rave-tab { border: 0; border-radius: 20px; font-size: clamp(12px, 3.4vw, 14px); margin: 0; min-width: 0; }
+  .rave-builder .rave-tab[aria-pressed=true] { background:#ffffff20; box-shadow:0 2px 6px #0002; }
+  .rave-builder .rave-stage-btn { background:#211932cb; color:white; padding-inline:12px; font-size:13px; backdrop-filter:blur(16px); }
+  .rave-builder .rave-options { padding:6px; }
+  .rave-builder .rave-choices button[aria-pressed=true]:not(.rave-swatch) { background:#e5dbff; color:#261650; }
   .rave-tab { flex: 1; min-height: 44px; margin-bottom: -1px; border-bottom: 2px solid transparent; font-size: 15px; color: var(--text-2); }
   .rave-tab[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
   .rave-options { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 4px; }
@@ -724,8 +729,8 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
-import { RAVE_FIELDS, RAVE_TABS, DEFAULT_RAVE, parseRaveAvatar, raveAvatarUrl, randomRave, isCustomColor, createRaveStage } from './rave-avatar.js';
-import { faceFromPhoto, PhotoError } from './rave-photo.js';
+import { RAVE_FIELDS, RAVE_TABS, DEFAULT_RAVE, parseRaveAvatar, raveAvatarUrl, randomRave, isCustomColor, createRaveStage } from './rave-avatar.js?v=studio2';
+import { faceFromPhoto, PhotoError } from './rave-photo.js?v=studio2';
 
 const SUPABASE_URL = 'https://dcowszsxgshrcwpikqtv.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjb3dzenN4Z3NocmN3cGlrcXR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzNjEwNDYsImV4cCI6MjA5MTkzNzA0Nn0.biYp6ZjyNYLpZBOUgGjxDp5qBObiUzOttrNt0D2LfzQ';
@@ -3172,18 +3177,16 @@ async function uploadRaveAvatar(blob, config) {
     if (error) throw error;
     return sb.storage.from('avatars').getPublicUrl(data.path).data.publicUrl;
   };
-  // A new face photo is still only a blob: URL on this device.
-  const photo = config.photo?.startsWith('blob:') ? await upload('face', await (await fetch(config.photo)).blob()) : config.photo;
-  return raveAvatarUrl(await upload('rave', blob), { ...config, photo });
+  return raveAvatarUrl(await upload('rave', blob), config);
 }
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // React wrapper around the three.js scene. `stageRef` gets the scene once it's ready.
-function RaveStage({ config, dancing, stageRef, onReady }) {
+function RaveStage({ config, dancing, stageRef, onReady, closeUp = false }) {
   const hostRef = useRef(null);
   const latest = useRef(null);
-  latest.current = { config, dancing };
+  latest.current = { config, dancing, closeUp };
   const [status, setStatus] = useState('loading');
   const [attempt, setAttempt] = useState(0);
 
@@ -3197,6 +3200,7 @@ function RaveStage({ config, dancing, stageRef, onReady }) {
       // Choices may have changed while three.js was downloading.
       s.update(latest.current.config);
       s.setDancing(latest.current.dancing);
+      s.setCloseUp(latest.current.closeUp);
       setStatus('ready');
       onReady?.();
     }).catch((err) => {
@@ -3206,6 +3210,7 @@ function RaveStage({ config, dancing, stageRef, onReady }) {
     return () => { cancelled = true; stageRef.current = null; stage?.destroy(); };
   }, [attempt]);
   useEffect(() => { stageRef.current?.update(config); }, [config]);
+  useEffect(() => { stageRef.current?.setCloseUp(closeUp); }, [closeUp]);
   useEffect(() => { stageRef.current?.setDancing(dancing); }, [dancing]);
 
   return h('div', { className: 'rave-stage' },
@@ -3237,7 +3242,9 @@ function RaveViewer({ name, config, onClose }) {
 function RaveBuilderModal({ initial, currentPhoto, saveLabel, onClose, onSave }) {
   const [config, setConfig] = useState(initial || DEFAULT_RAVE);
   const [tab, setTab] = useState(RAVE_TABS[0]);
-  const [dancing, setDancing] = useState(() => !prefersReducedMotion());
+  const [dancing, setDancing] = useState(false);
+  const [fullBody, setFullBody] = useState(false);
+  const preview = useMemo(() => tab === 'Vibe' ? config : { ...config, scene: 'studio' }, [tab, config]);
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -3256,11 +3263,11 @@ function RaveBuilderModal({ initial, currentPhoto, saveLabel, onClose, onSave })
     setMatching(true);
     setPhotoError('');
     try {
-      const { face, ...looks } = await faceFromPhoto(await getBlob());
+      const looks = await faceFromPhoto(await getBlob());
       if (!openRef.current) return;
       if (looks.hairColor) setPhotoHair(looks.hairColor);
       // Clear whatever would cover the face.
-      setConfig((c) => ({ ...c, ...looks, photo: URL.createObjectURL(face), hat: 'none', eyewear: 'none', gems: 'none' }));
+      setConfig((c) => ({ ...c, ...looks, hat: 'none', eyewear: 'none', gems: 'none' }));
     } catch (err) {
       console.error('[rave avatar] photo match failed', err);
       if (openRef.current) setPhotoError(err instanceof PhotoError ? err.message : "Couldn't read that photo. Check your connection and try again.");
@@ -3271,16 +3278,18 @@ function RaveBuilderModal({ initial, currentPhoto, saveLabel, onClose, onSave })
   const surprise = () => setConfig((c) => {
     const next = randomRave();
     // Keep the person recognizable.
-    return c.photo ? { ...next, photo: c.photo, skin: c.skin, hair: c.hair, hairColor: c.hairColor, eyewear: 'none' } : next;
+    return { ...next, shape: c.shape, iris: c.iris, skin: c.skin, hair: c.hair, hairColor: c.hairColor, eyewear: 'none', scene: c.scene };
   });
 
   const save = async () => {
     setSaving(true);
     setError('');
     try {
+      stageRef.current.update(config);
       const blob = await stageRef.current.portrait();
       await onSave({ blob, config });
     } catch (err) {
+      stageRef.current?.update(preview);
       console.error('[rave avatar] save failed', err);
       setError("Couldn't save your avatar. Try again.");
       setSaving(false);
@@ -3294,9 +3303,10 @@ function RaveBuilderModal({ initial, currentPhoto, saveLabel, onClose, onSave })
       onChange: (e) => set(f.key, e.target.value.replace(/\D/g, '').replace(/^0(?=\d)/, '')),
       onBlur: () => { if (!config[f.key]) set(f.key, DEFAULT_RAVE[f.key]); },
     });
-    if (f.colors) return [...f.colors, ...(f.key === 'hairColor' && photoHair ? [{ id: photoHair, hex: '#' + photoHair, name: 'from photo' }] : [])].map((c) => h('button', {
+    const matched = f.key === 'hairColor' ? photoHair : f.key === 'skin' && isCustomColor(config.skin) ? config.skin : null;
+    if (f.colors) return [...f.colors, ...(matched ? [{ id: matched, hex: '#' + matched, name: 'from photo' }] : [])].map((c) => h('button', {
       key: c.id, type: 'button', className: 'rave-swatch', style: { background: c.hex },
-      'aria-label': `${f.label}: ${f.key === 'skin' ? `tone ${f.colors.indexOf(c) + 1}` : (c.name || c.id)}`, 'aria-pressed': config[f.key] === c.id,
+      'aria-label': `${f.label}: ${c.name || (f.key === 'skin' ? `tone ${f.colors.indexOf(c) + 1}` : c.id)}`, 'aria-pressed': config[f.key] === c.id,
       onClick: () => set(f.key, c.id),
     }));
     return f.options.map((o) => h('button', {
@@ -3308,16 +3318,17 @@ function RaveBuilderModal({ initial, currentPhoto, saveLabel, onClose, onSave })
   return h(ModalFrame, { onDismiss: close, busy: saving, label: 'Build your 3D rave avatar' },
     h('div', { className: 'modal rave-builder', role: 'dialog', 'aria-modal': true, 'aria-label': 'Build your 3D rave avatar' },
       h('div', { className: 'rave-builder-stage' },
-        h(RaveStage, { config, dancing, stageRef, onReady: () => setReady(true) }),
+        h(RaveStage, { config: preview, dancing, closeUp: !fullBody, stageRef, onReady: () => setReady(true) }),
         h('div', { className: 'rave-stage-tools' },
-          h('button', { type: 'button', className: 'rave-stage-btn', onClick: surprise }, '🎲 Surprise me'),
-          h('button', { type: 'button', className: 'rave-stage-btn', onClick: () => setDancing(d => !d) }, dancing ? 'Pause' : 'Dance'),
+          h('button', { type: 'button', className: 'rave-stage-btn', onClick: surprise }, 'Shuffle look'),
+          h('button', { type: 'button', className: 'rave-stage-btn', onClick: () => { setFullBody(v => !v); setDancing(false); } }, fullBody ? 'Portrait' : 'Full body'),
+          h('button', { type: 'button', className: 'rave-stage-btn', onClick: () => { setFullBody(true); setDancing(v => !v); } }, dancing ? 'Pause' : 'Dance'),
         ),
       ),
       h('div', { className: 'rave-builder-panel' },
         h('h2', { className: 'modal-title' }, 'Your rave avatar'),
         h('div', { className: 'rave-tabs' }, RAVE_TABS.map((t) => h('button', {
-          key: t, type: 'button', className: 'rave-tab', 'aria-pressed': tab === t, onClick: () => setTab(t),
+          key: t, type: 'button', className: 'rave-tab', 'aria-pressed': tab === t, onClick: () => { setTab(t); setFullBody(t !== 'Face' && t !== 'Hair'); setDancing(t === 'Vibe' && !prefersReducedMotion()); },
         }, t))),
         h('div', { className: 'rave-options', key: tab },
           tab === 'Face' && h('div', { role: 'group', 'aria-label': 'Your face' },
@@ -3327,20 +3338,16 @@ function RaveBuilderModal({ initial, currentPhoto, saveLabel, onClose, onSave })
               onChange: (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) matchPhoto(() => f); },
             }),
             h('div', { className: 'rave-choices' },
-              h('button', { type: 'button', className: 'chip ' + (config.photo ? 'chip-1' : 'chip-mine'), disabled: matching, onClick: () => photoInputRef.current?.click() },
-                matching ? 'Matching your face…' : config.photo ? 'Change photo' : 'Upload a photo'),
-              currentPhoto && !config.photo && !matching && h('button', {
+              h('button', { type: 'button', className: 'chip chip-mine', disabled: matching, onClick: () => photoInputRef.current?.click() },
+                matching ? 'Matching your face…' : 'Start from a selfie'),
+              currentPhoto && !matching && h('button', {
                 type: 'button', className: 'chip chip-1',
                 onClick: () => matchPhoto(async () => { const r = await fetch(currentPhoto); if (!r.ok) throw new Error(`photo ${r.status}`); return r.blob(); }),
               }, 'Use my profile photo'),
-              config.photo && !matching && h('button', {
-                type: 'button', className: 'chip chip-1',
-                onClick: () => setConfig(({ photo, ...c }) => c),
-              }, 'Use a cartoon face'),
             ),
             photoError
               ? h('p', { className: 'rave-error', role: 'alert', style: { marginTop: 8 } }, photoError)
-              : h('p', { className: 'rave-note', style: { marginTop: 8 } }, 'Matched on your device. Only the cropped face is saved, and friends can see it like any profile photo.'),
+              : h('p', { className: 'rave-note', style: { marginTop: 8 } }, 'Your photo stays on this device. Adjust the suggested features below.'),
           ),
           RAVE_FIELDS.filter((f) => f.tab === tab && (!f.when || f.when(config))).map((f) =>
             h('div', { key: f.key, role: 'group', 'aria-label': f.label },
