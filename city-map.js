@@ -8,16 +8,8 @@
 
 const ORIGIN = { lng: -73.963, lat: 40.715 };
 const KX = 111320 * Math.cos(ORIGIN.lat * Math.PI / 180), KY = 110950;
-const MIN_DIST = 250, MAX_DIST = 26000;
+const MIN_DIST = 250, MAX_DIST = 26000, MAX_DIST_NARROW = 48000; // metres; tall phone frames need more room
 const PITCH = 0.88, BEARING = 0.36; // radians: tilt from straight down, camera swing east of south
-const SPLIT_DIST = 900; // closer than this, venues are never grouped
-const AREAS = [
-  ['Manhattan', 40.7615, -73.9790], ['Lower East Side', 40.7165, -73.9850], ['Chelsea', 40.7455, -74.0010],
-  ['Williamsburg', 40.7135, -73.9570], ['East Williamsburg', 40.7125, -73.9405], ['Bushwick', 40.6950, -73.9180],
-  ['Greenpoint', 40.7300, -73.9515], ['Gowanus', 40.6735, -73.9900], ['Sunset Park', 40.6470, -74.0090],
-  ['Bed-Stuy', 40.6870, -73.9420], ['East River', 40.7215, -73.9690], ['Hudson River', 40.7560, -74.0150],
-];
-
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const place = v => [(v.lng - ORIGIN.lng) * KX, -(v.lat - ORIGIN.lat) * KY]; // → world x, z
 
@@ -127,11 +119,12 @@ function addWindows(material) {
 }
 
 /**
- * Mount the map in `host`. `onOpen(venue)` and `onClose()` report taps on a venue
- * and on empty map. `onLost()` is called if the browser drops the WebGL context.
- * Returns { setVenues(venues, { fit }), select(name), focus(venue), destroy() }.
+ * Mount the map in `host`. It draws the city and a beam per venue; the page places
+ * the clickable names using `project`. `onClose()` reports a tap on the map, and
+ * `onLost()` that the browser dropped the WebGL context.
+ * Returns { setVenues(venues, { fit }), project(venue), focus(venue), showAll(), on, off, destroy() }.
  */
-export async function createCityMap(host, { onOpen, onClose, onLost, reducedMotion = () => false }) {
+export async function createCityMap(host, { onClose, onLost, reducedMotion = () => false }) {
   const [T, { MapControls }, city] = await Promise.all([
     import('three'), import('three/addons/controls/MapControls.js'), loadCity(),
   ]);
@@ -142,9 +135,7 @@ export async function createCityMap(host, { onOpen, onClose, onLost, reducedMoti
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application');
   canvas.setAttribute('aria-label', '3D map of New York City. Arrow keys move, plus and minus zoom, Q and E turn. Every venue is also in the list.');
-  const overlay = document.createElement('div');
-  overlay.className = 'cm-overlay';
-  host.append(canvas, overlay);
+  host.append(canvas);
 
   const scene = new T.Scene();
   scene.background = new T.Color('#101a30');
@@ -153,7 +144,7 @@ export async function createCityMap(host, { onOpen, onClose, onLost, reducedMoti
   const moon = new T.DirectionalLight('#ffe3f6', 2.2);
   moon.position.set(-.8, 1, .45);
   scene.add(moon);
-  const camera = new T.PerspectiveCamera(42, 1, 5, 80000);
+  const camera = new T.PerspectiveCamera(42, 1, 5, 120000);
 
   // Ground layers share one plane: draw them in order and skip depth writes.
   [
@@ -175,70 +166,21 @@ export async function createCityMap(host, { onOpen, onClose, onLost, reducedMoti
   const beamMats = [beamMat(false), beamMat(true)];
 
   const controls = new MapControls(camera, canvas);
-  Object.assign(controls, { enableDamping: !reducedMotion(), dampingFactor: .09, minDistance: MIN_DIST, maxDistance: MAX_DIST, maxPolarAngle: 1.36, zoomToCursor: true });
+  Object.assign(controls, { enableDamping: !reducedMotion(), dampingFactor: .09, minDistance: MIN_DIST, maxPolarAngle: 1.36, zoomToCursor: true });
 
-  let pins = [], selected = null, flight = null, raf = 0, dead = false, width = 1, height = 1;
+  let pins = [], flight = null, raf = 0, dead = false, width = 1, height = 1;
   const v3 = new T.Vector3();
   const draw = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
 
-  const areaLabels = AREAS.map(([name, lat, lng]) => {
-    const el = document.createElement('span');
-    el.className = 'cm-area' + (/River/.test(name) ? ' cm-water' : '');
-    el.textContent = name;
-    overlay.append(el);
-    const [x, z] = place({ lat, lng });
-    return { el, at: new T.Vector3(x, 0, z) };
-  });
-
-  const toScreen = at => {
-    v3.copy(at).project(camera);
-    return { x: (v3.x + 1) / 2 * width, y: (1 - v3.y) / 2 * height, on: v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1 };
-  };
-  const move = (el, p) => { el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; };
-
+  const listeners = new Set();
   const beamHeight = (venue, distance) => Math.max(45, distance * .055) * (1 + Math.min(venue.events.length, 12) * .07);
 
-  function layoutPins() {
-    const distance = controls.getDistance(), groups = [];
-    // The chosen venue goes first, so it leads its group and keeps its label.
-    for (const pin of [...pins].sort((a, b) => (b.venue.name === selected) - (a.venue.name === selected))) {
+  function scaleBeams() {
+    const distance = controls.getDistance(), thick = Math.max(1.6, distance * .0016);
+    for (const pin of pins) {
       const tall = beamHeight(pin.venue, distance);
-      const thick = Math.max(1.6, distance * .0016);
       pin.beam.scale.set(thick, tall, thick);
       pin.top.set(pin.x, tall, pin.z);
-      pin.screen = toScreen(pin.top);
-      const near = distance > SPLIT_DIST && groups.find(g => Math.hypot(g.x - pin.screen.x, g.y - pin.screen.y) < 38);
-      if (near) { near.pins.push(pin); continue; }
-      // Next-door venues never separate by zooming, so set their markers side by side.
-      while (distance <= SPLIT_DIST && groups.some(g => Math.abs(g.x - pin.screen.x) < 28 && Math.abs(g.y - pin.screen.y) < 28)) pin.screen.x += 30;
-      groups.push({ ...pin.screen, pins: [pin] });
-    }
-    const shown = new Set(), boxes = groups.map(g => [g.x - 20, g.y - 20, g.x + 20, g.y + 20]);
-    const free = b => !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-    for (const { pins: members, ...p } of groups) {
-      const lead = members[0], { el, badge, label, venue } = lead, many = members.length > 1;
-      shown.add(lead);
-      lead.members = members;
-      el.hidden = !p.on;
-      move(el, p);
-      el.classList.toggle('cm-group', many);
-      el.classList.toggle('cm-live', members.some(m => m.venue.events.length));
-      badge.textContent = many ? members.length : venue.events.length || '';
-      const text = many ? `${members.length} venues. Zoom in` : `${venue.name}, ${venue.events.length} events`;
-      if (el.title !== text) { el.title = text; el.setAttribute('aria-label', text); }
-      // Names appear once zoomed in, wherever they do not cover something else.
-      const half = venue.name.length * 3.9 + 10, box = [p.x - half, p.y - 46, p.x + half, p.y - 20];
-      const chosen = venue.name === selected && !many;
-      el.classList.toggle('cm-chosen', chosen);
-      label.hidden = !chosen && (many || distance > 9000 || !free(box));
-      if (!label.hidden) boxes.push(box);
-    }
-    for (const pin of pins) if (!shown.has(pin)) pin.el.hidden = true;
-    for (const { el, at } of areaLabels) {
-      const p = toScreen(at), half = el.textContent.length * 4 + 8;
-      const box = [p.x - half, p.y - 10, p.x + half, p.y + 10];
-      el.hidden = !p.on || distance < 1500 || !free(box);
-      if (!el.hidden) { boxes.push(box); move(el, p); }
     }
   }
 
@@ -261,8 +203,9 @@ export async function createCityMap(host, { onOpen, onClose, onLost, reducedMoti
     camera.updateMatrixWorld();
     const d = controls.getDistance();
     scene.fog.near = d * 1.3; scene.fog.far = d * 3.4 + 5000;
-    layoutPins();
+    scaleBeams();
     renderer.render(scene, camera);
+    for (const fn of listeners) fn();
     if (moving) draw();
   }
 
@@ -273,7 +216,7 @@ export async function createCityMap(host, { onOpen, onClose, onLost, reducedMoti
   function fly(target, distance, { pitch = PITCH, bearing = BEARING, ms = 1100 } = {}) {
     const from = { target: controls.target.clone(), distance: controls.getDistance(), pitch: controls.getPolarAngle(), bearing: controls.getAzimuthalAngle() };
     const turn = Math.atan2(Math.sin(bearing - from.bearing), Math.cos(bearing - from.bearing)); // shortest way round
-    const to = { target, distance: clamp(distance, MIN_DIST, MAX_DIST), pitch };
+    const to = { target, distance: clamp(distance, MIN_DIST, controls.maxDistance), pitch };
     flight = { from, to, turn, ms: ms && !reducedMotion() ? ms : 1 };
     draw();
   }
@@ -284,9 +227,9 @@ export async function createCityMap(host, { onOpen, onClose, onLost, reducedMoti
   function fit(list, ms) {
     if (!list.length) return;
     // Project the pins through a trial camera, then correct zoom and centre until they
-    // fill the frame, clear of the buttons, labels and credit.
+    // fill the frame, leaving room for the venue names either side.
     const trial = camera.clone(), at = new T.Vector3(), p = new T.Vector3();
-    const free = { l: 36, r: width - 78, t: 62, b: height - 48 }, unit = 2 * Math.tan(camera.fov * Math.PI / 360) / height;
+    const inset = Math.min(115, width * .29), free = { l: inset, r: width - inset, t: 70, b: height - 70 }, unit = 2 * Math.tan(camera.fov * Math.PI / 360) / height;
     let distance = 9000;
     at.set(list.reduce((n, q) => n + q.x, 0) / list.length, 0, list.reduce((n, q) => n + q.z, 0) / list.length);
     for (let i = 0; i < 24; i++) {
@@ -301,7 +244,7 @@ export async function createCityMap(host, { onOpen, onClose, onLost, reducedMoti
       const right = ((l + r) - (free.l + free.r)) / 2 * unit * distance, down = ((t + b) - (free.t + free.b)) / 2 * unit * distance / Math.cos(PITCH);
       at.x += (right * Math.cos(BEARING) + down * Math.sin(BEARING)) * .7;
       at.z += (down * Math.cos(BEARING) - right * Math.sin(BEARING)) * .7;
-      distance = clamp(distance * Math.max((r - l) / (free.r - free.l), (b - t) / (free.b - free.t)) ** .7, 480, MAX_DIST);
+      distance = clamp(distance * Math.max((r - l) / (free.r - free.l), (b - t) / (free.b - free.t)) ** .7, 480, controls.maxDistance);
     }
     fly(at, distance, { ms });
   }
@@ -350,6 +293,7 @@ export async function createCityMap(host, { onOpen, onClose, onLost, reducedMoti
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height; camera.updateProjectionMatrix();
+    controls.maxDistance = camera.aspect < .8 ? MAX_DIST_NARROW : MAX_DIST;
     draw();
   };
   const watch = new ResizeObserver(resize);
@@ -357,7 +301,7 @@ export async function createCityMap(host, { onOpen, onClose, onLost, reducedMoti
   resize();
   setCamera(MAX_DIST * .8, PITCH, BEARING);
 
-  const clearPins = () => { for (const p of pins) { p.el.remove(); scene.remove(p.beam); } pins = []; };
+  const clearPins = () => { for (const p of pins) scene.remove(p.beam); pins = []; };
 
   return {
     setVenues(venues, { fit: refit = false } = {}) {
@@ -365,23 +309,24 @@ export async function createCityMap(host, { onOpen, onClose, onLost, reducedMoti
       clearPins();
       pins = venues.map(venue => {
         const [x, z] = place(venue);
-        const el = document.createElement('button'), badge = document.createElement('b'), label = document.createElement('span');
-        el.type = 'button'; el.className = 'cm-pin'; label.textContent = venue.name;
-        el.append(badge, label); overlay.append(el);
         const beam = new T.Mesh(beamGeo, beamMats[+!!venue.events.length]);
         beam.position.set(x, 0, z); beam.renderOrder = 5; scene.add(beam);
-        const pin = { venue, x, z, el, badge, label, beam, top: new T.Vector3(), members: [] };
-        el.onclick = () => {
-          if (pin.members.length < 2) return onOpen(venue);
-          onClose();
-          fit(pin.members, 900);
-        };
-        return pin;
+        return { venue, x, z, beam, top: new T.Vector3(x, 0, z) };
       });
       if (first || refit) fit(pins, first ? 0 : 1100);
       draw();
     },
-    select(name) { selected = name; draw(); },
+    // The venue's marker in host pixels; off-screen venues land outside the host.
+    project(venue) {
+      const pin = pins.find(p => p.venue.name === venue.name);
+      if (!pin) return { x: -1, y: -1 };
+      v3.copy(pin.top).project(camera);
+      return v3.z < 1 ? { x: (v3.x + 1) / 2 * width, y: (1 - v3.y) / 2 * height } : { x: -1, y: -1 };
+    },
+    showAll() { fit(pins, 1100); },
+    // Map-style events. Every redraw reports to every listener, whatever the type.
+    on(type, fn) { listeners.add(fn); },
+    off(type, fn) { listeners.delete(fn); },
     focus(venue) {
       const [x, z] = place(venue), distance = 620;
       // Aim nearer the viewer than the venue, which lifts it clear of the event card.

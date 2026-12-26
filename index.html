@@ -397,24 +397,13 @@ html:has(.flyer-view[open]){overflow:hidden}
 .night-cover{padding:0;min-width:0}.night-copy{font-size:15px;color:#e2d9f5;overflow-wrap:anywhere}
 .night-copy time{color:#d5baff;font-size:12px;font-weight:750;letter-spacing:.06em}
 .night-name{display:block;text-align:left;color:white;font-size:clamp(18px,2vw,25px);font-weight:750;line-height:1.12;margin:6px 0;cursor:zoom-in}
-.sales{gap:5px;margin-top:8px}.sales a,.plan-btn{display:inline-flex;align-items:center;font-size:14px;min-height:44px;padding:0 12px;border-radius:13px;background:#dbcaff;color:#241639;font-weight:700}
+.sales a{max-width:100%;overflow-wrap:anywhere;line-height:1.25;padding-block:6px}.sales{gap:5px;margin-top:8px}.sales a,.plan-btn{display:inline-flex;align-items:center;font-size:14px;min-height:44px;padding:0 12px;border-radius:13px;background:#dbcaff;color:#241639;font-weight:700}
 .plan-btn{margin-top:8px;background:#ffffff12;color:white;border:1px solid #ffffff38}
 @media(max-width:900px){.plan-grid,.night-grid{grid-template-columns:1fr}.nav-links{min-width:0;gap:10px}.nav-link{padding-inline:2px;font-size:13px}.site-nav-inner{grid-template-columns:minmax(0,1fr) auto}.night-tile{padding:12px;gap:12px}.plan-grid>section{padding:14px}.switcher button{padding:0 11px}.up-next h2{flex-basis:100%}.night-copy .sales{margin-left:0}.up-next select{font-size:14px!important;max-width:52%}}
 </style><style>
 .vm-tools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 8px}
 .cm-canvas{display:block;width:100%;height:100%;cursor:grab;outline-offset:-3px}.cm-canvas:active{cursor:grabbing}
-.cm-overlay{position:absolute;inset:0;overflow:hidden;pointer-events:none}.cm-overlay>*{position:absolute;left:0;top:0}
-.cm-overlay [hidden]{display:none!important}
-.vm .cm-pin{width:44px;height:44px;margin:-22px;padding:0;min-height:0;display:grid;place-items:center;pointer-events:auto}
-.cm-pin b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#474457;border:2px solid #dddce6;color:white;font:700 12px/1 system-ui;box-shadow:0 1px 6px #0009}
-.cm-pin.cm-live b{width:26px;height:26px;background:#d81b74;border-color:white}
-.cm-pin.cm-group b{width:36px;height:36px;background:#5534ad;border-color:#e4daff;font-size:15px}
-.cm-pin.cm-chosen{z-index:3}.cm-pin.cm-chosen b{outline:4px solid #ffffff80}.cm-pin.cm-chosen span{font-size:15px}
-.cm-pin:hover{z-index:2}.cm-pin:hover b{filter:brightness(1.25)}
-.cm-pin span{position:absolute;bottom:38px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 13px/1.3 system-ui;color:white;text-shadow:0 0 4px #0b0a16,0 0 4px #0b0a16,0 1px 2px #0b0a16}
-.cm-area{margin:-9px 0 0;font:600 12px/18px system-ui;color:#cfc8e8;text-shadow:0 0 4px #0b0a16,0 0 4px #0b0a16;white-space:nowrap;translate:-50% 0}
-.cm-water{color:#8fb4e8;font-style:italic}
-.cm-buttons{position:absolute;top:10px;right:10px;display:grid;gap:6px}
+.cm-buttons{position:absolute;z-index:2;top:10px;right:10px;display:grid;gap:6px}
 .vm .cm-buttons button{width:44px;height:44px;min-height:0;padding:0;border-radius:12px;background:#1b1928e6;color:white;border:1px solid #ffffff38;font-size:20px}
 .vm .cm-buttons button:hover{background:#534475}
 .cm-credit{position:absolute;right:0;bottom:0;padding:2px 8px;font-size:11px;background:#15131fcc;color:#ddd;border-top-left-radius:8px}.cm-credit a{color:#d8c4ff}
@@ -439,11 +428,15 @@ html:has(.flyer-view[open]){overflow:hidden}
 .vm time{color:#dfc6ff;margin-bottom:6px}
 .vm .vm-close{float:right;font-size:25px;width:44px;height:44px;background:#ffffff14;border-radius:50%}
 .vm-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.58) brightness(1.32) contrast(.92)}
-.vm-map .vm-dot{display:grid;place-items:center;border-radius:50%;font:700 14px system-ui;cursor:pointer}
-.vm-map .vm-group{background:#5534ad;color:white;border:2px solid #e4daff;box-shadow:0 3px 9px #09032199}
-.vm-map .vm-dot span,.vm-key span:nth-child(-n+2):before{content:"";display:inline-block;width:15px;height:15px;border-radius:50%;background:#ff61b6;border:2px solid white;box-shadow:0 1px 5px #14051b}
-.vm-map .vm-muted span,.vm-key span:nth-child(2):before{background:#373647;border-color:#dddce6;width:12px;height:12px}
-.vm-map .vm-dot:hover span{transform:scale(1.4)}
+.vm-labels,.vm-labels svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.vm-labels path{stroke:#e8dcff;stroke-width:1;opacity:.49;fill:none}
+.vm-labels path.lit{stroke:#ff92ca;stroke-width:2;opacity:1}
+.vm-labels circle{pointer-events:auto;cursor:pointer;stroke:#fff;stroke-width:1.4}
+.vm .vm-labels button{pointer-events:auto;position:absolute;top:0;left:0;z-index:2;background:#171429ed;color:#fff;border:1px solid #ffffff45;border-radius:8px;font:600 13px/15px system-ui;padding:6px 9px;white-space:nowrap;box-shadow:0 2px 6px #0005}
+.vm .vm-labels button.busy{border-color:#ff80bd;background:#451935f5}
+.vm .vm-labels button:is(:hover,:focus-visible){background:#fff;color:#20122a;z-index:3}
+.vm-key span:nth-child(-n+2):before{content:"";width:11px;height:11px;border-radius:50%;background:#ff61b6;border:1px solid white}
+.vm-key span:nth-child(2):before{background:#888399}
 .vm-key,.vm-key span{display:flex;align-items:center;gap:7px}
 .vm-key{flex-wrap:wrap;gap:8px 18px;font-size:13px;padding-top:6px}
 .vm-key span:last-child{color:#eee5ff}
@@ -451,6 +444,12 @@ html:has(.flyer-view[open]){overflow:hidden}
 .vm-map .leaflet-control-attribution a{color:#20507a}
 .vm-map .leaflet-tooltip{background:#161420;color:white;border:0;border-radius:8px;font-weight:600}
 @media(max-width:760px){.vm-layout{grid-template-columns:1fr;--height:clamp(340px,50svh,540px)}.vm-list{height:auto}.vm-toggle button{padding:0 10px}.vm-frame{scroll-margin-top:110px}}
+.vm-frame{container-type:inline-size}
+.vm-layout{--height:clamp(724px,75svh,900px)}
+@container (max-width:619px){
+ .vm .vm-labels button{font-size:11px;line-height:13px;white-space:normal;max-width:36%;padding:3px 5px;min-height:26px}
+}
+@media(max-width:760px){.vm-layout{--height:730px}.vm-card{max-height:38svh}}
 </style>
 </head>
 <body>
@@ -588,6 +587,7 @@ function openArt(show,src){
  el('div',info,[show.date&&formatDate(show.date),show.venue].filter(Boolean).join(' · '));
  if(show.links)for(const [k,url] of Object.entries(show.links)){
    const a=el('a',info,sellers[k]+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.style.marginRight='16px';
+   ticketInfo(url).then(data=>{if(a.isConnected)a.textContent=ticketLabel(k,data.price)});
  }
  if(show.id!=null){const link=el('a',info,'Listen on Spotify ↗');link.href='https://open.spotify.com/search/'+encodeURIComponent(show.artist);link.target='_blank';link.rel='noopener'}
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
@@ -604,13 +604,58 @@ function linkedShow(e,shows){
  return shows.find(s=>s.date===e.date&&((s.artist||'').trim().toLowerCase()===e.artist.trim().toLowerCase()||
  (e.links.D&&e.links.D===s.dice_url)||(e.links.C&&e.links.C===s.crowdvolt_url)||s.note===e.links.R&&!!e.links.R));
 }
+// Share pending lookups across artwork, cards, map popups and the flyer.
+const ticketCache=new Map();
+function ticketInfo(url){
+ const entry=ticketCache.get(url);
+ if(entry&&entry.expires>Date.now())return entry.request;
+ const record={expires:Infinity};
+ record.request=fetch('/api/event-image?url='+encodeURIComponent(url),{signal:AbortSignal.timeout?.(15000)})
+   .then(res=>res.ok?res.json():{})
+   .catch(()=>({}))
+   .then(data=>{
+     record.expires=Date.now()+(data?.price!=null?300000:60000);
+     return data||{};
+   });
+ ticketCache.set(url,record);
+ return record.request;
+}
+function ticketLabel(key,price){
+ const valid=typeof price==='number'&&Number.isFinite(price)&&price>=0;
+ const amount=valid?(price===0?'Free':'from $'+price.toFixed(Number.isInteger(price)?0:2)):'';
+ return sellers[key]+(amount?' · '+amount:'')+' ↗';
+}
+function SellerLink({seller,url}){
+ const ref=useRef(null);
+ const [price,setPrice]=useState(null);
+ useEffect(()=>{
+   let visible=false,disposed=false,timer;
+   async function refresh(){
+     clearTimeout(timer);
+     if(!visible||disposed||document.hidden)return;
+     const data=await ticketInfo(url);
+     if(disposed)return;
+     setPrice(data.price);
+     clearTimeout(timer);
+     if(visible)timer=setTimeout(refresh,300500);
+   }
+   const observer=new IntersectionObserver(([entry])=>{
+     visible=entry.isIntersecting;
+     if(visible)refresh();else clearTimeout(timer);
+   },{rootMargin:'120px'});
+   observer.observe(ref.current);
+   document.addEventListener('visibilitychange',refresh);
+   return ()=>{disposed=true;clearTimeout(timer);observer.disconnect();document.removeEventListener('visibilitychange',refresh)};
+ },[url]);
+ return h('a',{ref,href:url,target:'_blank',rel:'noopener noreferrer'},ticketLabel(seller,price));
+}
 function Sales({event}){
  const links=event.links||schedule.find(e=>linkedShow(e,[event]))?.links||{};
  const urls={...links,D:event.dice_url||links.D,C:event.crowdvolt_url||links.C};
  const keys=Object.keys(sellers).filter(k=>/^https?:\/\//i.test(urls[k]||''));
- return keys.length?h('div',{className:'sales'},keys.map(k=>h('a',{key:k,href:urls[k],target:'_blank',rel:'noopener noreferrer'},sellers[k]+' ↗'))):null;
+ return keys.length?h('div',{className:'sales'},keys.map(k=>h(SellerLink,{key:k+urls[k],seller:k,url:urls[k]}))):null;
 }
-const covers=new Map();
+
 function Night({event,onPlan,people,me}){
  const ref=useRef(null);
  const [art,setArt]=useState(event.artist_image_url||event.media?.find(m=>m.kind==='photo')?.url);
@@ -624,12 +669,8 @@ function Night({event,onPlan,people,me}){
        for(const url of [event.links.D,event.links.R,event.links.C].filter(Boolean)){
          if(pending.signal.aborted)return;
          try{
-           if(!covers.has(url)){
-             const res=await fetch('/api/event-image?url='+encodeURIComponent(url),{signal:pending.signal});
-             if(!res.ok)continue;
-             covers.set(url,(await res.json()).imageUrl);
-           }
-           const src=covers.get(url);
+           const src=(await ticketInfo(url)).imageUrl;
+           if(pending.signal.aborted)return;
            if(src&&src.startsWith('https://')&&!src.includes('/opengraph-image')){setArt(src);break}
          }catch{}
        }
@@ -728,8 +769,7 @@ function loadVenueMap(){
  if(!mapAssets){
    const cdn='https://cdn.jsdelivr.net/npm/';
    const leaflet=cdn+'leaflet@1.9.4/dist/leaflet';
-   const clusters=cdn+'leaflet.markercluster@1.5.3/dist/';
-   for(const href of [leaflet+'.css',clusters+'MarkerCluster.css']){
+   for(const href of [leaflet+'.css']){
      const link=document.createElement('link');
      link.rel='stylesheet';link.href=href;document.head.append(link);
    }
@@ -737,9 +777,105 @@ function loadVenueMap(){
      const el=document.createElement('script');
      el.onload=resolve;el.onerror=reject;el.src=src;document.head.append(el);
    });
-   mapAssets=script(leaflet+'.js').then(()=>script(clusters+'leaflet.markercluster.js')).then(()=>window.L);
+   mapAssets=script(leaflet+'.js').then(()=>window.L);
  }
  return mapAssets;
+}
+
+// Keep labels in screen space so they stay legible as the map tilts.
+function venueLabels(m,node,venues,open,project){
+ const layer=document.createElement('div');
+ layer.className='vm-labels';
+ node.parentElement.append(layer);
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ layer.append(svg);
+ const items=venues.map(v=>{
+   const button=document.createElement('button');
+   button.type='button';button.textContent=v.name;
+   button.className=v.events.length?'busy':'quiet';
+   button.onclick=()=>open(v);
+   const path=document.createElementNS(svg.namespaceURI,'path');
+   const dot=document.createElementNS(svg.namespaceURI,'circle');
+   dot.setAttribute('r',4);dot.setAttribute('fill',v.events.length?'#ff61b6':'#888399');
+   dot.onclick=()=>open(v);
+   svg.append(path,dot);layer.append(button);
+   function highlight(on){
+     path.classList.toggle('lit',on);dot.setAttribute('r',on?7:4);
+     if(on)svg.append(path,dot);
+   }
+   button.onmouseenter=button.onfocus=()=>highlight(true);
+   button.onmouseleave=button.onblur=()=>highlight(false);
+   return {button,path,dot,v};
+ });
+ function layout(){
+   const W=node.clientWidth,H=node.clientHeight;
+   // Space taken by the map's own buttons, top right.
+   const corner=node.classList.contains('leaflet-container')?{w:48,h:114}:{w:58,h:212};
+   const rows=items.map(item=>({...item,...project(item.v),w:item.button.offsetWidth,h:item.button.offsetHeight}));
+   const visible=rows.filter(r=>r.x>=0&&r.y>=0&&r.x<=W&&r.y<=H);
+   const occupied=[{x:0,y:0,w:47,h:90},{x:W-corner.w,y:0,w:corner.w,h:corner.h}];
+   for(const r of rows){
+     const show=visible.includes(r);
+     r.button.style.visibility=show?'visible':'hidden';
+     r.dot.style.display=r.path.style.display=show?'':'none';
+     if(show){
+       r.dot.setAttribute('cx',r.x);r.dot.setAttribute('cy',r.y);
+       occupied.push({x:r.x-4,y:r.y-4,w:8,h:8});
+     }
+   }
+   // Place the densest groups in two balanced columns, ordered north to south.
+   visible.sort((a,b)=>a.x-b.x||a.y-b.y);
+   const split=Math.ceil(visible.length/2);
+   
+   for(const [side,group] of [visible.slice(0,split),visible.slice(split)].entries()){
+     group.sort((a,b)=>a.y-b.y);
+     const step=Math.min(36,(H-36)/Math.max(1,group.length));
+     let prev=5-step;
+     group.forEach((r,i)=>{
+       const {x,y,w,h,button,path}=r;
+       const top=Math.max(prev+step,Math.min(y-h/2,H-30-(group.length-i)*step));
+       prev=top;
+       let left=side?Math.min(W-w-5,x+14):Math.max(5,x-w-14);
+       if(top<corner.h&&side)left=Math.min(left,W-w-corner.w);
+       if(top<90&&!side&&node.classList.contains('leaflet-container'))left=Math.max(46,left);
+       let ty=top;
+       if(W>=620||visible.length<=8){
+         let best=Infinity;
+         for(let dy=0;dy<H;dy+=5){
+           if(dy*dy>best)break;
+           for(const sy of dy?[-1,1]:[1]){
+             const b=Math.max(5,Math.min(H-h-30,y-h/2+sy*dy));
+             for(const dir of [side?1:-1,side?-1:1]){
+               for(let d=12;d<W;d+=12){
+                 const score=dy*dy+d*d+(dir===(side?1:-1)?0:400);
+                 if(score>=best)break;
+                 const a=dir===1?x+d:x-w-d;
+                 if(a<4||a+w>W-4)break;
+                 if(occupied.some(o=>a<o.x+o.w+3&&a+w+3>o.x&&b<o.y+o.h+3&&b+h+3>o.y))continue;
+                 best=score;left=a;ty=b;break;
+               }
+             }
+           }
+         }
+       }else{
+         left=side?W-w-5:5;
+         if(ty<corner.h&&side)left-=corner.w-8;
+         if(ty<90&&!side&&node.classList.contains('leaflet-container'))left+=40;
+       }
+       occupied.push({x:left,y:ty,w,h});
+       button.style.transform='translate('+Math.round(left)+'px,'+Math.round(ty)+'px)';
+       const end=Math.max(left,Math.min(x,left+w));
+       path.setAttribute('d','M'+x+' '+y+' L'+end+' '+(ty+h/2));
+     });
+   }
+ }
+ // Never cancel a pending layout: a moving map asks again every frame, which would starve it.
+ let frame=0;
+ function draw(){frame||=requestAnimationFrame(()=>{frame=0;layout()})}
+ m.on('move',draw);m.on('resize',draw);m.on('moveend',draw);
+ const observer=new ResizeObserver(draw);observer.observe(node);
+ draw();
+ return ()=>{for(const type of ['move','resize','moveend'])m.off(type,draw);observer.disconnect();cancelAnimationFrame(frame);layer.remove()};
 }
 
 function VenueMap({shows}){
@@ -750,6 +886,7 @@ function VenueMap({shows}){
  const today=nyDay();
  const venues=useMemo(()=>venueAgenda(shows,today,days).filter(v=>area==='All'||area===v.area),[shows,today,days,area]);
  const active=venues.find(v=>v.name===selected);
+ function dismiss(){select(null);map.current?.showAll?.()}
  function open(v){
    select(v.name);
    if(mode==='3D')map.current?.focus(v);
@@ -765,7 +902,7 @@ function VenueMap({shows}){
    setLoading(true);
    const timer=setTimeout(flat,25000);
    import('./city-map.js').then(m=>disposed?null:m.createCityMap(host.current,{
-     onOpen:v=>openRef.current(v),onClose:()=>select(null),onLost:flat,reducedMotion:prefersReducedMotion
+     onClose:()=>select(null),onLost:flat,reducedMotion:prefersReducedMotion
    })).then(c=>{
      clearTimeout(timer);
      if(disposed){c?.destroy();return}
@@ -775,50 +912,44 @@ function VenueMap({shows}){
  },[mode]);
  useEffect(()=>{
    if(mode!=='3D'||loading||!map.current)return;
-   map.current.setVenues(venues,{fit:shownArea.current!==area});
+   const m=map.current;
+   m.setVenues(venues,{fit:shownArea.current!==area});
    shownArea.current=area;
+   return venueLabels(m,host.current,venues,v=>openRef.current(v),m.project);
  },[venues,mode,loading]);
- useEffect(()=>{if(mode==='3D'&&!loading)map.current?.select(selected)},[selected,mode,loading]);
  useEffect(()=>{
    if(mode!=='2D')return;
-   let disposed=false;
+   let disposed=false,clearLabels;
    loadVenueMap().then(L=>{
      if(disposed)return;
      const m=map.current=L.map(host.current,{scrollWheelZoom:false});
      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
        referrerPolicy:'strict-origin-when-cross-origin',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
      }).addTo(m);
-     const icon=(html,size,cls)=>L.divIcon({html,iconSize:[size,size],className:'vm-dot '+cls});
-     const group=L.markerClusterGroup({maxClusterRadius:52,showCoverageOnHover:false,
-       iconCreateFunction:c=>icon(c.getChildCount()+'',38,'vm-group')});
-     for(const v of venues){
-       const label=v.name+' · '+v.events.length+' events';
-       group.addLayer(L.marker([v.lat,v.lng],{title:label,alt:label,
-         icon:icon('<span></span>',32,v.events.length?'':'vm-muted')
-       }).bindTooltip(v.name).on('click',()=>open(v)));
-     }
-     m.addLayer(group).fitBounds(group.getBounds(),{padding:[28,28],maxZoom:15});
+     m.showAll=()=>m.fitBounds(venues.map(v=>[v.lat,v.lng]),{padding:[Math.min(105,host.current.clientWidth*.26),44],maxZoom:15,animate:false});
+     m.showAll();
+     clearLabels=venueLabels(m,host.current,venues,open,v=>m.latLngToContainerPoint([v.lat,v.lng]));
      m.on('click',()=>select(null));
    }).catch(()=>{if(!disposed)fail(true)});
-   return ()=>{disposed=true;map.current?.remove();map.current=null};
+   return ()=>{disposed=true;clearLabels?.();map.current?.remove();map.current=null};
  },[venues,mode]);
  const openRef=useRef(open);openRef.current=open;
  useEffect(()=>{if(selected)close.current?.focus({preventScroll:true})},[selected]);
  const toggle=(items,value,change)=>h('div',{className:'vm-toggle'},items.map(i=>h('button',{
    key:i,'aria-pressed':value===i,onClick:()=>change(i)
  },typeof i==='number'?'Next '+i+' days':i)));
- return h('section',{className:'dash vm',onKeyDown:e=>{if(e.key==='Escape')select(null)}},
+ return h('section',{className:'dash vm',onKeyDown:e=>{if(e.key==='Escape')dismiss()}},
    h('div',{className:'dash-line'},h('h1',null,'Venue map'),toggle([7,30],days,setDays)),
    h('div',{className:'vm-tools'},toggle(['All','Brooklyn','Manhattan'],area,a=>{setArea(a);select(null)}),
      toggle(['3D','2D'],mode,value=>{select(null);setFallback(false);setMode(value)})),
    fallback&&h('small',null,'3D unavailable. Showing the street map.'),
-   h('div',{className:'vm-key'},h('span',null,'Upcoming events'),h('span',null,'No events listed'),h('span',null,mode==='3D'?'Purple circles group venues. Tap to zoom in. Drag to move, right-drag or two fingers to turn.':'Tap a number to zoom in')),
+   h('div',{className:'vm-key'},h('span',null,'Upcoming events'),h('span',null,'No events listed'),h('span',null,'Tap a venue for its calendar')),
    h('div',{className:'vm-layout'},
      h('div',{className:'vm-frame'},
        h('div',{key:mode,ref:host,className:'vm-map','aria-label':'NYC venues'},failed?'Map unavailable. Choose a venue from the list.':null),
        mode==='3D'&&loading&&h('small',{className:'cm-loading',role:'status'},'Loading the city…'),
        active&&h('aside',{className:'vm-card',role:'dialog','aria-label':active.name},
-         h('button',{ref:close,className:'vm-close','aria-label':'Close calendar',onClick:()=>select(null)},'×'),
+         h('button',{ref:close,className:'vm-close','aria-label':'Close calendar',onClick:dismiss},'×'),
          h('small',null,active.area+' · Next '+days+' days'),
          h('h2',null,active.name),
          active.events.length?active.events.map((e,i)=>h('article',{key:i},
