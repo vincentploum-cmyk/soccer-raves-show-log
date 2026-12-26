@@ -369,9 +369,18 @@ html:has(.flyer-view[open]){overflow:hidden}
 #stage-light b{left:-47%;background:radial-gradient(ellipse at 50% 24%,#ed45dd88,transparent 54%),conic-gradient(from 140deg at 50% 0,transparent,#eb8bff50 14deg,transparent 19deg,#bb5aff8a 30deg,transparent 45deg,transparent 360deg);transform:rotate(-17deg)}
 #stage-light span{right:-45%;background:radial-gradient(ellipse at 58% 41%,#416cffbb,transparent 55%),conic-gradient(from 162deg at 50% 0,transparent,#728dff66 16deg,transparent 22deg,#74dfff66 30deg,transparent 40deg,transparent 360deg);transform:rotate(19deg)}
 @media(prefers-reduced-motion:reduce){#stage-light>*{transform:none!important}}
+#stage-light i{overflow:hidden}
+#stage-light .wash{position:absolute;inset:-5%;background:center/cover no-repeat;filter:blur(22px) saturate(1.65);opacity:0;transition:opacity .65s ease}
+#stage-light .wash.active{opacity:1}
+#stage-light i:after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#10091f60,#0c071b99);opacity:0;transition:opacity .55s}
+#stage-light.art i:after{opacity:1}
+#stage-light.art b,#stage-light.art span{filter:opacity(.34)}
+#stage-light b,#stage-light span{transition:filter .6s}
+@media(prefers-reduced-motion:reduce){#stage-light *,#stage-light i:after{transition:none!important}}
 </style></head>
 <body>
-<div id="stage-light" aria-hidden="true"><i></i><b></b><span></span></div>
+<div id="stage-light" aria-hidden="true"><i><div class="wash"></div><div class="wash"></div></i><b></b><span></span></div>
+<div id="root"><div class="loading">loading</div></div>
 <script>
 (()=>{
   const [scene,pink,blue]=document.getElementById('stage-light').children;
@@ -397,12 +406,71 @@ html:has(.flyer-view[open]){overflow:hidden}
       schedule();
     }
   }
+  // Track only the cards currently on screen, even in a long archive.
+  const root=document.getElementById('root');
+  const stage=scene.parentElement, layers=Array.from(scene.children);
+  const selector='article.tf-card-box,.friend-row,.dates section';
+  const visible=new Set();
+  let active=0, current='', frame=0, pointerX=null;
+  function choose(){
+    frame=0;
+    const center=innerHeight*.52;
+    let best=Infinity, target=null;
+    for(const card of visible){
+      const r=card.getBoundingClientRect();
+      if(!r.height||r.bottom<=0||r.top>=innerHeight)continue;
+      const dy=Math.max(0,r.top-center,center-r.bottom);
+      const dx=pointerX===null?0:Math.max(0,r.left-pointerX,pointerX-r.right);
+      const score=dy+dx*.3+Math.abs((r.top+r.bottom)/2-center)*.025;
+      if(score<best){target=card;best=score}
+    }
+    const img=target?.querySelector('img.artist-photo,img.friend-row-art');
+    const url=img?.complete&&img.naturalWidth?(img.currentSrc||img.src):'';
+    if(url===current)return;
+    current=url;
+    stage.classList.toggle('art',!!url);
+    layers[active].classList.remove('active');
+    if(!url)return;
+    active=1-active;
+    layers[active].style.backgroundImage='url('+JSON.stringify(url)+')';
+    layers[active].classList.add('active');
+  }
+  function queue(){if(!frame)frame=requestAnimationFrame(choose)}
+  const observer=new IntersectionObserver(entries=>{
+    for(const e of entries){
+      if(e.isIntersecting&&e.target.isConnected)visible.add(e.target);
+      else visible.delete(e.target);
+    }
+    queue();
+  });
+  function track(node,add){
+    if(node.nodeType!==1)return;
+    function bind(card){
+      if(add)observer.observe(card);
+      else {observer.unobserve(card);visible.delete(card)}
+    }
+    if(node.matches(selector))bind(node);
+    node.querySelectorAll(selector).forEach(bind);
+  }
+  new MutationObserver(records=>{
+    for(const r of records){
+      r.removedNodes.forEach(n=>track(n,false));
+      r.addedNodes.forEach(n=>track(n,true));
+    }
+    queue();
+  }).observe(root,{childList:true,subtree:true});
+  track(root,true);
+  root.addEventListener('load',queue,true);
+  window.addEventListener('scroll',queue,{passive:true});
+  window.addEventListener('resize',queue);
+  root.addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse'&&pointerX!==e.clientX){pointerX=e.clientX;queue()}
+  },{passive:true});
   reduced.addEventListener('change',sync);
   window.addEventListener('resize',schedule);
   sync();
 })();
 </script>
-<div id="root"><div class="loading">loading</div></div>
 
 <script type="importmap">
 {
