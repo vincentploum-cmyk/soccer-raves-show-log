@@ -1,121 +1,145 @@
 // Interactive 3D venue map, drawn with three.js. three.js and the city model are
 // only downloaded when the map is opened.
 //
-// nyc-city.bin holds real NYC geometry from Overture Maps (release 2026-12-16):
-// land, parks, roads, and ~27,700 building footprints with heights. It keeps every
-// building near a venue, and only the tall or large ones elsewhere. The file is a
-// stream of varints; points are half-metre deltas from ORIGIN (see readCity).
+// Two files hold real NYC geometry from Overture Maps (release 2026-12-16):
+//   nyc-city.bin    land, parks, roads, bridges, and the tall or large buildings
+//   nyc-detail.bin  smaller buildings (all of them near venues), trees, street names
+// The second loads after the map is on screen, and its buildings are uploaded as the
+// camera nears them. city-model.js decodes both in a worker. Both are streams of varints; points are half-metre deltas from
+// ORIGIN (see reader). Bridge towers and cables are modelled from the known spans.
 
 const ORIGIN = { lng: -73.963, lat: 40.715 };
 const KX = 111320 * Math.cos(ORIGIN.lat * Math.PI / 180), KY = 110950;
-const MIN_DIST = 250, MAX_DIST = 26000, MAX_DIST_NARROW = 48000; // metres; tall phone frames need more room
+const MIN_DIST = 160, MAX_DIST = 26000, MAX_DIST_NARROW = 48000; // metres; tall phone frames need more room
 const PITCH = 0.88, BEARING = 0.36; // radians: tilt from straight down, camera swing east of south
+const DETAIL_DIST = 5000, CLOSE_DIST = 2600; // small buildings; trees, street names and shadows
+const SLOW_FRAME = 38; // ms between frames before quality steps down (30 fps power saving is fine)
+// Best first. A device that cannot keep up moves down a step, and starts there next time.
+const QUALITY = [
+  { sharpness: 1.5, shadows: true, detail: 1 },
+  { sharpness: 1, shadows: false, detail: .7 },
+  { sharpness: .7, shadows: false, detail: 0 },
+];
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const place = v => [(v.lng - ORIGIN.lng) * KX, -(v.lat - ORIGIN.lat) * KY]; // → world x, z
 
-function readCity(buffer) {
-  const bytes = new Uint8Array(buffer);
-  let at = 0, x = 0, y = 0;
-  const uint = () => {
-    let n = 0, shift = 0, b;
-    do { b = bytes[at++]; n |= (b & 127) << shift; shift += 7; } while (b & 128);
-    return n;
+// Runs city-model.js in a worker, or here if the worker cannot start.
+function cityBuilder() {
+  const waiting = {};
+  let worker = null;
+  const started = new Promise(resolve => {
+    const local = () => { worker?.terminate(); worker = null; resolve(); };
+    try {
+      worker = new Worker(new URL('./city-worker.js', import.meta.url), { type: 'module' });
+      const late = setTimeout(local, 6000);
+      worker.onerror = () => { clearTimeout(late); local(); };
+      worker.onmessage = ({ data }) => {
+        if (data.part === 'ready') { clearTimeout(late); return resolve(); }
+        const { ok, fail } = waiting[data.part];
+        if (data.error) fail(new Error(data.error)); else ok(data.result);
+      };
+    } catch { local(); }
+  });
+  return {
+    async build(part) {
+      await started;
+      if (!worker) { const m = await import('./city-model.js'); return part === 'city' ? m.buildCity() : m.buildDetail(); }
+      return new Promise((ok, fail) => { waiting[part] = { ok, fail }; worker.postMessage(part); });
+    },
+    stop() { worker?.terminate(); },
   };
-  const int = () => { const n = uint(); return n & 1 ? -(n + 1) / 2 : n / 2; };
-  const list = read => Array.from({ length: uint() }, read);
-  const line = () => list(() => { x += int(); y += int(); return [x / 2, y / 2]; });
-  const polygons = () => list(() => list(line)); // [outer ring, ...holes]
-  const city = {
-    land: polygons(), parks: polygons(),
-    roads: [list(line), list(line), list(line)], // highways, avenues, streets
-    blocks: list(() => list(() => ({ height: uint() / 2, ring: line() }))),
-  };
-  if (at !== bytes.length) throw new Error('City model is incomplete');
-  return city;
 }
 
-let cityData;
-function loadCity() {
-  cityData ||= fetch(new URL('./nyc-city.bin', import.meta.url)).then(r => {
-    if (!r.ok) throw new Error('City model: HTTP ' + r.status);
-    return r.arrayBuffer();
-  }).then(readCity).catch(err => { cityData = null; throw err; });
-  return cityData;
-}
-
-function flatGeometry(T, polygons) {
-  const pos = [], index = [];
-  for (const rings of polygons) {
-    const [outer, ...holes] = rings.map(r => r.map(p => new T.Vector2(p[0], p[1])));
-    const base = pos.length / 3;
-    // triangulateShape numbers points outer ring first, then each hole.
-    for (const f of T.ShapeUtils.triangulateShape(outer, holes)) index.push(base + f[0], base + f[1], base + f[2]);
-    for (const p of [outer, ...holes].flat()) pos.push(p.x, 0, -p.y);
-  }
-  return geometry(T, pos, index);
-}
-
-function roadGeometry(T, lines, width) {
-  const pos = [], index = [], w = width / 2;
-  for (const line of lines) for (let i = 1; i < line.length; i++) {
-    const [ax, ay] = line[i - 1], [bx, by] = line[i], len = Math.hypot(bx - ax, by - ay) || 1;
-    const dx = (bx - ax) / len * w, dy = (by - ay) / len * w, n = pos.length / 3;
-    // Overrun each end slightly so that corners have no gaps.
-    const sx = ax - dx * .6, sy = ay - dy * .6, ex = bx + dx * .6, ey = by + dy * .6;
-    pos.push(sx - dy, 0, -(sy + dx), sx + dy, 0, -(sy - dx), ex - dy, 0, -(ey + dx), ex + dy, 0, -(ey - dx));
-    index.push(n, n + 1, n + 2, n + 1, n + 3, n + 2);
-  }
-  return geometry(T, pos, index);
-}
-
-function geometry(T, pos, index, color) {
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  if (color) g.setAttribute('color', new T.Float32BufferAttribute(color, 3));
-  g.setIndex(index);
+function geometry(T, { pos, index, color, center, radius }) {
+  const g = new T.BufferGeometry(), small = pos instanceof Int16Array;
+  g.setAttribute('position', new T.BufferAttribute(pos, small ? 4 : 3));
+  if (color) g.setAttribute('color', small ? new T.BufferAttribute(color, 4, true) : new T.BufferAttribute(color, 3));
+  g.setIndex(new T.BufferAttribute(index, 1));
+  if (center) g.boundingSphere = new T.Sphere(new T.Vector3(...center), radius);
   return g;
 }
 
-function blockGeometry(T, buildings) {
-  const pos = [], index = [], color = [], c = new T.Color(), stops = [[0, '#4a4a68'], [35, '#7d72b4'], [150, '#d9a6f0'], [560, '#ffd9f4']]
-    .map(([at, hex]) => [at, new T.Color(hex)]);
-  for (const { height, ring } of buildings) {
-    const n = ring.length, base = pos.length / 3;
-    const hi = Math.max(1, stops.findIndex(s => s[0] >= height)), [a, from] = stops[hi - 1], [b, to] = stops[hi];
-    c.lerpColors(from, to, (height - a) / (b - a));
-    // Walls darken towards the street, which separates neighbouring buildings.
-    for (const [y, shade] of [[0, .38], [height, 1]]) for (const [px, py] of ring) {
-      pos.push(px, y, -py); color.push(c.r * shade, c.g * shade, c.b * shade);
+// Street names, painted flat on the roads from one shared texture.
+function streetNames(T, { names, labels }, anisotropy) {
+  const canvas = document.createElement('canvas'), size = 2048, row = 40;
+  canvas.width = canvas.height = size;
+  const g = canvas.getContext('2d');
+  g.font = '600 28px system-ui, sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+  let x = 0, y = 0;
+  const spots = names.map(name => {
+    const w = Math.ceil(g.measureText(name).width) + 8;
+    if (x + w > size) { x = 0; y += row; }
+    g.fillText(name, x + 4, y + row / 2);
+    const spot = { x, y, w };
+    x += w;
+    return spot;
+  });
+  const pos = [], uv = [], index = [], scale = 9.5 / row;
+  for (const { name, at: [px, py], angle } of labels) {
+    const { x: u, y: v, w } = spots[name], n = pos.length / 3, c = Math.cos(angle), s = Math.sin(angle), hw = w * scale / 2, hh = row * scale / 2;
+    if (v + row > size) continue;
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      pos.push(px + a * hw * c - b * hh * s, 0, -(py + a * hw * s + b * hh * c));
+      uv.push((u + (a + 1) / 2 * w) / size, 1 - (v + (1 - b) / 2 * row) / size);
     }
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n;
-      index.push(base + i, base + j, base + n + j, base + i, base + n + j, base + n + i);
-    }
-    for (const f of T.ShapeUtils.triangulateShape(ring.map(p => new T.Vector2(p[0], p[1])), []))
-      index.push(base + n + f[0], base + n + f[1], base + n + f[2]);
+    index.push(n, n + 1, n + 2, n, n + 2, n + 3);
   }
-  return geometry(T, pos, index, color);
+  const geo = geometry(T, { pos: new Float32Array(pos), index: new Uint32Array(index) });
+  geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  const map = new T.CanvasTexture(canvas);
+  map.anisotropy = anisotropy;
+  const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ map, color: '#d9cff5', transparent: true, depthWrite: false, side: T.DoubleSide }));
+  mesh.renderOrder = -3;
+  return mesh;
 }
 
-// Lit windows, drawn in the shader and faded out before they get small enough to shimmer.
-function addWindows(material) {
+// Four shadow lookups per pixel in place of three.js's seventeen.
+function softShadows(T, shader) {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <shadowmap_pars_fragment>', T.ShaderChunk.shadowmap_pars_fragment.replace(
+    /shadow = texture2DCompare\( shadowMap, shadowCoord\.xy, shadowCoord\.z \);/, `
+      vec2 texel = shadowRadius / shadowMapSize;
+      shadow = .25 * (texture2DCompare(shadowMap, shadowCoord.xy + texel * vec2(-.35, -.85), shadowCoord.z)
+        + texture2DCompare(shadowMap, shadowCoord.xy + texel * vec2(.85, -.35), shadowCoord.z)
+        + texture2DCompare(shadowMap, shadowCoord.xy + texel * vec2(.35, .85), shadowCoord.z)
+        + texture2DCompare(shadowMap, shadowCoord.xy + texel * vec2(-.85, .35), shadowCoord.z));`));
+}
+
+// Windows, some of them lit, drawn in the shader and faded out before they get small enough to shimmer.
+function addWindows(T, material, { lit = false, windows = true } = {}) {
   material.onBeforeCompile = shader => {
+    if (!lit) softShadows(T, shader);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCity;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCity = position;');
+      // The model carries no normals. Shadow lookups only need a valid one.
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0., 1., 0.);')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCity = position * .5;');
+    // `lit`: work out the scene's fixed lights here, far cheaper than three.js lighting.
+    if (lit) shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+        vec3 facing = normalize(cross(dFdx(vCity), dFdy(vCity)));
+        vec3 light = mix(vec3(.0423, .0242, .0844), vec3(.6240, .5647, 1.), facing.y * .5 + .5) * 2.1
+          + vec3(1., .7682, .9216) * 2.2 * max(0., dot(facing, normalize(vec3(-.8, 1., .45))));
+        outgoingLight = outgoingLight * light * .3183 + cityGlow;
+        #include <opaque_fragment>`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCity;')
-      .replace('#include <emissivemap_fragment>', `
+      .replace('#include <color_fragment>', 'vec3 cityGlow = vec3(0.);\ndiffuseColor.rgb *= vColor.rgb * vColor.rgb * vColor.a;')
+      .replace(lit ? '#include <specularmap_fragment>' : '#include <emissivemap_fragment>', !windows ? '' : `
         vec3 face = normalize(cross(dFdx(vCity), dFdy(vCity)));
-        if (abs(face.y) < .5) {
+        // Skip roofs, and walls too far away for windows to show.
+        if (abs(face.y) < .5 && gl_FragCoord.w > 1. / 5000.) {
           vec2 wall = vec2(dot(vCity.xz, normalize(vec2(-face.z, face.x))) / 3.2, vCity.y / 3.4);
           vec2 cell = floor(wall), f = fract(wall);
           float on = step(.74, fract(sin(dot(cell + floor(vCity.xz / 40.), vec2(12.9898, 78.233))) * 43758.5453));
           float pane = step(.22, f.x) * step(f.x, .78) * step(.25, f.y) * step(f.y, .75);
           float fade = 1. - smoothstep(.15, .5, max(fwidth(wall.x), fwidth(wall.y)));
-          totalEmissiveRadiance += vec3(1., .72, .42) * on * pane * fade * .75;
-        }`);
+          diffuseColor.rgb *= 1. - .3 * pane * fade * (1. - on);
+          cityGlow = vec3(1., .72, .42) * on * pane * fade * .75;
+        }
+        ${lit ? '' : 'totalEmissiveRadiance += cityGlow;'}`);
   };
+  // Tells three.js that these variants are different shaders.
+  material.customProgramCacheKey = () => `city${+lit}${+windows}`;
+  return material;
 }
 
 /**
@@ -125,11 +149,18 @@ function addWindows(material) {
  * Returns { setVenues(venues, { fit }), project(venue), focus(venue), showAll(), on, off, destroy() }.
  */
 export async function createCityMap(host, { onClose, onLost, reducedMotion = () => false }) {
+  const builder = cityBuilder();
   const [T, { MapControls }, city] = await Promise.all([
-    import('three'), import('three/addons/controls/MapControls.js'), loadCity(),
-  ]);
+    import('three'), import('three/addons/controls/MapControls.js'), builder.build('city'),
+  ]).catch(err => { builder.stop(); throw err; });
 
-  const renderer = new T.WebGLRenderer({ antialias: true });
+  let level = 0;
+  try { level = clamp(+sessionStorage.getItem('cityQuality') || 0, 0, QUALITY.length - 1); } catch {}
+  const sharpness = () => Math.min(devicePixelRatio || 1, QUALITY[level].sharpness);
+  let renderer;
+  try {
+    renderer = new T.WebGLRenderer({ antialias: level < 2, powerPreference: 'high-performance' });
+  } catch (err) { builder.stop(); throw err; }
   const canvas = renderer.domElement;
   canvas.className = 'cm-canvas';
   canvas.tabIndex = 0;
@@ -143,28 +174,83 @@ export async function createCityMap(host, { onClose, onLost, reducedMotion = () 
   scene.add(new T.HemisphereLight('#cfc6ff', '#3a2b52', 2.1));
   const moon = new T.DirectionalLight('#ffe3f6', 2.2);
   moon.position.set(-.8, 1, .45);
-  scene.add(moon);
+  scene.add(moon, moon.target);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.BasicShadowMap; // one lookup, widened to four by softShadows
+  renderer.shadowMap.autoUpdate = false; // the city never moves, so redraw only as the view does
+  const shadowSize = matchMedia('(pointer: coarse)').matches ? 1024 : 2048;
+  moon.shadow.mapSize.set(shadowSize, shadowSize);
+  moon.shadow.bias = -.0012;
   const camera = new T.PerspectiveCamera(42, 1, 5, 120000);
 
-  // Ground layers share one plane: draw them in order and skip depth writes.
-  [
-    [flatGeometry(T, city.land), '#1d1c2b'], [flatGeometry(T, city.parks), '#1f3a35'],
-    [roadGeometry(T, city.roads[2], 7), '#34324a'], [roadGeometry(T, city.roads[1], 14), '#48446a'],
-    [roadGeometry(T, city.roads[0], 20), '#6d5f94'],
-  ].forEach(([geo, color], i) => {
-    const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ color, depthWrite: false, side: T.DoubleSide }));
-    mesh.renderOrder = i - 10;
+  // Ground layers share one plane: draw them in order and skip depth writes. They follow
+  // the buildings (order 0), so ground hidden behind a building costs nothing.
+  const pavements = [];
+  city.ground.forEach(([shape, color, closeOnly], i) => {
+    const mesh = new T.Mesh(geometry(T, shape), new T.MeshBasicMaterial({ color, depthWrite: false, side: T.DoubleSide }));
+    mesh.renderOrder = i + 1;
+    if (closeOnly) pavements.push(mesh);
     scene.add(mesh);
   });
-  const stone = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-  addWindows(stone);
-  for (const block of city.blocks) scene.add(new T.Mesh(blockGeometry(T, block), stone));
+  // Three finishes: full lighting with shadows, the cheap version, and distant boxes.
+  const stone = addWindows(T, new T.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+  const quickStone = addWindows(T, new T.MeshBasicMaterial({ vertexColors: true }), { lit: true });
+  const farStone = addWindows(T, new T.MeshBasicMaterial({ vertexColors: true }), { lit: true, windows: false });
+  const solid = (shape, material = quickStone) => {
+    const mesh = new T.Mesh(geometry(T, shape), material);
+    mesh.scale.setScalar(.5); // stored in half metres
+    mesh.updateMatrixWorld();
+    mesh.matrixAutoUpdate = false;
+    scene.add(mesh);
+    return mesh;
+  };
+  const blocks = city.blocks.map(shape => ({
+    x: shape.center[0] / 2, z: shape.center[2] / 2, radius: shape.radius / 2, near: solid(shape), far: solid(shape.far, farStone),
+  }));
+  // Pick full or boxed buildings per block, and the finish for the full ones.
+  function dressBlocks(shadows) {
+    const { x, y, z } = camera.position;
+    for (const b of blocks) {
+      const close = Math.hypot(b.x - x, y, b.z - z) - b.radius < (level ? 1500 : 2800);
+      b.near.visible = close; b.far.visible = !close;
+    }
+    const finish = shadows ? stone : quickStone;
+    for (const { near: mesh } of blocks) finishMesh(mesh, finish, shadows);
+    for (const { mesh } of cells) if (mesh) finishMesh(mesh, finish, shadows);
+  }
+  function finishMesh(mesh, material, shadows) { mesh.material = material; mesh.castShadow = mesh.receiveShadow = shadows; }
+  const steel = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: T.DoubleSide });
+  const cables = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(city.bridges.lines, 3));
+  scene.add(new T.Mesh(geometry(T, city.bridges.solid), steel), new T.LineSegments(cables, new T.LineBasicMaterial({ color: '#b3a6e6', transparent: true, opacity: .6 })));
+
+  // Catches building shadows on the ground.
+  const shade = new T.Mesh(new T.PlaneGeometry(26000, 26000).rotateX(-Math.PI / 2), new T.ShadowMaterial({ color: '#05040c', opacity: .5, depthWrite: false }));
+  shade.material.onBeforeCompile = shader => softShadows(T, shader);
+  shade.receiveShadow = true;
+  shade.renderOrder = -2;
+  scene.add(shade);
+
+  // Close-up detail arrives after the map is usable. Without it the map still works.
+  let cells = [], closeUp = [];
+  const loadDetail = () => builder.build('detail').then(detail => {
+    if (dead) return;
+    cells = detail.blocks.map(shape => ({ shape, x: shape.center[0] / 2, z: shape.center[2] / 2, mesh: null }));
+    const crown = new T.IcosahedronGeometry(1, 0), trees = new T.InstancedMesh(crown, new T.MeshLambertMaterial({ color: '#4f8a6d', flatShading: true }), detail.trees.length);
+    const m = new T.Matrix4();
+    detail.trees.forEach(([x, y], i) => {
+      const size = 2.4 + (i * 7919 % 100) / 55;
+      trees.setMatrixAt(i, m.makeScale(size, size * 1.25, size).setPosition(x, size * 1.5, -y));
+    });
+    trees.castShadow = true;
+    trees.frustumCulled = false;
+    closeUp = [trees, streetNames(T, detail, Math.min(8, renderer.capabilities.getMaxAnisotropy()))];
+    scene.add(...closeUp);
+    draw();
+  }).catch(err => console.warn('[venue map] close-up detail unavailable', err)).finally(builder.stop);
 
   // One light beam per venue, holding its marker clear of the rooftops.
   const beamGeo = new T.CylinderGeometry(1, 1, 1, 12, 1, true).translate(0, .5, 0);
-  const beamMat = live => new T.MeshBasicMaterial({ color: live ? '#ff409c' : '#a9a6c4', transparent: true, opacity: live ? .8 : .4, depthWrite: false, fog: false });
-  const beamMats = [beamMat(false), beamMat(true)];
-
+  let beams = null;
   const controls = new MapControls(camera, canvas);
   Object.assign(controls, { enableDamping: !reducedMotion(), dampingFactor: .09, minDistance: MIN_DIST, maxPolarAngle: 1.36, zoomToCursor: true });
 
@@ -177,11 +263,63 @@ export async function createCityMap(host, { onClose, onLost, reducedMotion = () 
 
   function scaleBeams() {
     const distance = controls.getDistance(), thick = Math.max(1.6, distance * .0016);
-    for (const pin of pins) {
+    const m = new T.Matrix4();
+    pins.forEach((pin, i) => {
       const tall = beamHeight(pin.venue, distance);
-      pin.beam.scale.set(thick, tall, thick);
+      beams.setMatrixAt(i, m.makeScale(thick, tall, thick).setPosition(pin.x, 0, pin.z));
       pin.top.set(pin.x, tall, pin.z);
+    });
+    if (beams) beams.instanceMatrix.needsUpdate = true;
+  }
+
+  // Show nearby small buildings, uploading a couple of missing blocks per frame.
+  function showDetail(distance) {
+    const { x, z } = controls.target, reach = (distance * 1.1 + 1000) * QUALITY[level].detail, wanted = [];
+    for (const cell of cells) {
+      const away = Math.hypot(cell.x - x, cell.z - z), show = distance < DETAIL_DIST && away < reach;
+      if (cell.mesh) cell.mesh.visible = show;
+      else if (show) wanted.push([away, cell]);
     }
+    wanted.sort((a, b) => a[0] - b[0]);
+    const now = wanted.slice(0, 2);
+    for (const [, cell] of now) { cell.mesh = solid(cell.shape); cell.shape = null; }
+    for (const mesh of closeUp) mesh.visible = distance < CLOSE_DIST && (mesh !== closeUp[0] || level < 2); // trees go first
+    return { built: now.length, more: wanted.length > now.length };
+  }
+
+  // Shadows cover the area around the view, redrawn once it has moved far enough.
+  let shadowAt = null;
+  function castShadows(distance, changed, moving) {
+    const on = QUALITY[level].shadows && distance < CLOSE_DIST, { x, z } = controls.target;
+    shade.visible = on;
+    moon.castShadow = on; // off removes the shadow lookups from the shader, not just the shadows
+    if (!on) { shadowAt = null; return; }
+    const size = distance * 1.15 + 120;
+    const drift = shadowAt ? Math.max(Math.hypot(x - shadowAt.x, z - shadowAt.z) / size, Math.abs(size / shadowAt.size - 1)) : Infinity;
+    // Redrawing is dear, so mostly wait until the map comes to rest.
+    if (moving ? drift < .4 : !changed && !shadowAt.stale && drift < .02) { if (changed) shadowAt.stale = true; return; }
+    shadowAt = { x, z, size };
+    // Look further ahead than behind: the view covers more ground there.
+    const a = controls.getAzimuthalAngle(), cx = x - Math.sin(a) * size * .3, cz = z - Math.cos(a) * size * .3;
+    moon.target.position.set(cx, 0, cz);
+    moon.position.set(cx - 1600, 2000, cz + 900);
+    Object.assign(moon.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 100, far: 6500 });
+    moon.shadow.camera.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate = true;
+  }
+
+  // Judge speed on back-to-back frames only, ignoring those that upload buildings.
+  let previous = 0, slow = 0;
+  function checkSpeed(now, busy) {
+    const gap = now - previous;
+    if (!previous || busy || level === QUALITY.length - 1) return;
+    slow = gap > SLOW_FRAME ? slow + (gap > 90 ? 3 : 1) : Math.max(0, slow - 1);
+    if (slow < 10) return;
+    slow = 0;
+    level++;
+    try { sessionStorage.setItem('cityQuality', level); } catch {}
+    renderer.setPixelRatio(sharpness());
+    renderer.setSize(width, height, false);
   }
 
   function frame(now) {
@@ -202,11 +340,19 @@ export async function createCityMap(host, { onClose, onLost, reducedMotion = () 
     target.set(x, 0, z);
     camera.updateMatrixWorld();
     const d = controls.getDistance();
-    scene.fog.near = d * 1.3; scene.fog.far = d * 3.4 + 5000;
+    scene.fog.near = d * 1.2; scene.fog.far = d * 3 + 3500;
+    camera.far = scene.fog.far * 1.05; // nothing shows beyond the fog, so do not draw it
+    camera.updateProjectionMatrix();
+    const { built, more } = showDetail(d);
+    for (const mesh of pavements) mesh.visible = d < CLOSE_DIST;
+    dressBlocks(QUALITY[level].shadows && d < CLOSE_DIST);
+    checkSpeed(now, built);
+    castShadows(d, built, !!moving);
     scaleBeams();
     renderer.render(scene, camera);
     for (const fn of listeners) fn();
-    if (moving) draw();
+    previous = moving ? now : 0;
+    if (moving || more || shadowAt?.stale) draw();
   }
 
   function setCamera(distance, pitch, bearing) {
@@ -290,7 +436,7 @@ export async function createCityMap(host, { onClose, onLost, reducedMotion = () 
 
   const resize = () => {
     width = host.clientWidth || 1; height = host.clientHeight || 1;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(sharpness());
     renderer.setSize(width, height, false);
     camera.aspect = width / height; camera.updateProjectionMatrix();
     controls.maxDistance = camera.aspect < .8 ? MAX_DIST_NARROW : MAX_DIST;
@@ -300,8 +446,9 @@ export async function createCityMap(host, { onClose, onLost, reducedMotion = () 
   watch.observe(host);
   resize();
   setCamera(MAX_DIST * .8, PITCH, BEARING);
+  requestAnimationFrame(loadDetail);
 
-  const clearPins = () => { for (const p of pins) scene.remove(p.beam); pins = []; };
+  const clearPins = () => { if (beams) { scene.remove(beams); beams.material.dispose(); beams.dispose(); beams = null; } pins = []; };
 
   return {
     setVenues(venues, { fit: refit = false } = {}) {
@@ -309,10 +456,14 @@ export async function createCityMap(host, { onClose, onLost, reducedMotion = () 
       clearPins();
       pins = venues.map(venue => {
         const [x, z] = place(venue);
-        const beam = new T.Mesh(beamGeo, beamMats[+!!venue.events.length]);
-        beam.position.set(x, 0, z); beam.renderOrder = 5; scene.add(beam);
-        return { venue, x, z, beam, top: new T.Vector3(x, 0, z) };
+        return { venue, x, z, top: new T.Vector3(x, 0, z) };
       });
+      if (pins.length) {
+        beams = new T.InstancedMesh(beamGeo, new T.MeshBasicMaterial({ transparent: true, opacity: .75, depthWrite: false, fog: false }), pins.length);
+        pins.forEach((p, i) => beams.setColorAt(i, new T.Color(p.venue.events.length ? '#ff409c' : '#76738f')));
+        beams.frustumCulled = false; beams.renderOrder = 5;
+        scene.add(beams);
+      }
       if (first || refit) fit(pins, first ? 0 : 1100);
       draw();
     },
@@ -330,15 +481,17 @@ export async function createCityMap(host, { onClose, onLost, reducedMotion = () 
     focus(venue) {
       const [x, z] = place(venue), distance = 620;
       // Aim nearer the viewer than the venue, which lifts it clear of the event card.
-      const lift = distance * .24;
+      const lift = distance * (camera.aspect < .8 ? .85 : .6);
       fly(new T.Vector3(x + Math.sin(BEARING) * lift, 0, z + Math.cos(BEARING) * lift), distance, { pitch: .98 });
     },
     destroy() {
       dead = true;
+      builder.stop();
       cancelAnimationFrame(raf);
       watch.disconnect(); controls.dispose(); clearPins();
-      scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
-      beamGeo.dispose(); beamMats.forEach(m => m.dispose());
+      scene.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); if (o.isInstancedMesh) o.dispose(); });
+      moon.dispose();
+      beamGeo.dispose(); for (const m of [stone, quickStone, farStone]) m.dispose();
       renderer.dispose(); renderer.forceContextLoss();
       host.replaceChildren();
     },
