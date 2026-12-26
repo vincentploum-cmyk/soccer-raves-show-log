@@ -505,6 +505,111 @@ html:has(.flyer-view[open]){overflow:hidden}
 .plans-panel .night-tile{gap:10px}
 }
 </style>
+<style>
+html{background:#09090d;color-scheme:dark}
+#stage-light{opacity:.17;background:#0a0910}
+#stage-light i{background:#231938}
+#stage-light.art{opacity:.29}
+.site-nav{top:0;backdrop-filter:none;-webkit-backdrop-filter:none;background:#0b0a10fa;border-bottom:1px solid #ffffff10}
+.site-nav-inner{display:flex;align-items:center;justify-content:space-between;height:60px;gap:8px}
+.wordmark{font-size:21px;letter-spacing:-.05em}
+.wordmark:before{color:#ba9aff}
+.account-tools,.nav-links,.nav-link,.plan-line,.mini-plan,.faces,.bill-place,.bill-crew,.lineup h2{display:flex;align-items:center}
+.account-tools button{display:grid;place-items:center;width:42px;height:44px;color:#eee9ff}
+.nav-links{gap:6px}
+.nav-link{gap:7px;justify-content:center;color:#b5b1c0}
+.nav-link.active{color:#cdadff;border-bottom:0}
+.account-menu{position:absolute;right:4vw;top:calc(100% + 4px);width:min(330px,92vw);padding:12px;border-radius:18px;background:#19171f;border:1px solid #ffffff25;box-shadow:0 20px 50px #0009;max-height:70dvh;overflow:auto}
+.account-menu>button{display:block;width:100%;min-height:46px;text-align:left;padding:10px;border-top:1px solid #ffffff14}
+.account-menu .user-picker{flex-wrap:wrap;justify-self:stretch;margin-bottom:8px}
+.account-menu .user-picker select{flex:1;min-width:125px;max-width:100%}
+.page{padding-top:12px}
+.discover-bar{gap:10px;margin:0 0 10px;align-items:center}
+.date-anchor{padding:0}
+.page .date-trigger,.page .area-picker,.page .open-tools{display:flex;align-items:center;justify-content:center;border:1px solid #ffffff30;background-color:#ffffff06;color:#faf9ff;border-radius:32px;min-height:40px;height:40px;font-weight:600}
+.page .area-picker{width:auto;font-size:14px;padding:0 28px 0 14px;max-width:165px}
+.page .date-trigger{font-size:14px;gap:7px;padding:0 14px}
+.page .open-tools{width:40px;padding:0}
+.date-menu{top:calc(100% + 6px);background:#1c1924}
+.browse-tabs{margin-left:auto}
+.browse-tabs button{font-size:16px;font-weight:600;min-height:50px;color:#b5afc1}
+.plans-panel{border-radius:14px;padding:0 9px;background:#b394ff0c;border-color:#cdaaff24;margin:0 0 14px}
+.plan-line{gap:15px;font-size:14px;color:#d4cfdf;min-height:44px}
+.plan-line b{color:#dfc8ff}
+.page .plan-line select{width:auto;font-weight:650;font-size:14px;padding:0 20px 0 2px;background-color:transparent;background-position:right 3px center;border:0}
+.page .period-jump{font-size:23px;min-width:36px;color:#ddc9ff}
+.period-jump:first-of-type{margin-left:auto}
+.plan-reset,.mini-ticket{font-size:13px;color:#caa9ff}
+.plans-strip{display:flex;overflow-x:auto;gap:10px;padding:0 0 10px;scroll-snap-type:x proximity}
+.mini-plan{flex:0 0 min(340px,95%);gap:10px;background:#ffffff08;border-radius:10px;padding:8px;scroll-snap-align:start}
+.mini-plan>div{min-width:0;overflow-wrap:anywhere}
+.mini-plan small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#c7c2d2;font-size:12px;margin:3px 0}
+.mini-cover{width:62px;flex:none}
+.mini-cover .friend-row-art{width:100%;height:78px;border-radius:6px}
+.faces{font-size:13px}.faces span{margin-left:6px}
+.page .mini-ticket{min-height:30px}
+.lineup h2{gap:9px;font-size:clamp(23px,3vw,32px);letter-spacing:-.045em;line-height:1.2;margin:0 0 12px}
+.lineup h2:before{content:'';background:#bd94ff;width:5px;height:20px;border-radius:3px;transform:skew(-14deg);margin-left:2px}
+.lineup h2 small{margin-left:auto;font-size:12px;color:#bdb7ca;font-weight:500;letter-spacing:0}
+.lineup section{margin-bottom:28px}
+.bill-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px;align-items:start}
+.bill{min-width:0;overflow-wrap:anywhere}
+.print{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:12px;background:#201c2c}
+.print-art,.print-art .friend-row-art{display:grid;place-items:center;width:100%;height:100%;min-height:0;min-width:0;border-radius:0;padding:0;font-size:38px;cursor:zoom-in}
+.print-art{position:absolute;inset:0}
+.print-art img.friend-row-art{object-position:center!important}
+.page .save-bill{position:absolute;right:5px;top:5px;display:grid;place-items:center;background:#090811b8;color:#fff;width:36px;min-height:36px;border-radius:50%;border:1px solid #ffffff30}
+.save-bill[aria-pressed=true] svg{fill:#cbaaff;color:#cbaaff}
+.bill-copy{padding:10px 0 0}
+.bill-copy time{color:#c3a3fc;letter-spacing:.07em;font-size:11px;font-weight:700}
+.page .bill-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:left;font-size:clamp(16px,1.4vw,21px);letter-spacing:-.035em;font-weight:700;line-height:1.22;min-height:0;margin:5px 0 7px;color:#fff}
+.bill-place,.bill-crew{font-size:13px;color:#d0cbd9;gap:5px;margin-bottom:5px;line-height:1.3}
+.bill-copy svg{color:#b891fd;flex:none}
+.bill .sales{gap:4px;margin:9px 0 0}
+.bill .sales a{font-size:12px;padding:6px 8px;min-height:32px;max-width:100%;border:1px solid #ffffff20;background:#ffffff08;color:#f3efff}
+.page .bill-action{font-size:13px;color:#cfb4ff;font-weight:600;min-height:38px}
+.bill.expanded{grid-column:1/-1;display:grid;grid-template-columns:105px 1fr;gap:12px}
+.bill-detail{grid-column:1/-1}
+@media(max-width:960px){
+:root{--nav:54px}
+.site-nav-inner{height:54px}
+.nav-links{position:fixed;bottom:calc(9px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,490px);justify-content:space-between;gap:0;background:#19181ff2;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid #ffffff26;border-radius:26px;box-shadow:0 8px 28px #0009;padding:4px}
+.nav-links .nav-link{flex:1;min-width:0;flex-direction:column;padding:4px 0;font-size:11px;gap:3px;height:50px;border-radius:21px}
+.nav-links .active{background:#b79bff1f}
+.page{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.bill-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+.page{padding:8px 14px calc(104px + env(safe-area-inset-bottom))}
+.discover-bar{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) 40px;gap:3px 8px;margin-bottom:8px}
+.page .area-picker{width:100%;max-width:165px;font-size:13px;padding-left:10px}
+.page .date-trigger{padding:0 11px;font-size:13px;gap:5px}
+.browse-tabs{grid-column:1/-1;width:100%;justify-content:space-between;gap:4px}
+.browse-tabs button{min-height:42px;font-size:15px}
+.plans-panel{padding:0 6px;margin-bottom:12px}
+.plan-line{gap:4px;justify-content:space-between;font-size:12px;min-height:40px;white-space:nowrap}
+.page .plan-line select{font-size:12px;min-height:40px;height:40px;padding-right:17px;max-width:95px}
+.page .period-jump{min-width:28px;min-height:40px;margin:0}
+.bill-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px}
+.lineup h2{margin-bottom:10px}
+.bill .sales a{font-size:11px;padding:5px 6px}
+}
+@media(max-width:365px){
+.page{padding-inline:10px}
+.page .date-trigger svg{display:none}
+.page .date-trigger{padding:0 7px;font-size:12px}
+.page .area-picker{font-size:12px;padding-left:7px;padding-right:20px;background-position:right 4px center}
+.plan-line{font-size:11px;gap:2px}
+.page .plan-line select{font-size:11px;padding-right:14px}
+.page .period-jump{min-width:23px}
+}
+.page .plan-line select{font-size:13px!important}
+.page .area-picker{font-size:14px!important}
+.bill-place{text-transform:capitalize}
+.bill-title{width:100%}
+.bill-copy .sales a{white-space:normal}
+@media(max-width:365px){.page .plan-line select{font-size:12px!important}.page .area-picker{font-size:12px!important}}
+</style>
 </head>
 <body>
 <div id="stage-light" aria-hidden="true"><i><div class="wash"></div><div class="wash"></div></i><b></b><span></span></div>
@@ -537,7 +642,7 @@ html:has(.flyer-view[open]){overflow:hidden}
   // Track only the cards currently on screen, even in a long archive.
   const root=document.getElementById('root');
   const stage=scene.parentElement, layers=Array.from(scene.children);
-  const selector='article.tf-card-box,.friend-row,.night-tile';
+  const selector='article.tf-card-box,.friend-row,.night-tile,.bill,.mini-plan';
   const visible=new Set();
   let active=0, current='', frame=0, pointerX=null;
   function choose(){
@@ -710,7 +815,7 @@ function Sales({event}){
  return keys.length?h('div',{className:'sales'},keys.map(k=>h(SellerLink,{key:k+urls[k],seller:k,url:urls[k]}))):null;
 }
 
-function Night({event,onPlan,people,me,crew,inPopup=false}){
+function Night({event,onPlan,people,me,crew,inPopup=false,board,expanded,toggle}){
  const ref=useRef(null);
  const [art,setArt]=useState(event.artist_image_url||event.media?.find(m=>m.kind==='photo')?.url);
  useEffect(()=>{
@@ -733,6 +838,26 @@ function Night({event,onPlan,people,me,crew,inPopup=false}){
    observer.observe(ref.current);
    return ()=>{observer.disconnect();pending.abort()};
  },[event,art]);
+ if(board){
+   const {currentUser,saved,bookmark}=board;
+   const going=visibleCrew(event,currentUser);
+   const key=eventKey(event),marked=saved.includes(key);
+   const linked=event.id!=null?schedule.find(e=>linkedShow(e,[event])):null;
+   const flyer=linked?{...event,links:linked.links}:event;
+   return h('article',{ref,className:'bill'+(expanded?' expanded':'')},
+    h('div',{className:'print'},
+      h('button',{className:'print-art',onClick:()=>openArt(flyer,art),'aria-label':'View artwork for '+event.artist},
+        h(ArtistPhoto,{artist:event.artist,imgUrl:art,className:'friend-row-art'})),
+      h('button',{className:'save-bill','aria-label':(marked?'Unsave ':'Save ')+event.artist,'aria-pressed':marked,onClick:()=>bookmark(key)},h(Glyph,{name:'save',size:18}))),
+    h('div',{className:'bill-copy'},
+      h('time',null,formatDate(event.date)),
+      h('button',{className:'bill-title',onClick:()=>openArt(flyer,art)},event.artist),
+      h('div',{className:'bill-place'},h(Glyph,{name:'pin',size:15}),event.venue||'Venue TBA'),
+      going.length>0&&h('div',{className:'bill-crew'},h(Glyph,{name:'crew',size:16}),going.length+' going'),
+      event.id==null?h(React.Fragment,null,h(Sales,{event}),h('button',{className:'bill-action',onClick:()=>onPlan(event)},'+ Add to crew'))
+        :h('button',{className:'bill-action','aria-expanded':expanded,onClick:toggle},expanded?'Close details ↑':'Tickets & crew ↓')),
+    expanded&&h('div',{className:'bill-detail'},h(ShowCard,{show:event,...board})));
+ }
  return h('article',{ref,className:inPopup?'vm-event':'night-tile',onClick:e=>{if(!e.target.closest('a,button'))openArt(event,art)}},
    h('button',{className:'night-cover',onClick:()=>openArt(event,art),'aria-label':'View artwork for '+event.artist},
      h(ArtistPhoto,{artist:event.artist,imgUrl:art,className:'friend-row-art'})),
@@ -1100,16 +1225,25 @@ function Plans({shows,friends,user,onPlan}){
  const period=shows.filter(s=>s.date>=range[0]&&s.date<=range[1]).sort((a,b)=>Number(a.date<today)-Number(b.date<today)||a.date.localeCompare(b.date));
  const mine=s=>user&&s.tickets.find(t=>t.friend_id===user.id);
  const crew=s=>friends.filter(f=>f.id!==user?.id&&s.tickets.some(t=>t.friend_id===f.id&&!t.private&&t.count>0));
- const personal=period.filter(mine), group=period.filter(s=>crew(s).length),other=period.filter(s=>!mine(s)&&!crew(s).length);
+ const personal=period.filter(mine),group=period.filter(s=>crew(s).length);
+ const cards=period.filter(s=>mine(s)||crew(s).length);
  function tile(s){
-   const t=mine(s),names=crew(s).map(f=>f.name);
-   return h(Night,{key:s.id,event:s,onPlan:user?onPlan:null,people:names.length?(s.date<today?'Went · ':'Going · ')+names.join(', '):null,me:t&&(t.count>0?(s.date<today?'You went':'You’re going')+' · '+t.count+' ticket'+(t.count===1?'':'s'):'Interested')});
+   const t=mine(s),attending=crew(s),past=s.date<today;
+   return h('article',{className:'mini-plan',key:s.id},
+     h('button',{className:'mini-cover',onClick:()=>openArt(s),'aria-label':'View '+s.artist},h(ArtistPhoto,{artist:s.artist,imgUrl:s.artist_image_url,className:'friend-row-art'})),
+     h('div',null,h('strong',null,s.venue||s.artist),h('small',null,formatDate(s.date),s.venue?' · '+s.artist:''),
+       attending.length>0&&h('div',{className:'faces'},attending.slice(0,3).map(f=>h(Avatar,{key:f.id,friend:f,size:20})),h('span',null,attending.map(f=>f.name).join(', '))),
+       t&&h('button',{className:'mini-ticket',onClick:()=>onPlan(s)},t.count>0?(past?'You went':'You’re going')+' · '+t.count+' ticket'+(t.count===1?'':'s'):'Interested')));
  }
  return h('section',{className:'dash plans-panel','aria-label':'Rave plans'},
- h('div',{className:'dash-line'},h('div',{className:'switcher'},['Weekend','Week','Month'].map(m=>h('button',{key:m,'aria-pressed':mode===m,onClick:()=>{setMode(m);move(0)}},m))),
- h('div',{className:'dash-line period'},h('button',{'aria-label':'Previous period',onClick:()=>move(offset-1)},'‹'),h('strong',{'aria-live':'polite'},label),h('button',{'aria-label':'Next period',onClick:()=>move(offset+1)},'›'),offset!==0&&h('button',{onClick:()=>move(0)},'Reset'))),
- h('div',{className:'plan-grid'},[['My plans',personal,user?'No plans yet. Add a rave below.':'Pick your name above to see your plans.'],['Crew plans',group,'No shared tickets for this '+mode.toLowerCase()+'.']].map(([title,items,empty])=>h('section',{key:title},h('h2',null,title,' ',h('small',null,title==='My plans'&&!user?'–':items.length)),items.length?items.map(tile):h('p',null,empty)))),
- other.length>0&&h('section',null,h('h2',null,'On the crew calendar'),h('div',{className:'night-grid'},other.map(tile))));
+   h('div',{className:'plan-line'},
+     h('select',{'aria-label':'Plan period',value:mode,onChange:e=>{setMode(e.target.value);move(0)}},['Weekend','Week','Month'].map(m=>h('option',{key:m,value:m},m))),
+     h('span',null,'My plans ',h('b',null,user?personal.length:'–')),
+     h('span',null,'Crew plans ',h('b',null,group.length)),
+     h('button',{className:'period-jump','aria-label':'Previous period',onClick:()=>move(offset-1)},'‹'),
+     h('button',{className:'period-jump','aria-label':'Next period',onClick:()=>move(offset+1)},'›')),
+   offset!==0&&h('button',{className:'plan-reset',onClick:()=>move(0)},label+' · Reset'),
+   cards.length>0&&h('div',{className:'plans-strip'},cards.map(tile)));
 }
 // ===== Utilities =====
 const initials = (name) => {
@@ -1660,7 +1794,7 @@ function App() {
 
 
   return h('div', null,
-    h(RaveNavigation, { tab, eventView, status: filter.status, currentUser, onNavigate: (destination) => {
+    h(RaveNavigation, { onAdd:()=>setAddModalOpen(true),onFriend:()=>setAddFriendModalOpen(true),tab, eventView, status: filter.status, currentUser, onNavigate: (destination) => {
       if(destination==='map'){setTab(destination);window.scrollTo(0,0);return}
       if (destination === 'tickets') { setSelectedFriendId(currentUser.id);setTab('friend');window.scrollTo(0,0); return; }
       setTab('shows');
@@ -1839,18 +1973,41 @@ function App() {
 
 // ===== App shell =====
 // `children` is the profile picker, which sits at the right of the bar.
-function RaveNavigation({ tab, eventView, status, currentUser, onNavigate, children }) {
-  const current = tab==='map'?'map':tab === 'friend' ? 'tickets' : (eventView === 'feed' && status === 'past' ? 'archive' : eventView);
-  const items = [['feed', 'Raves'], ['map','Map'], ['timeline', 'Calendar'], ['crew', 'Crew'], ['archive', 'Archive'], currentUser && ['tickets', 'My Raves']].filter(Boolean);
-  return h('nav', { className: 'site-nav', 'aria-label': 'Main navigation' },
-    h('div', { className: 'site-nav-inner' },
-      h('button', { className: 'wordmark', 'aria-label': 'Soccer Raves home', onClick: () => onNavigate('feed') }, 'Soccer Raves'),
-      h('div', { className: 'nav-links' }, items.map(([id, label]) => h('button', {
-        key: id, className: 'nav-link' + (current === id ? ' active' : ''), 'aria-current': current === id ? 'page' : undefined, onClick: () => onNavigate(id),
-      }, label))),
-      children
-    )
-  );
+function Glyph({name,size=20}){
+ const paths={
+ feed:'M3 18 9 6m-1 12 6-12m-1 12 6-12',map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zm7-3v17m6-14v17',
+ timeline:'M4 5h16v16H4zM8 3v5m8-5v5M4 11h16',crew:'M14 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 3a4 4 0 1 0 .01 8A4 4 0 0 0 8 3M16 4a4 4 0 0 1 0 7m1 3q5 0 5 6',
+ profile:'M12 3a4 4 0 1 0 .01 8A4 4 0 0 0 12 3M4 21v-2a8 6 0 0 1 16 0v2',
+ search:'M10 3a7 7 0 1 0 .01 14A7 7 0 0 0 10 3m5 12 6 6',
+ pin:'M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12zm0-15a3 3 0 1 0 .01 6A3 3 0 0 0 12 7',
+ save:'M5 3h14v18l-7-5-7 5z',plus:'M5 12h14M12 5v14',close:'M5 5l14 14M5 19 19 5'
+ };
+ return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:paths[name]}));
+}
+function RaveNavigation({tab,eventView,status,currentUser,onNavigate,children,onAdd,onFriend}){
+ const [open,setOpen]=useState(false),ref=useRef(null);
+ const current=tab==='map'?'map':tab==='friend'?'tickets':eventView==='feed'&&status==='past'?'archive':eventView;
+ const go=id=>{setOpen(false);onNavigate(id)};
+ useEffect(()=>{
+   if(!open)return;
+   const dismiss=e=>{if(!ref.current?.contains(e.target)||e.key==='Escape')setOpen(false)};
+   document.addEventListener('pointerdown',dismiss);document.addEventListener('keydown',dismiss);
+   return ()=>{document.removeEventListener('pointerdown',dismiss);document.removeEventListener('keydown',dismiss)};
+ },[open]);
+ const toggle=()=>setOpen(!open);
+ return h('nav',{className:'site-nav','aria-label':'Main navigation',ref},
+   h('div',{className:'site-nav-inner'},
+     h('button',{className:'wordmark','aria-label':'Soccer Raves home',onClick:()=>go('feed')},'Soccer Raves'),
+     h('div',{className:'nav-links'},[['feed','Raves'],['map','Map'],['timeline','Calendar'],['crew','Crew'],['profile','Profile']].map(([id,label])=>
+       h('button',{key:id,className:'nav-link'+((id==='profile'?open||['tickets','archive'].includes(current):id===current&&!open)?' active':''),'aria-current':id===current?'page':undefined,'aria-expanded':id==='profile'?open:undefined,onClick:id==='profile'?toggle:()=>go(id)},h(Glyph,{name:id}),label))),
+     h('div',{className:'account-tools'},
+       h('button',{'aria-label':'Add show',onClick:()=>{setOpen(false);onAdd()}},h(Glyph,{name:'plus'})),
+       h('button',{'aria-expanded':open,'aria-label':currentUser?'Account for '+currentUser.name:'Pick your name',onClick:toggle},currentUser?h(Avatar,{friend:currentUser,size:32}):h(Glyph,{name:'profile'})))),
+   open&&h('div',{className:'account-menu',onClick:e=>{if(e.target.closest('button'))setOpen(false)}},children,
+     currentUser&&h('button',{onClick:()=>go('tickets')},'My Raves'),
+     h('button',{onClick:()=>go('archive')},'Archive'),
+     h('button',{onClick:onFriend},'Add friend'),
+     h('button',{onClick:onAdd},'Add show')));
 }
 
 // The match ball as a mirror ball: a 10 second loop, or a still for reduced motion.
@@ -1997,7 +2154,13 @@ function dateBounds(choice,today){
  if(choice.length===7)return [choice+'-01',choice+'-31'];
  return choice?[choice,choice]:[today,'9999-12-31'];
 }
-function discover(shows,allShows,filter,{choice,sort,seller},saved,user,today){
+function eventArea(event){
+ const key=venueKey(event.venue||event.artist.split(' - ').pop());
+ if(/^(h0l0|nowadays|knockdowncenter|basement|foresthillsstadium)$|queens/.test(key))return 'Queens';
+ if(/brooklyn|williamsburg/.test(key))return 'Brooklyn';
+ return places.find(([area,name,lat,lng,...aliases])=>[name,...aliases].some(n=>venueKey(n)===key))?.[0];
+}
+function discover(shows,allShows,filter,{choice,sort,seller,area},saved,user,today){
  const [start,end]=dateBounds(choice,today);
  const entries=[], linked=new Map();
  const inRange=e=>e.date>=start&&e.date<=end;
@@ -2005,7 +2168,7 @@ function discover(shows,allShows,filter,{choice,sort,seller},saved,user,today){
  for(const event of schedule){
    const match=linkedShow(event,allShows);
    if(match){linked.set(match.id,event);continue}
-   if(sort==='Popular'||sort==='Saved'||!inRange(event))continue;
+   if(sort==='Popular'||(sort==='Saved'&&!saved.includes(eventKey(event)))||!inRange(event))continue;
    if(filter.year!=='all'&&!event.date.startsWith(filter.year))continue;
    if(filter.venue!=='all'&&event.venue!==filter.venue)continue;
    if(!(event.artist+' '+event.venue).toLowerCase().includes(query))continue;
@@ -2023,9 +2186,9 @@ function discover(shows,allShows,filter,{choice,sort,seller},saved,user,today){
    entries.push({event,count,added});
  }
  entries.sort((a,b)=>(sort==='Popular'?b.count-a.count:sort==='New'?b.added.localeCompare(a.added):0)||a.event.date.localeCompare(b.event.date));
- return entries.map(row=>row.event);
+ return entries.map(row=>row.event).filter(e=>!area||eventArea(e)===area);
 }
-function DiscoveryBar({options,change,months,today}){
+function DiscoveryBar({options,change,months,today,tools,toggleTools}){
  const {choice,sort}=options;
  const [open,toggle]=useState(false),box=useRef(null),trigger=useRef(null);
  useEffect(()=>{
@@ -2046,12 +2209,16 @@ function DiscoveryBar({options,change,months,today}){
       ['','Today','Tomorrow','Weekend'].map(v=>h('button',{key:v,'aria-pressed':choice===v,onClick:()=>choose(v)},v==='Weekend'?'This weekend':v||'All dates')),
       h('label',null,'Pick a date',h('input',{type:'date',min:today,value:exact?choice:'',onChange:e=>{if(e.target.value>=today)choose(e.target.value)}})),
       h('select',{'aria-label':'Event month',value:months.includes(choice)?choice:'',onChange:e=>choose(e.target.value)},h('option',{value:''},'Choose month'),months.map(m=>h('option',{key:m,value:m},monthName(m)))))),
+   h('select',{className:'area-picker','aria-label':'Location',value:options.area,onChange:e=>change({area:e.target.value})},
+     h('option',{value:''},'New York City'),['Brooklyn','Manhattan','Queens'].map(area=>h('option',{key:area},area))),
+   h('button',{className:'open-tools','aria-label':'Search and filters','aria-expanded':tools,onClick:toggleTools},h(Glyph,{name:tools?'close':'search'})),
    h('div',{className:'browse-tabs',role:'group','aria-label':'Browse raves'},['All','Popular','New','Saved'].map(v=>h('button',{key:v,'aria-pressed':sort===v,onClick:()=>change({sort:v})},v))));
 }
 
 function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin, filter, setFilter, viewedFriendId, setViewedFriendId, onEditProfile, onAdd, onAddFriend, onImport, onRefreshImages, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList }) {
   const browsing=view==='feed'&&filter.status==='upcoming';
-  const defaults={choice:'',sort:'All',seller:''};
+  const defaults={choice:'',sort:'All',seller:'',area:''};
+  const [tools,showTools]=useState(false);
   const [options,update]=useState(defaults);
   const today=nyDay();
   const months=[...new Set([...schedule,...allShows].filter(e=>e.date>=today).map(e=>e.date.slice(0,7)))].sort();
@@ -2094,9 +2261,9 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
     : filter.status === 'all' ? 'Every night.' : 'Coming up.';
 
   return h('section', { 'aria-label': 'Raves' },
-    browsing?h(DiscoveryBar,{options,change,months,today}):h('h2', { className: 'page-title' }, view==='crew'?'Crew':view==='timeline'?'Calendar':filter.status==='past'?'Past raves':'Raves', view==='feed'&&filter.status==='upcoming'?null:h('span', null, ` ${shows.length}`)),
+    browsing?h(DiscoveryBar,{options,change,months,today,tools,toggleTools:()=>showTools(!tools)}):h('h2', { className: 'page-title' }, view==='crew'?'Crew':view==='timeline'?'Calendar':filter.status==='past'?'Past raves':'Raves', view==='feed'&&filter.status==='upcoming'?null:h('span', null, ` ${shows.length}`)),
     browsing&&h(Plans,{shows:allShows,friends,user:currentUser,onPlan:s=>onEditChip(s.id,currentUser.id)}),
-    h('div', { className: 'toolbar' },
+    (!browsing||tools)&&h('div', { className: 'toolbar' },
       h('div', { className: 'discovery-search' },
         h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', 'aria-hidden': true }, h('circle', { cx: 10, cy: 10, r: 6 }), h('path', { d: 'm15 15 6 6' })),
         h('input', { type: 'search', 'aria-label': 'Search artist or venue', placeholder: 'Search artist or venue', value: filter.search, onChange: (e) => setFilter({ ...filter, search: e.target.value }) })
@@ -2113,8 +2280,8 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
         h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', 'aria-hidden': true }, h('path', { d: 'M4 7h16M7 12h10M10 17h4' })),
         activeFilterCount > 0 && h('span', { className: 'filter-icon-dot' })
       ),
-      h('button', { className: 'ghost-btn', onClick: onAddFriend }, 'Add friend'),
-      h('button', { className: 'primary-btn', onClick: onAdd }, 'Add show'),
+      !browsing&&h('button', { className: 'ghost-btn', onClick: onAddFriend }, 'Add friend'),
+      !browsing&&h('button', { className: 'primary-btn', onClick: onAdd }, 'Add show'),
       filtersOpen && h('div', { className: 'filter-panel', id: 'show-filters' },
         browsing&&h('select',{'aria-label':'Ticket seller',value:options.seller,onChange:e=>change({seller:e.target.value})},h('option',{value:''},'All sellers'),Object.keys(sellers).map(k=>h('option',{key:k,value:k},sellers[k]))),
         h('select', { 'aria-label': 'Filter by year', value: filter.year, onChange: (e) => {update({...options,choice:''});setFilter({ ...filter, year: e.target.value })}, style: { width: 'auto' } },
@@ -2133,11 +2300,11 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
         isAdmin && h('button',{className:'ghost-btn',onClick:onImport},'Import shows'),isAdmin && h('button', { className: 'ghost-btn', onClick: onRefreshImages, title: 'Re-fetch artist images for shows that are missing one' }, 'Refresh images')
       )
     ),
-    h('div', { className: 'filter-summary', role: 'status' },
+    activeFilterCount>0&&h('div', { className: 'filter-summary', role: 'status' },
       activeFilterCount > 0 && h(React.Fragment, null, filterSummary,
         h('button', { className: 'filter-reset', onClick: () => {update(defaults);setFilter({ year: 'all', status: 'upcoming', venue: 'all', search: '' })} }, 'Reset filters'))
     ),
-    !currentUser && h('div', { className: 'notice-banner' }, 'Pick your name at the top to add tickets or react to shows.'),
+    !browsing&&!currentUser && h('div', { className: 'notice-banner' }, 'Pick your name in Profile to add tickets or react to shows.'),
     shows.length===0 && savedOnly && h('button',{className:'ghost-btn',onClick:()=>setSavedOnly(false)},'No saved matches · Show all'),
     shows.length === 0 && !savedOnly && !(view==='feed'&&filter.status==='upcoming') && h('div', { className: 'empty-state' },
       h('h3', null, filter.status === 'upcoming' ? 'No upcoming raves yet' : 'No shows match'),
@@ -2145,9 +2312,9 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
       filter.status === 'upcoming' && h('button', { className: 'primary-btn', style: { marginTop: 16 }, onClick: () => setFilter({ ...filter, status: 'past' }) }, 'View past raves'),
       filter.status === 'upcoming' && activeFilterCount > 0 && h('p', { style: { marginTop: 10, fontSize: 12 } }, 'Your search, year and venue filters will stay on.')
     ),
-    browsing&&h('p',{className:'subtle',role:'status',style:{marginBottom:16}},shows.length+' '+(shows.length===1?'rave':'raves')+' · '+({All:'Earliest first',Popular:'Most people going first',New:'Latest additions first · NYC listings added Dec 25, 2026',Saved:'Your bookmarked shows'})[options.sort]),
+    browsing&&shows.length>0&&h(PosterFeed,{key:JSON.stringify([options,filter]),shows,cardProps,onPlan,sort:options.sort,today}),
     browsing&&!shows.length&&h('div',{className:'empty-state'},h('h3',null,options.sort==='Popular'?'No one has shared plans for these dates':options.sort==='Saved'?'No saved shows match':'No raves match'),h('button',{className:'ghost-btn',onClick:()=>{update(defaults);setFilter({year:'all',status:'upcoming',venue:'all',search:''})}},'All upcoming raves')),
-    view === 'feed' && h(FeedEvents, { key:browsing?JSON.stringify([options,filter]):filter.status,shows, cardProps,onPlan }),
+    !browsing&&view === 'feed' && h(FeedEvents, { key:browsing?JSON.stringify([options,filter]):filter.status,shows, cardProps,onPlan }),
     view==='feed'&&!savedOnly&&filter.status==='all'&&h(Upcoming,{shows:allShows,filter,onPlan}),
     view === 'timeline' && h(TimelineEvents, { shows, cardProps }),
     view === 'crew' && h(CrewEvents, { shows, cardProps })
@@ -2155,6 +2322,38 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
 }
 
 // All three layouts receive exactly the same filtered event scope.
+const eventKey=e=>e.id??Object.values(e.links)[0];
+function visibleCrew(e,user){
+ return [...new Set((e.tickets||[]).filter(t=>t.count>0&&(!t.private||t.friend_id===user?.id)).map(t=>t.friend_id))];
+}
+function PosterFeed({shows,cardProps,onPlan,sort,today}){
+ const [limit,more]=useState(16),[expanded,expand]=useState(null),sentinel=useRef(null);
+ useEffect(()=>{
+   if(!sentinel.current||!window.IntersectionObserver)return;
+   const obs=new IntersectionObserver(es=>{if(es[0].isIntersecting)more(n=>n+16)},{rootMargin:'420px'});
+   obs.observe(sentinel.current);return ()=>obs.disconnect();
+ },[limit,shows.length]);
+ const count=s=>visibleCrew(s,cardProps.currentUser).length;
+ const ranked=sort==='All'?shows.filter(count).sort((a,b)=>count(b)-count(a)):[];
+ const popular=ranked.length>=2?ranked.slice(0,2):[];
+ const groups=[];
+ if(popular.length)groups.push(['Popular',popular]);
+ const tomorrow=dateBounds('Tomorrow',today)[0];
+ for(const s of shows.filter(e=>!popular.includes(e)).slice(0,limit)){
+   const title=sort==='New'?'New arrivals':sort==='Popular'?'Popular':sort==='Saved'?'Saved':s.date===today?'Today':s.date===tomorrow?'Tomorrow':formatDate(s.date);
+   if(groups.at(-1)?.[0]!==title)groups.push([title,[]]);
+   groups.at(-1)[1].push(s);
+ }
+ return h('div',{className:'lineup'},
+   groups.map(([title,items])=>h('section',{key:title},
+    h('h2',null,title,h('small',null,title===groups[0][0]?shows.length+' '+(shows.length===1?'event':'events')+' total':null)),
+    sort==='New'&&h('p',{className:'subtle'},'NYC listings added Dec 25, 2026'),
+    h('div',{className:'bill-grid'},items.map(event=>{
+      const key=eventKey(event);
+      return h(Night,{key,event,onPlan,board:cardProps,expanded:expanded===key,toggle:()=>expand(expanded===key?null:key)});
+    })))),
+   shows.length>limit+popular.length&&h('button',{ref:sentinel,className:'ghost-btn',onClick:()=>more(n=>n+16)},'More raves'));
+}
 function FeedEvents({ shows, cardProps,onPlan }) {
   const [limit,more]=useState(16), sentinel=useRef(null);
   useEffect(()=>{if(!sentinel.current||!window.IntersectionObserver)return;
