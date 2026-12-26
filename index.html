@@ -308,8 +308,46 @@
   .modal-overlay[data-short-viewport="true"] .rave-builder-panel { overflow-y: auto; }
   .modal-overlay[data-short-viewport="true"] .rave-options { flex: none; overflow: visible; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+:root{--bg:#101014;--card:#19191e;--raised:#26262e;--accent:#c0a3ff;--nav:72px}
+.site-nav{background:#101014f5;border-bottom:1px solid #313137}.wordmark{font-weight:700;font-size:22px}.wordmark:before{content:'///';color:var(--accent);letter-spacing:-2px;margin-right:10px}
+.nav-link.active{color:var(--accent);border-bottom:2px solid}.page,.site-nav-inner{max-width:1480px;padding-inline:4vw}.page{padding-top:30px}.page-title{font-size:38px}.page-title span{font-size:16px;letter-spacing:0;font-weight:400}.toolbar{margin-top:20px}.filter-summary{margin:0;min-height:14px}.notice-banner{padding:0;background:none;color:var(--text-2);margin-bottom:16px;font-size:14px}
+.primary-btn,.ghost-btn,.discovery-search input,.roster-picker select,.filter-icon-btn,.media-btn,.react-btn{border-radius:9px}.primary-btn{background:var(--accent);font-weight:600}
+.shows-stack{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 24px}.tf-card-box{background:none;border-radius:0}.card-media{aspect-ratio:1.28;border-radius:15px}.past .artist-photo{filter:none}.artwork-fallback:after{display:none}.artwork-fallback{display:grid;place-items:center;padding:8%;text-align:center;isolation:isolate}.artwork-fallback b{font-size:clamp(32px,5vw,82px);line-height:.97;letter-spacing:-.065em;text-transform:uppercase;transform:rotate(-5deg);text-shadow:0 3px 25px #0003}.artwork-fallback:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 100% 105%,transparent 0 12px,#ffffff28 13px 14px,transparent 15px 25px)}.show-body{padding:16px 2px}.show-meta{color:var(--accent);font-weight:600;font-size:14px}.show-title{font-size:28px}.crew-button{margin-top:5px}.show-actions{margin-top:4px}.show-actions button,.media-btn{font-size:14px;padding:8px 13px}.show-details{padding-bottom:12px}.show-card{container-type:inline-size}.artwork-fallback b{font-size:clamp(25px,10cqw,78px)}.artwork-fallback b:where(*){overflow-wrap:anywhere}.reactions form{font-size:14px}.reactions textarea{margin:8px 0}
+@media(max-width:820px){:root{--nav:104px}.shows-stack{grid-template-columns:1fr;gap:24px}.card-media{aspect-ratio:1.05}.page{padding-top:20px}.page-title{font-size:30px}.wordmark{font-size:17px}.user-picker select{max-width:105px}.nav-link{font-size:14px}.show-actions button{padding:8px 10px}.show-title{font-size:24px}.toolbar>.ghost-btn,.toolbar>.primary-btn{padding-inline:10px}}
+
+.bookmark{position:absolute;right:14px;top:14px;border-radius:50%;background:#111b;color:white;font-size:26px;width:44px;height:44px}.bookmark[aria-pressed=true]{background:#6936de}.card-media{cursor:pointer}.artwork-fallback b{transform:none;text-shadow:none;text-wrap:balance;line-height:.9;letter-spacing:-.07em;font-weight:900;font-family:Arial,sans-serif;max-width:100%;font-size:clamp(28px,12cqw,90px)}
+.tf-card-box:nth-child(6n+1) .artwork-fallback{background:#cbff3b!important;color:#10110d}
+.tf-card-box:nth-child(6n+1) .artwork-fallback:before{background:repeating-radial-gradient(ellipse at center,#10110d 0 1.1cqw,transparent 1.2cqw 2cqw);inset:-40% 5%;transform:rotate(38deg);mask-image:linear-gradient(black 0 24%,transparent 24% 76%,black 76%)}
+.tf-card-box:nth-child(6n+2) .artwork-fallback{background:#161316!important;color:#ffeeda}
+.tf-card-box:nth-child(6n+2) .artwork-fallback:before{background:repeating-conic-gradient(#ff4625 0deg 6deg,transparent 6deg 12deg);inset:5%;border-radius:50%;transform:rotate(-25deg);mask-image:radial-gradient(ellipse,transparent 35%,black 36%)}
+.tf-card-box:nth-child(6n+2) b{font-style:italic;text-shadow:3px 3px #19131a}
+.tf-card-box:nth-child(6n+3) .artwork-fallback{background:linear-gradient(0deg,#ff501d,#ffb69f 48%,#7c67f6)!important;color:#141121}
+.tf-card-box:nth-child(6n+3) .artwork-fallback:before{background:repeating-linear-gradient(0deg,#101010 0 2px,transparent 2px 9px);clip-path:circle(32% at 50% 95%)}
+.tf-card-box:nth-child(6n+4) .artwork-fallback{background:#2435ed!important}
+.tf-card-box:nth-child(6n+4) .artwork-fallback:before{background:repeating-radial-gradient(ellipse at 0 0,transparent 0 3%,#ffffff80 3% 3.25%)}
+.tf-card-box:nth-child(6n+5) .artwork-fallback{background:#ffe0f2!important;color:#72034d}
+.tf-card-box:nth-child(6n+5) .artwork-fallback:before{background:radial-gradient(ellipse,#ff4888,transparent 70%)}
+.tf-card-box:nth-child(6n) .artwork-fallback{background:#17171c!important;color:#ffc334}
+@media(max-width:820px){.toolbar>.roster-shell{flex:1 1 45%}.toolbar>.ghost-btn,.toolbar>.primary-btn{flex:auto}.site-nav-inner{gap:0 4px}.user-picker{max-width:48vw}.nav-link{padding:0 2px}}
 </style>
-</head>
+<style>body{background:#190f29}
+body:before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(160deg,#36116359,#10082477 38%,#160b2ee8 90%),url(club.webp) center/cover}
+.site-nav{background:#160c2bbd}
+.show-card.tf-card-box,.dates{border-radius:18px;background:#150f25f5;border:1px solid #ffffff26}
+.show-body{position:relative}.show-body .badge{position:static;display:inline-block;margin-bottom:6px}.show-body h3,.show-meta{padding-right:44px}
+.event-artwork.card-media{cursor:auto;aspect-ratio:auto;border-radius:0}
+.card-media:has(.artwork-fallback){display:none}
+.event-artwork.card-media img.artist-photo{width:100%;height:auto;max-height:75svh;object-fit:contain!important;object-position:center!important;transform:none}
+.discover{margin-top:14px}.discover summary{cursor:pointer;list-style:none;background:#d3ff64;color:#171321;width:fit-content;border-radius:24px;padding:11px 20px;font-weight:700;font-size:15px}
+.dates{margin-top:14px;padding:18px}.dates label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.dates section{border-top:1px solid #ffffff26;margin-top:14px;padding-top:14px}
+.dates time,.dates a{color:#d3ff64;font-size:15px}.dates strong{display:block;font-size:20px;line-height:1.2;margin:6px 0}
+.dates a{display:inline-flex;min-height:44px;align-items:center;margin-right:18px}
+@media(max-width:820px){:root{--gutter:14px}.show-body{padding:15px}.shows-stack{gap:16px}.page button,.page select,.page input,.modal button{min-height:44px}input,select,textarea{font-size:16px!important;max-width:100%}.nav-link{font-size:13px}.page .toolbar{gap:8px;margin:16px 0}.page-title{font-size:32px}.bookmark{right:8px;top:9px}.site-nav-inner{padding-inline:12px}.show-actions{flex-wrap:wrap}.crew-button{max-width:100%}.page{padding-top:18px}.toolbar>.discovery-search{min-width:0}.show-title{line-height:1.1}}
+</style>
+<style>
+</style></head>
 <body>
 <div id="root"><div class="loading">loading</div></div>
 
@@ -337,6 +375,17 @@ const SUPABASE_URL = 'https://dcowszsxgshrcwpikqtv.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjb3dzenN4Z3NocmN3cGlrcXR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzNjEwNDYsImV4cCI6MjA5MTkzNzA0Nn0.biYp6ZjyNYLpZBOUgGjxDp5qBObiUzOttrNt0D2LfzQ';
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { realtime: { params: { eventsPerSecond: 10 } } });
 const h = React.createElement;
+const flyers={"129": "flyers-0.webp", "128": "flyers-0.webp", "127": "flyers-6.webp", "126": "flyers-11.webp", "124": "flyers-17.webp", "122": "flyers-20.webp", "119": "flyers-25.webp", "116": "flyers-32.webp", "580": "flyers-40.webp", "113": "flyers-43.webp", "109": "flyers-47.webp", "103": "flyers-55.webp", "104": "flyers-55.webp", "106": "flyers-55.webp", "107": "flyers-55.webp", "108": "flyers-55.webp", "102": "flyers-65.webp", "99": "flyers-65.webp", "92": "flyers-86.webp", "84": "flyers-90.webp", "85": "flyers-90.webp", "87": "flyers-90.webp", "91": "flyers-90.webp", "94": "flyers-90.webp", "82": "flyers-94.webp", "74": "flyers-99.webp", "47": "flyers-120.webp", "45": "flyers-123.webp", "43": "flyers-130.webp", "42": "flyers-132.webp", "150": "flyers-560.webp", "137": "flyers-576.webp", "133": "flyers-577.webp", "569": "flyers-580.webp", "131": "flyers-580.webp", "563": "flyers-595.webp", "556": "flyers-603.webp", "41": "flyers-138.webp", "35": "flyers-148.webp", "29": "flyers-160.webp", "26": "flyers-161.webp", "23": "flyers-165.webp", "21": "flyers-174.webp", "7": "flyers-185.webp", "401": "flyers-205.webp", "395": "flyers-212.webp", "552": "flyers-612.webp", "553": "flyers-612.webp", "539": "flyers-635.webp", "532": "flyers-649.webp", "529": "flyers-653.webp", "528": "flyers-654.webp", "526": "flyers-658.webp", "525": "flyers-659.webp", "516": "flyers-669.webp", "393": "flyers-215.webp", "389": "flyers-220.webp", "387": "flyers-222.webp", "385": "flyers-227.webp", "383": "flyers-231.webp", "375": "flyers-246.webp", "378": "flyers-246.webp", "368": "flyers-258.webp", "367": "flyers-261.webp", "362": "flyers-274.webp", "357": "flyers-274.webp", "519": "flyers-664.webp", "512": "flyers-676.webp", "509": "flyers-679.webp", "508": "flyers-683.webp", "503": "flyers-690.webp", "502": "flyers-693.webp", "499": "flyers-696.webp", "336": "flyers-321.webp", "334": "flyers-321.webp", "304": "flyers-374.webp", "302": "flyers-378.webp", "297": "flyers-382.webp", "289": "flyers-394.webp", "281": "flyers-408.webp", "274": "flyers-417.webp", "265": "flyers-431.webp", "260": "flyers-434.webp", "255": "flyers-445.webp", "488": "flyers-722.webp", "486": "flyers-727.webp", "483": "flyers-728.webp", "482": "flyers-728.webp", "217": "flyers-489.webp", "161": "flyers-550.webp", "160": "flyers-553.webp"};
+const listings=[["2026-12-25", "Masters Of Techno: Anime CHRISTMAS RAVE at The Brooklyn Monarch", {"R": "https://ra.co/events/2614447"}], ["2026-12-25", "Kancheli b2b 98dots @ Signal", {"C": "https://www.crowdvolt.com/event/kancheli-b2b-98dots-all-night-long-signal-new-york-brooklyn-december-25-2026"}], ["2026-12-26", "Brooklyn Sway: BKS-99 Record Release Party at feedbk", {"R": "https://ra.co/events/2603231"}], ["2026-12-26", "Oscar N\u00f1, Will Automagic & S4M23, HONEY B & DJ Shannon / Soul Summit / DJ Scribe at public records", {"R": "https://ra.co/events/2578779"}], ["2026-12-26", "Refuge Saturday: RISQU\u00c9 w/ Avision, Shahar, Jean-Paul, IKEEPUHATIN, Aries at Refuge", {"R": "https://ra.co/events/2597527", "C": "https://www.crowdvolt.com/event/refuge-saturday-risqu-with-very-special-guest-refuge-new-york-brooklyn-december-26-2026"}], ["2026-12-26", "Fruitful presents: Taimur & David Berrie at H0L0", {"R": "https://ra.co/events/2615322"}], ["2026-12-26", "Planet B // ALL NIGHT LONG at Gabriela", {"R": "https://ra.co/events/2598173"}], ["2026-12-26", "end of the year megamix \u2605 fundraver \u2605 umru / dj chaotic ugly / angelic mix / diversiones at TBA - relax lounge \u2605 Ridgewood queens ", {"R": "https://ra.co/events/2608062"}], ["2026-12-26", "Disco Tehran - End of Year Party at Elsewhere", {"R": "https://ra.co/events/2570795", "C": "https://www.crowdvolt.com/event/disco-tehran-end-of-year-party-elsewhere-new-york-brooklyn-december-26-2026"}], ["2026-12-26", "Rinzen @ SILO", {"C": "https://www.crowdvolt.com/event/rinzen-silo-new-york-brooklyn-december-27-2026"}], ["2026-12-27", "Sunday Selectors: Anthony Nicholson, Vick Lavender and Kim Lightfoot @ Refuge", {"C": "https://www.crowdvolt.com/event/sunday-selectors-anthony-nicholson-vick-lavender-and-kim-lightfoot-refuge-new-york-brooklyn-december-27-2026"}], ["2026-12-30", "B2BHaus: DJ cega b2b P2K, amita b2b Derek Schultz, BIGBABYGANJA b2b DatDudeCrizzle at Jupiter Disco", {"R": "https://ra.co/events/2598581"}], ["2026-12-30", "Nervous Records @ Pacha", {"C": "https://www.crowdvolt.com/event/nervous-records-pacha-new-york-brooklyn-december-30-2026"}], ["2026-12-31", "Techno Fries NYE: REFLECT at Pine Box Rock Shop", {"R": "https://ra.co/events/2606204"}], ["2026-12-31", "Jimi Jules at Brooklyn Pacha", {"R": "https://ra.co/events/2589716", "C": "https://www.crowdvolt.com/event/jimi-jules-brooklyn-pacha-new-york-brooklyn-december-31-2026"}], ["2026-12-31", "New Years Eve: Thunderpuss, 550am, Dj Warning + WTCHCRFT & Guillotine at Paragon", {"R": "https://ra.co/events/2565897"}], ["2026-12-31", "ReSolute New Year's Eve and Day Extravaganza at H0L0", {"R": "https://ra.co/events/2584328"}], ["2026-12-31", "New Year's Eve: Gravagerz at SILO", {"R": "https://ra.co/events/2537041", "C": "https://www.crowdvolt.com/event/new-years-eve-gravagerz-silo-new-york-brooklyn-december-31-2026"}], ["2026-12-31", "Golden Record NYC NYE-NYD 2027 at TBA - East Williamsburg", {"R": "https://ra.co/events/2584225"}], ["2026-12-31", "Elsewhere presents New Year's Eve at 99 Scott: Tinzo + Jojo, DJ Minx at 99 Scott Ave", {"R": "https://ra.co/events/2568614"}], ["2026-12-31", "Merge into 2027 @ TBA Brooklyn", {"C": "https://www.crowdvolt.com/event/merge-into-2027-tba-brooklyn-new-york-brooklyn-december-31-2026"}], ["2026-12-31", "Ian Asher @ Terminal 5", {"C": "https://www.crowdvolt.com/event/ian-asher-terminal-5-new-york-new-york-january-1-2027"}], ["2026-12-31", "Signal NYE: Roman Flugel, Shonky, Binh, Or:la, Stella Zekri, Clarisa Kimskii @ Signal", {"C": "https://www.crowdvolt.com/event/signal-nye-weekender-w-roman-flugel-shonky-binh-orla-stella-zekri-clarisa-kimskii-signal-new-york-brooklyn-december-31-2026"}], ["2026-12-31", "NYE: Cinthie & Jeremy Sylvester, Fred P, & More @ Public Records", {"C": "https://www.crowdvolt.com/event/nye-cinthie-jeremy-sylvester-fred-p-kim-ann-foxman-love-injection-nabihah-iqbal-dj-niyah-west-subb-an-public-records-new-york-brooklyn-december-31-2026"}], ["2026-12-31", "Azure Presents: The Knocks @ Arlo Williamsburg", {"C": "https://www.crowdvolt.com/event/azure-presents-new-years-eve-at-arlo-williamsburg-w-the-knocks-2hr-open-bar-arlo-williamsburg-formerly-the-williamsburg-hotel-brooklyn-december-31-2026"}], ["2026-12-31", "Loud Luxury @ Marquee", {"C": "https://www.crowdvolt.com/event/nye-2027-loud-luxury-marquee-new-york-december-31-2026"}], ["2026-12-31", "San Pacho @ Elsewhere", {"C": "https://www.crowdvolt.com/event/elsewhere-new-years-eve-san-pacho-more-tba-elsewhere-new-york-brooklyn-december-31-2026"}], ["2027-01-01", "New Year's Day: Kyle Walker at SILO", {"R": "https://ra.co/events/2576587"}], ["2027-01-01", "ETERNIA New Year's Day: Victor Calderone, DJ Three at Refuge", {"R": "https://ra.co/events/2593345", "C": "https://www.crowdvolt.com/event/eternia-new-years-day-victor-calderone-dj-three-refuge-new-york-brooklyn-january-1-2027"}], ["2027-01-01", "New Year's Slayyy: Luis Fernando, Vice, MTHR TRSA, KA WAI, LOS ANNGELES, Nari at House of Yes", {"R": "https://ra.co/events/2604358"}], ["2027-01-01", "New Year's Afters: Mel\u00e9 at SILO", {"R": "https://ra.co/events/2587872"}], ["2027-01-01", "Love For All, Wari, Neil Macc at Jupiter Disco", {"R": "https://ra.co/events/2607625"}], ["2027-01-01", "NYD: Ritual: The Illustrious Blacks, Analog Soul, Kim Anh at public records", {"R": "https://ra.co/events/2588564", "C": "https://www.crowdvolt.com/event/nyd-ritual-the-illustrious-blacks-analog-soul-kim-anh-public-records-new-york-brooklyn-january-1-2027"}], ["2027-01-01", "MUSIC IS THE ANSWER w F\u00e9lix Hern\u00e1ndez (club) at Xanadu", {"R": "https://ra.co/events/2600090"}], ["2027-01-01", "New Year's Day: Soul Summit at Elsewhere", {"R": "https://ra.co/events/2591725"}], ["2027-01-01", "ETERNIA: Danny Tenaglia @ Refuge", {"C": "https://www.crowdvolt.com/event/eternia-new-years-first-night-refuge-new-york-brooklyn-december-31-2026"}], ["2027-01-02", "Zomboy @ SILO", {"C": "https://www.crowdvolt.com/event/zomboy-silo-new-york-brooklyn-january-2-2027"}], ["2027-01-02", "Shonky @ Signal", {"C": "https://www.crowdvolt.com/event/public-signal-nye-weekender-shonky-all-night-long-signal-new-york-brooklyn-january-2-2027"}], ["2027-01-02", "ETERNIA: Sasha, DJ Vibe, Clive Henry, Analog Soul @ Refuge", {"C": "https://www.crowdvolt.com/event/eternia-closing-sasha-dj-vibe-clive-henry-analog-soul-refuge-new-york-brooklyn-january-2-2027"}], ["2027-01-02", "Armana Khan & Friends @ Elsewhere", {"C": "https://www.crowdvolt.com/event/armana-khan-friends-elsewhere-new-york-brooklyn-january-2-2027"}], ["2027-01-02", "ETERNIA: Lee Burridge, Pan-Pot, Niki Sadeki, Anthony Parasole @ Refuge", {"C": "https://www.crowdvolt.com/event/eternia-afterglow-lee-burridge-pan-pot-niki-sadeki-anthony-parasole-refuge-new-york-brooklyn-january-2-2027"}], ["2027-01-09", "Machine Thirst: FUMI at SILO", {"R": "https://ra.co/events/2593473"}], ["2027-01-09", "Shimza & Co @ Brooklyn Pacha", {"C": "https://www.crowdvolt.com/event/shimza-co-brooklyn-pacha-new-york-brooklyn-january-9-2027"}], ["2027-01-12", "ESOTEK - BOSSANOVA at Bossa Nova Civic Club", {"R": "https://ra.co/events/2586716"}], ["2027-01-13", "MASCHINENHALLE: STEEL SHIFT - ft SHANE STEEL [Vinyl Set], Moment of Terror, XSB-R at Bossa Nova Civic Club", {"R": "https://ra.co/events/2588031"}], ["2027-01-14", "Techno Thursday [Melodic2Hard] at SILO", {"R": "https://ra.co/events/2609201"}], ["2027-01-15", "Erika, BMG / Tommy Four Seven / GE-OLOGY at public records", {"R": "https://ra.co/events/2604217"}], ["2027-01-16", "Detroit In Effect, Black Rave Culture, lady lavender + LISAS at Paragon", {"R": "https://ra.co/events/2611009"}], ["2027-01-16", "Nicole Moudaber @ Brooklyn Pacha", {"C": "https://www.crowdvolt.com/event/nicole-moudaber-pacha-new-york-brooklyn-january-16-2027"}], ["2027-01-16", "HEYZ @ SILO", {"C": "https://www.crowdvolt.com/event/heyz-silo-new-york-brooklyn-january-17-2027"}], ["2027-01-17", "Supersonic: Physical Therapy b2b Saia, Leonce, maenad at Signal", {"R": "https://ra.co/events/2608737"}], ["2027-01-17", "Love + evoL: New Wave, Darkwave, Industrial + More", {"D": "https://dice.fm/event/bvbk3m-love-evol-new-wave-darkwave-industrial-more-17th-jan-saint-vitus-new-york-city-tickets"}], ["2027-01-22", "DJ Slugo, Dj Sliink, bossy boots + Starry Records at Paragon", {"R": "https://ra.co/events/2598400"}], ["2027-01-22", "EsoTek - Warehouse Session at ErF Studios", {"R": "https://ra.co/events/2605296"}], ["2027-01-23", "Danny Daze (8 Hr Set), Shokh, J.Richards at Signal", {"R": "https://ra.co/events/2603133"}], ["2027-01-23", "Korolova - Brooklyn Pacha", {"D": "https://dice.fm/event/bvbdxv-korolova-23rd-jan-pacha-new-york-new-york-city-tickets", "C": "https://www.crowdvolt.com/event/korolova-brooklyn-pacha-new-york-brooklyn-january-23-2027"}], ["2027-01-23", "Sabai x Hoang @ Brooklyn Steel", {"C": "https://www.crowdvolt.com/event/sabai-hoang-brooklyn-steel-new-york-brooklyn-january-24-2027"}], ["2027-01-23", "TeeDee @ SILO", {"C": "https://www.crowdvolt.com/event/teedee-hyperactive-silo-new-york-brooklyn-january-24-2027"}], ["2027-01-23", "Maddix @ 99 Scott", {"C": "https://www.crowdvolt.com/event/maddix-99-scott-new-york-brooklyn-january-23-2027"}], ["2027-01-29", "Endzeit x PR: [g], Architectural, Barker, Cobahn, Kamran Sadeghi, Katatonic Silentio at public records", {"R": "https://ra.co/events/2607196"}], ["2027-01-29", "Victor Ruiz b2b Charles D at SILO", {"R": "https://ra.co/events/2566202"}], ["2027-01-29", "Miss Bashful @ Elsewhere", {"C": "https://www.crowdvolt.com/event/miss-bashful-live-full-venue-takeover-elsewhere-new-york-brooklyn-january-29-2027"}], ["2027-01-30", "DJ ProleteR NYC Debut @ DROM", {"D": "https://dice.fm/event/rye29y-dj-proleter-nyc-debut-30th-jan-drom-new-york-tickets"}], ["2027-01-30", "AGAP\u0112: future.666 @ TBA Brooklyn", {"C": "https://www.crowdvolt.com/event/agap-presents-future666-all-night-long-tba-brooklyn-new-york-brooklyn-january-30-2027"}], ["2027-01-30", "Conrad Taylor @ Elsewhere", {"C": "https://www.crowdvolt.com/event/conrad-taylor-elsewhere-new-york-brooklyn-january-30-2027"}], ["2027-02-05", "SILO Four Year Anniversary feat. Draxx at SILO", {"R": "https://ra.co/events/2605480", "D": "https://dice.fm/event/992o3o-silo-four-year-anniversary-ft-draxx-5th-feb-silo-brooklyn-brooklyn-tickets"}], ["2027-02-05", "Domina @ 99 Scott", {"C": "https://www.crowdvolt.com/event/dmina-99-scott-new-york-brooklyn-february-5-2027"}], ["2027-02-12", "Artifakts X Late Night Radio - Relic Frequencies Tour at SILO", {"R": "https://ra.co/events/2583330"}], ["2027-02-12", "Eastenderz at Brooklyn Pacha", {"R": "https://ra.co/events/2589734"}], ["2027-02-13", "Ship Wrek & Guests at Brooklyn Roots Collective", {"R": "https://ra.co/events/2592947"}], ["2027-02-19", "Purity Ring (DJ), Anamanaguchi (DJ), Swordes (DJ), Dusqk at Elsewhere", {"R": "https://ra.co/events/2584295"}], ["2027-02-19", "Viot at SILO", {"R": "https://ra.co/events/2587736"}], ["2027-02-19", "Agape Winter Festival @ Industry City", {"C": "https://www.crowdvolt.com/event/gap-winter-festival-industry-city-new-york-brooklyn-february-19-2027"}], ["2027-02-19", "MIKI BEACH: Rodriguez Jr (Hybrid), Alex Cecil, Blokhina, Oba + Flip, Sebastien Das at House of Yes", {"R": "https://ra.co/events/2612962"}], ["2027-02-19", "Swimming Paul @ Terminal 5", {"C": "https://www.crowdvolt.com/event/swimming-paul-terminal-5-new-york-new-york-february-20-2027"}], ["2027-02-20", "Floorplan / Kenny Dope / Loofy - A Birthday Celebration for Mike Nervous at SILO", {"R": "https://ra.co/events/2586816"}], ["2027-02-20", "TDJ, Cult Member + more at Elsewhere", {"R": "https://ra.co/events/2607061"}], ["2027-02-20", "Dubfire @ Refuge", {"C": "https://www.crowdvolt.com/event/dubfire-refuge-new-york-brooklyn-february-20-2027"}], ["2027-02-20", "WhoMadeWho @ UNVEILED", {"C": "https://www.crowdvolt.com/event/whomadewho-unveiled-unveiled-new-york-february-20-2027"}], ["2027-02-20", "Alleycvt @ Terminal 5", {"C": "https://www.crowdvolt.com/event/alleycvt-terminal-5-new-york-new-york-february-21-2027"}], ["2027-02-21", "Alleycvt @ Terminal 5", {"C": "https://www.crowdvolt.com/event/alleycvt-terminal-5-new-york-new-york-february-21-2027-2"}], ["2027-02-26", "Discovery Sessions: Mandragora at The Chocolate Factory", {"R": "https://ra.co/events/2606407"}], ["2027-02-26", "Mita Gami @ 99 Scott", {"C": "https://www.crowdvolt.com/event/mita-gami-99-scott-new-york-brooklyn-february-26-2027"}], ["2027-02-26", "Ocula, Conrad at Elsewhere", {"R": "https://ra.co/events/2604372"}], ["2027-02-27", "Danny Avila *4hr Set* at 99 Scott Ave", {"R": "https://ra.co/events/2548904", "C": "https://www.crowdvolt.com/event/danny-avila-guests-99-scott-new-york-brooklyn-february-27-2027"}], ["2027-03-05", "Costa @ Bowery Ballroom", {"C": "https://www.crowdvolt.com/event/costa-bowery-ballroom-new-york-new-york-march-5-2027"}], ["2027-03-05", "TUFF NYC - 'WIDE' OPEN SEAON 2027 at 9 Bob Note", {"R": "https://ra.co/events/2613073"}], ["2027-03-05", "MVSON New York at Brooklyn Pacha", {"R": "https://ra.co/events/2610229", "C": "https://www.crowdvolt.com/event/mvson-pacha-new-york-brooklyn-march-5-2027"}], ["2027-03-06", "Gaskin @ 99 Scott", {"C": "https://www.crowdvolt.com/event/gaskin-99-scott-new-york-brooklyn-march-6-2027"}], ["2027-03-06", "Mau P @ Madison Square Garden", {"C": "https://www.crowdvolt.com/event/generation-rebrand-mau-p-madison-square-garden-new-york-new-york-march-6-2027"}], ["2027-03-12", "1tbsp @ 99 Scott", {"C": "https://www.crowdvolt.com/event/elsewhere-presents-1tbsp-big-soaps-tour-at-99-scott-99-scott-new-york-brooklyn-march-12-2027"}], ["2027-03-20", "Boss Priester at SILO", {"R": "https://ra.co/events/2615312"}], ["2027-03-20", "RUZE, AAT, Blaise Bracic at Elsewhere", {"R": "https://ra.co/events/2611027", "D": "https://dice.fm/event/aavy8d-ruze-20th-mar-elsewhere-brooklyn-new-york-tickets"}], ["2027-03-20", "Bicep (Live) at Knockdown Center", {"R": "https://ra.co/events/2562696"}], ["2027-03-20", "Devault & Guests @ 99 Scott", {"C": "https://www.crowdvolt.com/event/devault-guests-99-scott-new-york-brooklyn-march-20-2027"}], ["2027-03-26", "Zorza's internet niche fame Tour at SILO", {"R": "https://ra.co/events/2577520"}], ["2027-03-27", "MESTIZA presents SACRO at Brooklyn Pacha", {"R": "https://ra.co/events/2611166", "C": "https://www.crowdvolt.com/event/mestiza-sacro-pacha-new-york-brooklyn-march-27-2027"}], ["2027-03-27", "VIEZE ASBAK @ The Brooklyn Monarch", {"C": "https://www.crowdvolt.com/event/masters-of-techno-vieze-asbak-brooklyn-monarch-the-brooklyn-monarch-new-york-brooklyn-march-27-2027"}], ["2027-04-03", "Level III Collective at Brooklyn Pacha", {"R": "https://ra.co/events/2609159"}], ["2027-04-03", "HILLS & Guests @ 99 Scott", {"C": "https://www.crowdvolt.com/event/hills-guests-99-scott-new-york-brooklyn-april-3-2027"}], ["2027-04-06", "Calvin Harris (Tuesday) @ Barclays Center", {"C": "https://www.crowdvolt.com/event/calvin-harris-north-america-tour-barclays-center-new-york-brooklyn-april-6-2027"}], ["2027-04-09", "Calvin Harris (Friday) @ Barclays Center", {"C": "https://www.crowdvolt.com/event/calvin-harris-north-america-tour-barclays-center-new-york-brooklyn-april-9-2027"}], ["2027-04-09", "LIQUID : LAB ft. KREAM @ Pacha", {"C": "https://www.crowdvolt.com/event/liquid-lab-ft-kream-pacha-new-york-brooklyn-april-9-2027"}], ["2027-04-10", "Calvin Harris (Saturday) @ Barclays Center", {"C": "https://www.crowdvolt.com/event/calvin-harris-north-america-tour-barclays-center-new-york-brooklyn-april-10-2027"}], ["2027-04-23", "Cocoon New York at Brooklyn Pacha", {"R": "https://ra.co/events/2605008"}], ["2027-05-08", "KEIN KLUB at H0L0", {"R": "https://ra.co/events/2585106"}], ["2027-05-08", "Collect 200 (Saturday) @ Domino", {"C": "https://www.crowdvolt.com/event/collect-200-domino-new-brooklyn-may-8-2027"}], ["2027-05-14", "2hollis @ Under the K Bridge", {"C": "https://www.crowdvolt.com/event/2hollis-under-the-k-bridge-new-york-brooklyn-may-15-2027"}], ["2027-05-15", "BUNT. @ Forest Hills Stadium", {"C": "https://www.crowdvolt.com/event/bunt-forest-hills-stadium-new-york-forest-hills-may-15-2027"}], ["2027-05-28", "Solomun (Friday) @ Under the K Bridge", {"C": "https://www.crowdvolt.com/event/solomun-under-the-k-bridge-new-york-brooklyn-may-28-2027"}], ["2027-05-29", "Solomun (Saturday) @ Under the K Bridge", {"C": "https://www.crowdvolt.com/event/solomun-under-the-k-bridge-new-york-brooklyn-may-29-2027"}], ["2027-06-05", "Two Friends: Big Bootie World @ Under the K Bridge", {"C": "https://www.crowdvolt.com/event/two-friends-under-the-k-bridge-new-york-brooklyn-june-5-2027"}], ["2027-06-25", "jigitz & oskar med k @ Under the K Bridge", {"C": "https://www.crowdvolt.com/event/jigitz-oskar-med-k-under-the-k-bridge-new-york-brooklyn-june-25-2027"}], ["2027-07-17", "Barry Can't Swim @ Forest Hills Stadium", {"C": "https://www.crowdvolt.com/event/barry-cant-swim-forest-hills-stadium-new-york-forest-hills-july-17-2027"}]];
+function Discover(){
+ const [month,setMonth]=useState('12');
+ const events=listings.filter(([d])=>d.slice(5,7)===month);
+ return h('details',{className:'discover'},
+ h('summary',null,'NYC calendar ↗'),
+ h('div',{className:'dates'},h('label',null,'NYC listings · Dec 25 snapshot ',h('select',{'aria-label':'Month',value:month,onChange:e=>setMonth(e.target.value)},['Dec 2026','Jan 2027','Feb 2027','Mar 2027','Apr 2027','May 2027','Jun 2027','Jul 2027'].map((m,i)=>h('option',{key:m,value:i?'0'+i:'12'},m)))),
+ events.map(([date,title,links])=>h('section',{key:Object.values(links)[0]},h('time',null,new Date(date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})),h('strong',null,title),Object.entries(links).map(([k,u])=>h('a',{href:u,key:k,target:'_blank',rel:'noopener noreferrer'},({R:'RA',D:'DICE',C:'CrowdVolt'})[k]+' ↗'))))))
+}
+
 
 // ===== Utilities =====
 const initials = (name) => {
@@ -366,7 +415,7 @@ function ArtistPhoto({ artist, imgUrl, className, style: extraStyle }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [imgUrl]);
   if (imgUrl && !failed) return h('img', { onError: () => setFailed(true), loading: 'lazy', decoding: 'async', src: imgUrl, alt: artist || '', className, style: { ...extraStyle, objectFit: 'cover', objectPosition: 'center top', display: 'block' } });
-  return h('div', { className: className === 'artist-photo' ? 'artist-photo artwork-fallback' : className, style: { ...extraStyle, background: photoGradient(artist) } }, className === 'artist-photo' ? null : initials(artist));
+  return h('div', { className: className === 'artist-photo' ? 'artist-photo artwork-fallback' : className, style: { ...extraStyle, background: photoGradient(artist) } }, className === 'artist-photo' ? h('b',null,artist) : initials(artist));
 }
 
 const formatDate = (iso) => {
@@ -516,6 +565,7 @@ function WelcomeModal({ friends, onPick, onNew }) {
 
 // ===== Root App =====
 function App() {
+ const [loadError,setLoadError]=useState(false);
   const [friends, setFriends] = useState([]);
   const [shows, setShows] = useState([]);
   const [tickets, setTickets] = useState([]);
@@ -574,7 +624,7 @@ function App() {
         sb.from('show_media').select('*').order('created_at', { ascending: false }).then(res => res.error ? { data: [] } : res),
         sb.from('visits').select('*').order('opened_at', { ascending: false }).limit(200).then(res => res.error ? { data: [] } : res),
       ]);
-      setFriends(f.data || []);
+      if(f.error||s.error){setLoadError(true);setLoading(false);return}setFriends(f.data || []);
       setShows(s.data || []);
       // An all-past library opens on its clearly labelled archive, not a dead landing page.
       if (s.data?.length && s.data.every(show => isPast(show.date))) {
@@ -678,7 +728,7 @@ function App() {
       const goingCount = showTix.filter((t) => t.count > 0).length;
       const upvotes = showReacts.filter((r) => r.vote === 1);
       const downvotes = showReacts.filter((r) => r.vote === -1);
-      return { ...s, tickets: showTix, reactions: showReacts, media: showMedia, totalTix, goingCount, upvotes, downvotes, past: isPast(s.date) };
+      return { ...s, artist_image_url:s.artist_image_url||flyers[s.id], tickets: showTix, reactions: showReacts, media: showMedia, totalTix, goingCount, upvotes, downvotes, past: isPast(s.date) };
     });
   }, [shows, tickets, reactions, media]);
 
@@ -715,7 +765,7 @@ function App() {
   const [profileTarget, setProfileTarget] = useState(null); // null=closed, false=new, friend=edit
   const [raveTarget, setRaveTarget] = useState(null); // friend whose 3D avatar is being edited
   const [viewedFriendId, setViewedFriendId] = useState(null);
-  const [showWelcomeModal, setShowWelcomeModal] = useState(() => !localStorage.getItem('currentUserId'));
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
 
   // Mutations
   const saveFriendProfile = async ({ id, name, avatar_url, genres, fav_artist }) => {
@@ -885,15 +935,16 @@ function App() {
     showToast(parts.join(' · '));
   };
 
+  if(loadError)return h('div',{className:'loading'},h('button',{className:'primary-btn',onClick:()=>location.reload()},'Unable to load raves. Retry'));
   if (loading) return h('div', { className: 'loading' }, 'loading');
 
 
   return h('div', null,
     h(RaveNavigation, { tab, eventView, status: filter.status, currentUser, onNavigate: (destination) => {
-      if (destination === 'tickets') { setTab('friend'); return; }
+      if (destination === 'tickets') { setSelectedFriendId(currentUser.id);setTab('friend');window.scrollTo(0,0); return; }
       setTab('shows');
       if (destination === 'archive') { setFilter(f => ({ ...f, status: 'past' })); setEventView('feed'); }
-      else { setEventView(destination); setFilter(f => destination === 'feed' || f.status === 'past' ? { ...f, status: 'upcoming' } : f); }
+      else { setEventView(destination); setFilter(f => destination === 'feed' ? { ...f, status: 'upcoming' } : f); }
       window.scrollTo({ top: 0 });
     }},
       h('div', { className: 'user-picker' },
@@ -905,7 +956,7 @@ function App() {
         }},
           h('option', { value: '' }, 'Pick your name'),
           friends.map((f) => h('option', { key: f.id, value: f.id }, f.name)),
-          isAdmin && h('option', { value: 'new' }, 'Create profile')
+          h('option', { value: 'new' }, 'Create profile')
         ),
         // Quick switch-back when an admin is posing as someone else.
         adminIdentity && currentUser?.id !== adminIdentity.id && h('button', {
@@ -914,11 +965,6 @@ function App() {
         currentUser && h('button', { className: 'user-picker-edit', 'aria-label': 'Edit profile', onClick: () => setProfileTarget(currentUser) }, 'Edit')
       )
     ),
-    tab === 'shows' && eventView === 'feed' && filter.status !== 'past' && h(Hero, {
-      shows: showsEnriched, currentUser,
-      onBrowse: () => document.getElementById('raves')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' }),
-      onAddTickets: (showId) => setAddTicketsModal({ showId, friendId: currentUser?.id }),
-    }),
     h('main', { className: 'page', id: 'raves' },
     // Content below panel (events are their own cards, no outer wrapper)
     tab === 'shows' && h(ShowsView, {
@@ -1073,7 +1119,7 @@ function App() {
 // `children` is the profile picker, which sits at the right of the bar.
 function RaveNavigation({ tab, eventView, status, currentUser, onNavigate, children }) {
   const current = tab === 'friend' ? 'tickets' : (eventView === 'feed' && status === 'past' ? 'archive' : eventView);
-  const items = [['feed', 'Raves'], ['timeline', 'Dates'], ['crew', 'Crew'], ['archive', 'Archive'], currentUser && ['tickets', 'My tickets']].filter(Boolean);
+  const items = [['feed', 'Raves'], ['timeline', 'Calendar'], ['crew', 'Crew'], ['archive', 'Archive'], currentUser && ['tickets', 'My Raves']].filter(Boolean);
   return h('nav', { className: 'site-nav', 'aria-label': 'Main navigation' },
     h('div', { className: 'site-nav-inner' },
       h('button', { className: 'wordmark', 'aria-label': 'Soccer Raves home', onClick: () => onNavigate('feed') }, 'Soccer Raves'),
@@ -1219,6 +1265,10 @@ function VisitLog({ visits, friends }) {
 }
 
 function ShowsView({ shows, allShows, friends, currentUser, view, isAdmin, filter, setFilter, viewedFriendId, setViewedFriendId, onEditProfile, onAdd, onAddFriend, onImport, onRefreshImages, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList }) {
+  const [savedOnly,setSavedOnly]=useState(false);
+  const [saved,setSaved]=useState(()=>JSON.parse(localStorage.srBookmarks||'[]'));
+  const bookmark=id=>{const next=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];setSaved(next);localStorage.srBookmarks=JSON.stringify(next)};
+  if(savedOnly)shows=shows.filter(x=>saved.includes(x.id));
   const [filtersOpen, setFiltersOpen] = useState(false);
   const venues = useMemo(() => {
     const set = new Set((allShows || []).map(s => s.venue).filter(Boolean));
@@ -1238,7 +1288,7 @@ function ShowsView({ shows, allShows, friends, currentUser, view, isAdmin, filte
     filter.search.trim() ? 'Search on' : null,
   ].filter(Boolean).join(' · ');
 
-  const cardProps = { friends, currentUser, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList };
+  const cardProps = { saved,bookmark,friends, currentUser, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList };
 
   const title = filter.status === 'past' ? 'Full time.'
     : view === 'timeline' ? 'The fixtures.'
@@ -1246,12 +1296,13 @@ function ShowsView({ shows, allShows, friends, currentUser, view, isAdmin, filte
     : filter.status === 'all' ? 'Every night.' : 'Coming up.';
 
   return h('section', { 'aria-label': 'Raves' },
-    h('h2', { className: 'page-title' }, title, h('span', null, ` ${shows.length} ${shows.length === 1 ? 'rave' : 'raves'}`)),
-    h('div', { className: 'toolbar' },
+    h('h2', { className: 'page-title' }, view==='crew'?'Crew':view==='timeline'?'Calendar':filter.status==='past'?'Past raves':'Raves', h('span', null, ` ${shows.length}`)),
+    h(Discover),h('div', { className: 'toolbar' },
       h('div', { className: 'discovery-search' },
         h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', 'aria-hidden': true }, h('circle', { cx: 10, cy: 10, r: 6 }), h('path', { d: 'm15 15 6 6' })),
         h('input', { type: 'search', 'aria-label': 'Search artist or venue', placeholder: 'Search artist or venue', value: filter.search, onChange: (e) => setFilter({ ...filter, search: e.target.value }) })
       ),
+      h('button',{className:'ghost-btn','aria-pressed':savedOnly,onClick:()=>setSavedOnly(!savedOnly)},savedOnly?'♥ Saved only':'♡ Saved'),
       h(FriendRoster, { friends, viewedFriendId, setViewedFriendId, currentUser, onEditProfile }),
       h('button', {
         className: 'filter-icon-btn' + (filtersOpen ? ' is-open' : ''),
@@ -1279,7 +1330,7 @@ function ShowsView({ shows, allShows, friends, currentUser, view, isAdmin, filte
           h('option', { value: 'all' }, 'All venues'),
           venues.map(v => h('option', { key: v, value: v }, v)),
         ),
-        isAdmin && h('button', { className: 'ghost-btn', onClick: onRefreshImages, title: 'Re-fetch artist images for shows that are missing one' }, 'Refresh images')
+        isAdmin && h('button',{className:'ghost-btn',onClick:onImport},'Import shows'),isAdmin && h('button', { className: 'ghost-btn', onClick: onRefreshImages, title: 'Re-fetch artist images for shows that are missing one' }, 'Refresh images')
       )
     ),
     h('div', { className: 'filter-summary', role: 'status' },
@@ -1287,7 +1338,8 @@ function ShowsView({ shows, allShows, friends, currentUser, view, isAdmin, filte
         h('button', { className: 'filter-reset', onClick: () => setFilter({ year: 'all', status: 'upcoming', venue: 'all', search: '' }) }, 'Reset filters'))
     ),
     !currentUser && h('div', { className: 'notice-banner' }, 'Pick your name at the top to add tickets or react to shows.'),
-    shows.length === 0 && h('div', { className: 'empty-state' },
+    shows.length===0 && savedOnly && h('button',{className:'ghost-btn',onClick:()=>setSavedOnly(false)},'No saved matches · Show all'),
+    shows.length === 0 && !savedOnly && h('div', { className: 'empty-state' },
       h('h3', null, filter.status === 'upcoming' ? 'No upcoming raves yet' : 'No shows match'),
       h('p', null, filter.status === 'upcoming' ? 'Add your next night out or revisit past raves.' : 'Try adjusting your search, year or venue.'),
       filter.status === 'upcoming' && h('button', { className: 'primary-btn', style: { marginTop: 16 }, onClick: () => setFilter({ ...filter, status: 'past' }) }, 'View past raves'),
@@ -1301,7 +1353,12 @@ function ShowsView({ shows, allShows, friends, currentUser, view, isAdmin, filte
 
 // All three layouts receive exactly the same filtered event scope.
 function FeedEvents({ shows, cardProps }) {
-  return h('div', { className: 'shows-stack' }, shows.map(show => h(ShowCard, { key: show.id, show, ...cardProps })));
+  const [limit,more]=useState(16), sentinel=useRef(null);
+  useEffect(()=>{if(!sentinel.current||!window.IntersectionObserver)return;
+    const obs=new IntersectionObserver(entries=>{if(entries[0].isIntersecting)more(n=>n+16)},{rootMargin:'450px'});
+    obs.observe(sentinel.current);return ()=>obs.disconnect()
+  },[limit,shows.length]);
+  return h('div',{className:'shows-stack'},shows.slice(0,limit).map(show=>h(ShowCard,{key:show.id,show,...cardProps})),limit<shows.length&&h('button',{ref:sentinel,className:'ghost-btn',onClick:()=>more(n=>n+16)},'More raves'));
 }
 function PlanningEvent({ show, cardProps, dated }) {
   const [open, setOpen] = useState(false);
@@ -1350,7 +1407,14 @@ function CrewEvents({ shows, cardProps }) {
 }
 
 // ===== Show card =====
-function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList }) {
+function ReviewNote({show,currentUser}){
+ const k='note:'+show.id+':'+currentUser?.id;
+ const [msg,setMsg]=useState('');
+ if(!currentUser)return null;
+ return h('form',{key:k,style:{width:'100%'},onSubmit:e=>{e.preventDefault();localStorage.setItem(k,e.target.elements.note.value);localStorage.setItem(k+'rating',e.target.elements.rating.value);setMsg('Saved on this device')}},
+ h('label',null,'Private review · this browser only',h('select',{name:'rating',defaultValue:localStorage.getItem(k+'rating')||''},h('option',{value:''},'No rating'),[5,4,3,2,1].map(i=>h('option',{key:i,value:i},i+' / 5'))),h('textarea',{name:'note',defaultValue:localStorage.getItem(k)||'',onChange:()=>setMsg('')})),h('button',{className:'ghost-btn'},'Save review'),msg)
+}
+function ShowCard({ show,saved=[],bookmark, friends, currentUser, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList }) {
   // Hide tickets marked private from anyone except their owner.
   const isMyTicket = (t) => currentUser && t.friend_id === currentUser.id;
   const visibleTickets = show.tickets.filter((t) => !t.private || isMyTicket(t));
@@ -1362,6 +1426,7 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
 
   const [detailsOpen, setDetailsOpen] = useState(false);
   const cardRef = useRef(null);
+  const [liveArt,setLiveArt]=useState(null);
   const [nearViewport, setNearViewport] = useState(false);
   useEffect(() => {
     if (!window.IntersectionObserver) { setNearViewport(true); return; }
@@ -1411,9 +1476,7 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
       const cvImage = cv.imageUrl && !isGenericCrowdvoltCard(cv.imageUrl) ? cv.imageUrl.split('?')[0] : null;
       const dcImage = dc.imageUrl ? dc.imageUrl.split('?')[0] : null;
       const chosen = dcImage || cvImage || null;
-      if (chosen && show.artist_image_url !== chosen) {
-        sb.from('shows').update({ artist_image_url: chosen }).eq('id', show.id);
-      }
+      if(chosen) setLiveArt(chosen);
     })();
   }, [nearViewport, show.crowdvolt_url, show.dice_url, show.id, show.artist_image_url]);
 
@@ -1434,14 +1497,13 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
     ? `${going.length} ${show.past ? 'went' : 'going'}`
     : interested.length ? `${interested.length} interested` : show.past ? 'Nobody logged this one' : 'Be the first in';
 
-  return h('article', { className: cardClass, ref: cardRef },
-    h('div', { className: 'event-artwork' },
-      h(ArtistPhoto, { artist: show.artist, imgUrl: show.artist_image_url || null, className: 'artist-photo' }),
+  return h('article', { className: cardClass+' tf-card-box style-1', ref: cardRef },
+    h('div', { className: 'event-artwork card-media' },
+      h(ArtistPhoto, { artist: show.artist, imgUrl: liveArt || show.artist_image_url || show.media?.find(m=>m.kind==='photo')?.url || null, className: 'artist-photo' }),
+    ),h('div',{className:'show-body'},bookmark && h('button',{className:'bookmark','aria-label':'Save rave','aria-pressed':saved.includes(show.id),onClick:e=>{e.stopPropagation();bookmark(show.id)}},saved.includes(show.id)?'♥':'♡'),
       myTicket ? h('span', { className: 'badge badge-going' }, (show.past ? 'You went' : 'You’re going') + (myTicket.count > 1 ? ` ×${myTicket.count}` : ''))
         : !show.past && popular && h('span', { className: 'badge badge-hot' }, 'Popular')
-    ),
-    h('div', { className: 'show-body' },
-      h('p', { className: 'show-meta' }, formatDate(show.date) + (show.past && show.date ? `, ${show.date.slice(0, 4)}` : ''), eventTime && `, ${formatEventTime(eventTime)}`),
+    ,h('p', { className: 'show-meta' }, formatDate(show.date) + (show.past && show.date ? `, ${show.date.slice(0, 4)}` : ''), eventTime && `, ${formatEventTime(eventTime)}`),
       h('h3', null, h('a', { className: 'show-title', href: artistHref, target: '_blank', rel: 'noopener', title: 'Listen on Spotify' }, show.artist)),
       show.venue && h('a', { className: 'venue-link', href: mapsUrl(show.venue), target: '_blank', rel: 'noopener', title: 'Open in Maps' }, show.venue),
       show.note && h('p', { className: 'show-note' }, show.note),
@@ -1452,8 +1514,8 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
         going.length > 0 && h('span', { className: 'stacked-avatars', 'aria-hidden': true }, going.slice(0, 5).map((t) => h(Avatar, { key: t.id, friend: friendsById[t.friend_id], size: 30 }))),
         attendance, visibleTotalTix > going.length && `, ${visibleTotalTix} tickets`
       ),
-      show.past && h('div', { className: 'reactions' },
-        h('span', { className: 'reactions-label' }, 'How was it?'),
+      show.past && detailsOpen && h('div', { className: 'reactions' },
+        h(ReviewNote,{show,currentUser}),
         h('button', {
           className: 'react-btn up' + (myReaction?.vote === 1 ? ' active' : ''),
           disabled: !currentUser,
@@ -1507,8 +1569,9 @@ function ShowCard({ show, friends, currentUser, onEditChip, onToggleReaction, on
         )
       ),
       h('div', { className: 'show-actions' },
+        show.past && !detailsOpen && h('button',{className:'media-btn',onClick:()=>onOpenMedia(show.id)},'Photos'+(show.media.length?' · '+show.media.length:'')),
         h('button', { className: show.past ? 'ghost-btn' : 'primary-btn', onClick: () => onAddTickets && onAddTickets(show.id) }, 'Add tickets'),
-        h('button', { className: 'ghost-btn', 'aria-expanded': detailsOpen, onClick: () => setDetailsOpen((open) => !open) }, detailsOpen ? 'Less' : 'Details')
+        h('button', { className: 'ghost-btn', 'aria-expanded': detailsOpen, onClick: () => setDetailsOpen((open) => !open) }, detailsOpen ? 'Close' : show.past ? 'Details & reviews' : 'Details')
       ),
       !show.past && h('div', { className: 'show-ticket-links' },
         h('a', {
