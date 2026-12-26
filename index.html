@@ -400,7 +400,30 @@ html:has(.flyer-view[open]){overflow:hidden}
 .sales{gap:5px;margin-top:8px}.sales a,.plan-btn{display:inline-flex;align-items:center;font-size:14px;min-height:44px;padding:0 12px;border-radius:13px;background:#dbcaff;color:#241639;font-weight:700}
 .plan-btn{margin-top:8px;background:#ffffff12;color:white;border:1px solid #ffffff38}
 @media(max-width:900px){.plan-grid,.night-grid{grid-template-columns:1fr}.nav-links{min-width:0;gap:10px}.nav-link{padding-inline:2px;font-size:13px}.site-nav-inner{grid-template-columns:minmax(0,1fr) auto}.night-tile{padding:12px;gap:12px}.plan-grid>section{padding:14px}.switcher button{padding:0 11px}.up-next h2{flex-basis:100%}.night-copy .sales{margin-left:0}.up-next select{font-size:14px!important;max-width:52%}}
-</style></head>
+</style><style>
+.vm-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-top:14px;--height:clamp(390px,63vh,740px)}
+.vm-frame,.vm-list{height:var(--height);border-radius:20px;background:#15151d;overflow:hidden}
+.vm-frame{position:relative;isolation:isolate}
+.vm-map{height:100%;z-index:0;background:#17171d}
+.vm button{cursor:pointer;background:transparent;color:inherit;border:none;font:inherit}
+.vm-toggle{display:flex;gap:4px;margin:8px 0}
+.vm-toggle button{border-radius:24px;padding:0 13px;min-height:44px;background:#ffffff14;font-size:14px}
+.vm button[aria-pressed=true]{background:#e7defe;color:#171321}
+.vm-list{overflow:auto;padding:16px}
+.vm-list button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px;text-align:left;border-radius:12px}
+.vm-list button:hover{background:#534475;color:white}
+.vm small,.vm time{display:block;font-size:13px;opacity:.8}
+.vm-card{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(350px,94%);max-height:72%;overflow:auto;padding:18px;border-radius:18px;background:#191821;color:white;border:1px solid #ffffff38;box-shadow:0 12px 40px #0009}
+.vm-card h2{margin:6px 0 12px;font-size:22px}
+.vm-card article{padding:12px 0;border-top:1px solid #ffffff26;overflow-wrap:anywhere}
+.vm time{color:#dfc6ff;margin-bottom:6px}
+.vm .vm-close{float:right;font-size:25px;width:44px;height:44px;background:#ffffff14;border-radius:50%}
+.vm-map .vm-dot{display:grid;place-items:center;background:#caacff;color:#120d1c;border-radius:50%;border:2px solid white;font:bold 14px system-ui}
+.vm-map .vm-group{background:#7044ba;color:white;box-shadow:0 0 0 5px #bd94ff40}
+.vm-map .vm-muted{background:#393844;color:white;border-color:#93909c}
+@media(max-width:760px){.vm-layout{grid-template-columns:1fr;--height:clamp(340px,50svh,540px)}.vm-list{height:auto}.vm-toggle button{padding:0 10px}.vm-frame{scroll-margin-top:110px}}
+</style>
+</head>
 <body>
 <div id="stage-light" aria-hidden="true"><i><div class="wash"></div><div class="wash"></div></i><b></b><span></span></div>
 <div id="root"><div class="loading">loading</div></div>
@@ -605,6 +628,153 @@ function Upcoming({shows,filter,onPlan,range}){
  filtered.length?h('div',{className:'night-grid'},filtered.slice(0,limit).map(e=>h(Night,{key:Object.values(e.links)[0],event:e,onPlan}))):h('p',null,'No additional NYC listings for this selection.'),
  filtered.length>limit&&h('button',{className:'ghost-btn',onClick:()=>setLimit(n=>n+12)},'Show more raves'));
 }
+// Approximate map points. Group alternate names used by ticket providers.
+const places = [
+ ['Brooklyn Monarch',40.71097,-73.93631,'The Brooklyn Monarch'],
+ ['Signal',40.71013,-73.93351],
+ ['Public Records',40.68221,-73.98642],
+ ['SILO',40.71049,-73.923,'SILO Brooklyn'],
+ ['Jupiter Disco',40.70814,-73.92352],
+ ['feedbk',40.70938,-73.93335],
+ ['Refuge',40.7117,-73.9326],
+ ['Gabriela',40.7219,-73.9582],
+ ['Elsewhere',40.70952,-73.92326],
+ ['Brooklyn Pacha',40.71042,-73.92648,'Pacha','Pacha New York','Brooklyn Mirage','The Brooklyn Mirage','Avant Gardner'],
+ ['Pine Box Rock Shop',40.7055,-73.933],
+ ['Paragon',40.6968,-73.934],
+ ['99 Scott',40.71057,-73.92303,'99 Scott Ave','99 Scott Avenue'],
+ ['Arlo Williamsburg',40.7216,-73.9589],
+ ['Market Hotel',40.6969,-73.93461],
+ ['House of Yes',40.70682,-73.9236],
+ ['Xanadu',40.7068,-73.9231],
+ ['KEYBAR',40.7018,-73.926],
+ ['Bossa Nova Civic Club',40.69784,-73.92624],
+ ['Superior Ingredients',40.72232,-73.95782],
+ ['Brooklyn Steel',40.71937,-73.93878],
+ ['3 Dollar Bill',40.70847,-73.93818,'Three Dollar Bill'],
+ ['314 Scholes Street',40.709,-73.932],
+ ['Industry City',40.6564,-74.007],
+ ['9 Bob Note',40.7085,-73.936],
+ ['Barclays Center',40.68265,-73.9754],
+ ['Under the K Bridge',40.72746,-73.92931,'Under the K Bridge Park'],
+ ['Brooklyn Storehouse',40.7004,-73.968],
+].map(row=>['Brooklyn',...row]).concat([
+ ['Somewhere Nowhere NYC',40.74432,-73.9927,'Somewhere Nowhere'],
+ ['Marquee New York',40.75011,-74.00282,'Marquee'],
+ ['Outer Heaven',40.72195,-73.99208],
+ ['Terminal 5',40.7697,-73.9935],
+ ['Sony Hall',40.75944,-73.98694],
+ ['DROM',40.72535,-73.9846],
+ ['Elsie Rooftop NYC',40.7537,-73.9856,'Elsie Rooftop'],
+ ['Bowery Ballroom',40.7204,-73.9934,'The Bowery Ballroom'],
+ ['Madison Square Garden',40.7505,-73.9934,'MSG']
+].map(row=>['Manhattan',...row]));
+const venueKey = name => (name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function venueAgenda(shows,today,days){
+ const stop=new Date(today+'T00:00:00Z');
+ stop.setUTCDate(stop.getUTCDate()+days);
+ const until=stop.toISOString().slice(0,10);
+ const venues=places.map(([area,name,lat,lng,...aliases])=>({area,name,lat,lng,aliases:[name,...aliases],events:[]}));
+ const byName=new Map();
+ for(const v of venues) for(const alias of v.aliases) byName.set(venueKey(alias),v);
+ const used=new Set();
+ function add(event,fallback){
+   if(!event.date||event.date<today||event.date>=until)return;
+   const v=byName.get(venueKey(event.venue))||byName.get(venueKey(fallback));
+   if(v)v.events.push(event);
+ }
+ for(const e of schedule){
+   const saved=linkedShow(e,shows);
+   if(saved)used.add(saved);
+   add(saved?{...e,...saved,links:e.links}:e,e.venue||e.artist.split(' - ').pop());
+ }
+ for(const s of shows)if(!used.has(s))add(s);
+ for(const v of venues)v.events.sort((a,b)=>a.date.localeCompare(b.date));
+ return venues.sort((a,b)=>b.events.length-a.events.length||a.name.localeCompare(b.name));
+}
+
+let mapAssets;
+function loadVenueMap(){
+ if(!mapAssets){
+   const cdn='https://cdn.jsdelivr.net/npm/';
+   const leaflet=cdn+'leaflet@1.9.4/dist/leaflet';
+   const clusters=cdn+'leaflet.markercluster@1.5.3/dist/';
+   for(const href of [leaflet+'.css',clusters+'MarkerCluster.css']){
+     const link=document.createElement('link');
+     link.rel='stylesheet';link.href=href;document.head.append(link);
+   }
+   const script=src=>new Promise((resolve,reject)=>{
+     const el=document.createElement('script');
+     el.onload=resolve;el.onerror=reject;el.src=src;document.head.append(el);
+   });
+   mapAssets=script(leaflet+'.js').then(()=>script(clusters+'leaflet.markercluster.js')).then(()=>window.L);
+ }
+ return mapAssets;
+}
+
+function VenueMap({shows}){
+ const [days,setDays]=useState(7),[area,setArea]=useState('All'),[selected,select]=useState(null);
+ const [failed,fail]=useState(false);
+ const host=useRef(null),map=useRef(null),close=useRef(null);
+ const today=nyDay();
+ const venues=useMemo(()=>venueAgenda(shows,today,days).filter(v=>area==='All'||area===v.area),[shows,today,days,area]);
+ const active=venues.find(v=>v.name===selected);
+ function open(v){
+   select(v.name);
+   map.current?.setView([v.lat,v.lng],16);
+   host.current?.scrollIntoView({block:'nearest'});
+ }
+ useEffect(()=>{
+   let disposed=false;
+   loadVenueMap().then(L=>{
+     if(disposed)return;
+     const m=map.current=L.map(host.current,{scrollWheelZoom:false});
+     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',{
+       maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
+     }).addTo(m);
+     const icon=(html,size,cls)=>L.divIcon({html,iconSize:[size,size],className:'vm-dot '+cls});
+     const group=L.markerClusterGroup({maxClusterRadius:34,showCoverageOnHover:false,
+       iconCreateFunction:c=>icon(c.getChildCount()+'',38,'vm-group')});
+     for(const v of venues){
+       const label=v.name+' · '+v.events.length+' events';
+       group.addLayer(L.marker([v.lat,v.lng],{title:label,alt:label,
+         icon:icon(v.events.length?String(v.events.length):'–',30,v.events.length?'':'vm-muted')
+       }).bindTooltip(v.name).on('click',()=>open(v)));
+     }
+     m.addLayer(group).fitBounds(group.getBounds(),{padding:[28,28],maxZoom:15});
+     m.on('click',()=>select(null));
+   }).catch(()=>{if(!disposed)fail(true)});
+   return ()=>{disposed=true;map.current?.remove();map.current=null};
+ },[venues]);
+ useEffect(()=>{if(selected)close.current?.focus({preventScroll:true})},[selected]);
+ const toggle=(items,value,change)=>h('div',{className:'vm-toggle'},items.map(i=>h('button',{
+   key:i,'aria-pressed':value===i,onClick:()=>change(i)
+ },typeof i==='number'?'Next '+i+' days':i)));
+ return h('section',{className:'dash vm',onKeyDown:e=>{if(e.key==='Escape')select(null)}},
+   h('div',{className:'dash-line'},h('h1',null,'Venue map'),toggle([7,30],days,setDays)),
+   toggle(['All','Brooklyn','Manhattan'],area,a=>{setArea(a);select(null)}),
+   h('div',{className:'vm-layout'},
+     h('div',{className:'vm-frame'},
+       h('div',{ref:host,className:'vm-map','aria-label':'NYC venues'},failed?'Map unavailable. Choose a venue from the list.':null),
+       active&&h('aside',{className:'vm-card',role:'dialog','aria-label':active.name},
+         h('button',{ref:close,className:'vm-close','aria-label':'Close calendar',onClick:()=>select(null)},'×'),
+         h('small',null,active.area+' · Next '+days+' days'),
+         h('h2',null,active.name),
+         active.events.length?active.events.map((e,i)=>h('article',{key:i},
+           h('time',{dateTime:e.date},new Date(e.date+'T12:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})),
+           h('strong',null,e.artist),h(Sales,{event:e})
+         )):h('p',null,'No events listed for these dates.')
+       )
+     ),
+     h('div',{className:'vm-list'},
+       h('small',null,venues.length+' venues · Approximate locations'),
+       venues.map(v=>h('button',{key:v.name,'aria-pressed':selected===v.name,onClick:()=>open(v)},
+         h('span',null,v.name,h('small',null,v.area)),h('b',null,v.events.length||'–')))
+     )
+   )
+ );
+}
+
 function Home({shows,friends,user,onPlan,browse,add}){
  const [mode,setMode]=useState('Week'),[offset,move]=useState(0);
  const today=nyDay(),start=new Date(today+'T12:00:00Z');
@@ -1185,7 +1355,7 @@ function App() {
 
   return h('div', null,
     h(RaveNavigation, { tab, eventView, status: filter.status, currentUser, onNavigate: (destination) => {
-      if(destination==='home'){setTab('home');window.scrollTo(0,0);return}
+      if(destination==='home'||destination==='map'){setTab(destination);window.scrollTo(0,0);return}
       if (destination === 'tickets') { setSelectedFriendId(currentUser.id);setTab('friend');window.scrollTo(0,0); return; }
       setTab('shows');
       if (destination === 'archive') { setFilter(f => ({ ...f, status: 'past' })); setEventView('feed'); }
@@ -1212,6 +1382,7 @@ function App() {
     ),
     h('main', { className: 'page', id: 'raves' },
     // Content below panel (events are their own cards, no outer wrapper)
+    tab==='map'&&h(VenueMap,{shows:showsEnriched}),
     tab==='home'&&h(Home,{shows:showsEnriched,friends,user:currentUser,add:()=>setAddModalOpen(true),onPlan:e=>e.id!=null?setEditModal({showId:e.id,friendId:currentUser.id}):setAddModalOpen(e),browse:()=>{setTab('shows');setEventView('feed');setFilter({year:'all',status:'upcoming',venue:'all',search:''});window.scrollTo(0,0)}}),
     tab === 'shows' && h(ShowsView, {onPlan:e=>setAddModalOpen(e),
       shows: sorted, allShows: showsEnriched, friends, currentUser, view: eventView,
@@ -1364,8 +1535,8 @@ function App() {
 // ===== App shell =====
 // `children` is the profile picker, which sits at the right of the bar.
 function RaveNavigation({ tab, eventView, status, currentUser, onNavigate, children }) {
-  const current = tab==='home'?'home':tab === 'friend' ? 'tickets' : (eventView === 'feed' && status === 'past' ? 'archive' : eventView);
-  const items = [['home','Home'],['feed', 'Raves'], ['timeline', 'Calendar'], ['crew', 'Crew'], ['archive', 'Archive'], currentUser && ['tickets', 'My Raves']].filter(Boolean);
+  const current = tab==='map'?'map':tab==='home'?'home':tab === 'friend' ? 'tickets' : (eventView === 'feed' && status === 'past' ? 'archive' : eventView);
+  const items = [['home','Home'],['feed', 'Raves'], ['map','Map'], ['timeline', 'Calendar'], ['crew', 'Crew'], ['archive', 'Archive'], currentUser && ['tickets', 'My Raves']].filter(Boolean);
   return h('nav', { className: 'site-nav', 'aria-label': 'Main navigation' },
     h('div', { className: 'site-nav-inner' },
       h('button', { className: 'wordmark', 'aria-label': 'Soccer Raves home', onClick: () => onNavigate('home') }, 'Soccer Raves'),
