@@ -146,7 +146,8 @@ function addWindows(T, material, { lit = false, windows = true } = {}) {
  * Mount the map in `host`. It draws the city and a beam per venue; the page places
  * the clickable names using `project`. `onClose()` reports a tap on the map, and
  * `onLost()` that the browser dropped the WebGL context.
- * Returns { setVenues(venues, { fit }), project(venue), focus(venue), showAll(), on, off, destroy() }.
+ * Returns { setVenues(venues, { fit }), project(venue), focus(venue), showAll(),
+ *   fitVenues(venues), on, off, destroy() }.
  */
 export async function createCityMap(host, { onClose, onLost, reducedMotion = () => false }) {
   const builder = cityBuilder();
@@ -373,9 +374,9 @@ export async function createCityMap(host, { onClose, onLost, reducedMotion = () 
   function fit(list, ms) {
     if (!list.length) return;
     // Project the pins through a trial camera, then correct zoom and centre until they
-    // fill the frame, leaving room for the venue names either side.
+    // fill the frame, leaving room for the venue names either side on wide screens.
     const trial = camera.clone(), at = new T.Vector3(), p = new T.Vector3();
-    const inset = Math.min(115, width * .29), free = { l: inset, r: width - inset, t: 70, b: height - 70 }, unit = 2 * Math.tan(camera.fov * Math.PI / 360) / height;
+    const inset = width < 620 ? 46 : 115, free = { l: inset, r: width - (width < 620 ? 70 : inset), t: 70, b: height - 70 }, unit = 2 * Math.tan(camera.fov * Math.PI / 360) / height;
     let distance = 9000;
     at.set(list.reduce((n, q) => n + q.x, 0) / list.length, 0, list.reduce((n, q) => n + q.z, 0) / list.length);
     for (let i = 0; i < 24; i++) {
@@ -475,6 +476,7 @@ export async function createCityMap(host, { onClose, onLost, reducedMotion = () 
       return v3.z < 1 ? { x: (v3.x + 1) / 2 * width, y: (1 - v3.y) / 2 * height } : { x: -1, y: -1 };
     },
     showAll() { fit(pins, 1100); },
+    fitVenues(venues) { fit(pins.filter(p => venues.some(v => v.name === p.venue.name)), 900); },
     // Map-style events. Every redraw reports to every listener, whatever the type.
     on(type, fn) { listeners.add(fn); },
     off(type, fn) { listeners.delete(fn); },
