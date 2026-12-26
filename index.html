@@ -471,7 +471,12 @@ html:has(.flyer-view[open]){overflow:hidden}
 @container (max-width:619px){
  .vm .vm-labels button{font-size:12px;line-height:14px;white-space:normal;max-width:42%;padding:5px 7px;min-height:26px}
 }
-@media(max-width:760px){.vm-layout{--height:clamp(500px,68svh,620px)}.vm-card{max-height:calc(100% - 120px)}.vm-front{height:130px}}
+/* The bottom menu floats over the page here. Fit the map between it and the header, and stop above it. */
+@media(max-width:960px){
+ .vm-layout{--room:calc(100svh - 140px - env(safe-area-inset-bottom, 0px));--height:clamp(340px,75svh,var(--room))}
+ .vm-map,.vm-card{scroll-margin-bottom:calc(78px + env(safe-area-inset-bottom, 0px))}
+}
+@media(max-width:760px){.vm-layout{--height:clamp(340px,68svh,min(620px,var(--room)))}.vm-card{max-height:calc(100% - 120px)}.vm-front{height:130px}}
 </style>
 <style>
 .discover-bar,.browse-tabs,.date-trigger{display:flex;align-items:center}
