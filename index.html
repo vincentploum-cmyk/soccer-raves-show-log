@@ -460,6 +460,23 @@ html:has(.flyer-view[open]){overflow:hidden}
 }
 @media(max-width:760px){.vm-layout{--height:730px}.vm-card{max-height:64svh}}
 </style>
+<style>
+.discover-bar,.browse-tabs,.date-trigger{display:flex;align-items:center}
+.discover-bar{gap:24px;flex-wrap:wrap;margin:0 0 16px;border-bottom:1px solid #ffffff30}
+.date-anchor{position:relative;padding:8px 0}
+.date-trigger{gap:10px;padding:0 16px;border-radius:24px;background:#f5f1ff;color:#211236;font-weight:700;min-height:44px}
+.browse-tabs{gap:24px}
+.browse-tabs button{padding:0 2px;min-height:60px;color:#d4cadf;font-size:17px;font-weight:600;border-bottom:3px solid transparent}
+.browse-tabs button[aria-pressed=true]{color:white;border-color:#c39aff}
+.date-menu{position:absolute;left:0;top:100%;z-index:40;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(320px,90vw);padding:12px;background:#201632;border:1px solid #ffffff30;border-radius:18px;box-shadow:0 12px 40px #0009}
+.date-menu button{color:white;background:#ffffff0d;border-radius:10px;min-height:44px;font-size:14px}
+.date-menu button[aria-pressed=true],.date-menu button:hover{background:#dac5ff;color:#241339}
+.date-menu label,.date-menu select{grid-column:1/-1;min-width:0;color:white;font-size:14px}
+.date-menu input,.date-menu select{width:100%;min-width:0;box-sizing:border-box;color-scheme:dark;background:#372a4b;padding:10px;border-radius:10px}
+.date-menu label{margin:6px 0}.date-menu input{display:block;margin-top:4px}
+.discover-bar+.toolbar{margin-top:0}
+@media(max-width:620px){.discover-bar{gap:0}.browse-tabs{width:100%;justify-content:space-between;gap:4px}.browse-tabs button{min-height:46px;font-size:16px}}
+</style>
 </head>
 <body>
 <div id="stage-light" aria-hidden="true"><i><div class="wash"></div><div class="wash"></div></i><b></b><span></span></div>
@@ -1103,7 +1120,7 @@ const formatEventTime = ({ start, end }) => {
 };
 const isPast = (iso) => {
   if (!iso) return false;
-  return new Date(iso + 'T23:59:59') < new Date();
+  return iso < nyDay();
 };
 const mapsUrl = (venue) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue + ' NYC')}`;
 
@@ -1290,7 +1307,7 @@ function App() {
       if(f.error||s.error){setLoadError(true);setLoading(false);return}setFriends(f.data || []);
       setShows(s.data || []);
       // An all-past library opens on its clearly labelled archive, not a dead landing page.
-      if (s.data?.length && s.data.every(show => isPast(show.date))) {
+      if (!schedule.some(e=>e.date>=nyDay()) && s.data?.length && s.data.every(show => isPast(show.date))) {
         setFilter(f => f.status === 'upcoming' && !f.search && f.year === 'all' && f.venue === 'all' ? { ...f, status: 'past' } : f);
       }
       setTickets(t || []);
@@ -1930,10 +1947,84 @@ function VisitLog({ visits, friends }) {
   );
 }
 
+const batchDay='2026-12-25';
+function dateBounds(choice,today){
+ const d=new Date(today+'T12:00:00Z');
+ const shift=n=>new Date(+d+n*86400000).toISOString().slice(0,10);
+ const weekday=(d.getUTCDay()+6)%7;
+ if(choice==='Weekend')return [shift(Math.max(0,4-weekday)),shift(6-weekday)];
+ if(choice==='Today')return [today,today];
+ if(choice==='Tomorrow')return [shift(1),shift(1)];
+ if(choice.length===7)return [choice+'-01',choice+'-31'];
+ return choice?[choice,choice]:[today,'9999-12-31'];
+}
+function discover(shows,allShows,filter,{choice,sort,seller},saved,user,today){
+ const [start,end]=dateBounds(choice,today);
+ const entries=[], linked=new Map();
+ const inRange=e=>e.date>=start&&e.date<=end;
+ const query=filter.search.trim().toLowerCase();
+ for(const event of schedule){
+   const match=linkedShow(event,allShows);
+   if(match){linked.set(match.id,event);continue}
+   if(sort==='Popular'||sort==='Saved'||!inRange(event))continue;
+   if(filter.year!=='all'&&!event.date.startsWith(filter.year))continue;
+   if(filter.venue!=='all'&&event.venue!==filter.venue)continue;
+   if(!(event.artist+' '+event.venue).toLowerCase().includes(query))continue;
+   if(seller&&!event.links[seller])continue;
+   entries.push({event,added:batchDay,count:0});
+ }
+ for(const event of shows){
+   if(!inRange(event)||sort==='Saved'&&!saved.includes(event.id))continue;
+   const listing=linked.get(event.id);
+   if(seller&&!listing?.links[seller]&&!(seller==='D'&&event.dice_url)&&!(seller==='C'&&event.crowdvolt_url))continue;
+   const count=new Set(event.tickets.filter(t=>t.count>0&&(!t.private||t.friend_id===user?.id)).map(t=>t.friend_id)).size;
+   if(sort==='Popular'&&!count)continue;
+   const added=event.created_at|| (listing?batchDay:'');
+   if(sort==='New'&&!added)continue;
+   entries.push({event,count,added});
+ }
+ entries.sort((a,b)=>(sort==='Popular'?b.count-a.count:sort==='New'?b.added.localeCompare(a.added):0)||a.event.date.localeCompare(b.event.date));
+ return entries.map(row=>row.event);
+}
+function DiscoveryBar({options,change,months,today}){
+ const {choice,sort}=options;
+ const [open,toggle]=useState(false),box=useRef(null),trigger=useRef(null);
+ useEffect(()=>{
+   if(!open)return;
+   const outside=e=>{if(!box.current?.contains(e.target))toggle(false)};
+   document.addEventListener('pointerdown',outside);
+   return ()=>document.removeEventListener('pointerdown',outside);
+ },[open]);
+ const choose=value=>{change({choice:value});toggle(false);trigger.current.focus()};
+ const monthName=m=>new Date(m+'-01T12:00:00').toLocaleString('en-US',{month:'long',year:'numeric'});
+ const exact=/^\d{4}-\d{2}-\d{2}$/.test(choice);
+ const label=exact?formatDate(choice):choice.length===7&&choice!=='Weekend'?monthName(choice):choice==='Weekend'?'This weekend':choice||'All dates';
+ return h('div',{className:'discover-bar'},
+   h('div',{ref:box,className:'date-anchor',onKeyDown:e=>{if(e.key==='Escape'){toggle(false);trigger.current.focus()}}},
+    h('button',{className:'date-trigger',ref:trigger,'aria-expanded':open,onClick:()=>toggle(!open)},
+      h('svg',{width:19,height:19,viewBox:'0 0 24 24',stroke:'currentColor',fill:'none',strokeWidth:1.8,'aria-hidden':true},h('rect',{x:3,y:5,width:18,height:16,rx:3}),h('path',{d:'M7 2v6m10-6v6M3 11h18'})),label,'⌄'),
+    open&&h('div',{className:'date-menu'},
+      ['','Today','Tomorrow','Weekend'].map(v=>h('button',{key:v,'aria-pressed':choice===v,onClick:()=>choose(v)},v==='Weekend'?'This weekend':v||'All dates')),
+      h('label',null,'Pick a date',h('input',{type:'date',min:today,value:exact?choice:'',onChange:e=>{if(e.target.value>=today)choose(e.target.value)}})),
+      h('select',{'aria-label':'Event month',value:months.includes(choice)?choice:'',onChange:e=>choose(e.target.value)},h('option',{value:''},'Choose month'),months.map(m=>h('option',{key:m,value:m},monthName(m)))))),
+   h('div',{className:'browse-tabs',role:'group','aria-label':'Browse raves'},['All','Popular','New','Saved'].map(v=>h('button',{key:v,'aria-pressed':sort===v,onClick:()=>change({sort:v})},v))));
+}
+
 function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin, filter, setFilter, viewedFriendId, setViewedFriendId, onEditProfile, onAdd, onAddFriend, onImport, onRefreshImages, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList }) {
-  const [savedOnly,setSavedOnly]=useState(false);
+  const browsing=view==='feed'&&filter.status==='upcoming';
+  const defaults={choice:'',sort:'All',seller:''};
+  const [options,update]=useState(defaults);
+  const today=nyDay();
+  const months=[...new Set([...schedule,...allShows].filter(e=>e.date>=today).map(e=>e.date.slice(0,7)))].sort();
+  const change=patch=>{
+    if('choice' in patch)setFilter({...filter,year:'all'});
+    update({...options,...patch});
+  };
+  const [onlyBookmarks,setSavedOnly]=useState(false);
+  const savedOnly=!browsing&&onlyBookmarks;
   const [saved,setSaved]=useState(()=>JSON.parse(localStorage.srBookmarks||'[]'));
   const bookmark=id=>{const next=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];setSaved(next);localStorage.srBookmarks=JSON.stringify(next)};
+  if(browsing)shows=discover(shows,allShows,filter,options,saved,currentUser,today);
   if(savedOnly)shows=shows.filter(x=>saved.includes(x.id));
   const [filtersOpen, setFiltersOpen] = useState(false);
   const venues = useMemo(() => {
@@ -1942,6 +2033,7 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
   }, [allShows]);
   const years = [...new Set([String(new Date().getFullYear()),...schedule.map(e=>e.date.slice(0,4)), ...(allShows || []).map(s => s.date?.slice(0, 4)).filter(Boolean)])].sort().reverse();
   const activeFilterCount = [
+    browsing&&options.seller,
     filter.year !== 'all',
     filter.status !== 'upcoming',
     filter.venue !== 'all',
@@ -1949,6 +2041,7 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
   ].filter(Boolean).length;
   const filterSummary = [
     filter.status === 'upcoming' ? 'Upcoming' : filter.status === 'past' ? 'Past only' : 'All shows',
+    browsing&&sellers[options.seller],
     filter.year !== 'all' ? filter.year : null,
     filter.venue !== 'all' ? filter.venue : null,
     filter.search.trim() ? 'Search on' : null,
@@ -1962,13 +2055,13 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
     : filter.status === 'all' ? 'Every night.' : 'Coming up.';
 
   return h('section', { 'aria-label': 'Raves' },
-    h('h2', { className: 'page-title' }, view==='crew'?'Crew':view==='timeline'?'Calendar':filter.status==='past'?'Past raves':'Raves', view==='feed'&&filter.status==='upcoming'?null:h('span', null, ` ${shows.length}`)),
+    browsing?h(DiscoveryBar,{options,change,months,today}):h('h2', { className: 'page-title' }, view==='crew'?'Crew':view==='timeline'?'Calendar':filter.status==='past'?'Past raves':'Raves', view==='feed'&&filter.status==='upcoming'?null:h('span', null, ` ${shows.length}`)),
     h('div', { className: 'toolbar' },
       h('div', { className: 'discovery-search' },
         h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', 'aria-hidden': true }, h('circle', { cx: 10, cy: 10, r: 6 }), h('path', { d: 'm15 15 6 6' })),
         h('input', { type: 'search', 'aria-label': 'Search artist or venue', placeholder: 'Search artist or venue', value: filter.search, onChange: (e) => setFilter({ ...filter, search: e.target.value }) })
       ),
-      h('button',{className:'ghost-btn','aria-pressed':savedOnly,onClick:()=>setSavedOnly(!savedOnly)},savedOnly?'♥ Saved only':'♡ Saved'),
+      !browsing&&h('button',{className:'ghost-btn','aria-pressed':savedOnly,onClick:()=>setSavedOnly(!savedOnly)},savedOnly?'♥ Saved only':'♡ Saved'),
       h(FriendRoster, { friends, viewedFriendId, setViewedFriendId, currentUser, onEditProfile }),
       h('button', {
         className: 'filter-icon-btn' + (filtersOpen ? ' is-open' : ''),
@@ -1983,7 +2076,8 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
       h('button', { className: 'ghost-btn', onClick: onAddFriend }, 'Add friend'),
       h('button', { className: 'primary-btn', onClick: onAdd }, 'Add show'),
       filtersOpen && h('div', { className: 'filter-panel', id: 'show-filters' },
-        h('select', { 'aria-label': 'Filter by year', value: filter.year, onChange: (e) => setFilter({ ...filter, year: e.target.value }), style: { width: 'auto' } },
+        browsing&&h('select',{'aria-label':'Ticket seller',value:options.seller,onChange:e=>change({seller:e.target.value})},h('option',{value:''},'All sellers'),Object.keys(sellers).map(k=>h('option',{key:k,value:k},sellers[k]))),
+        h('select', { 'aria-label': 'Filter by year', value: filter.year, onChange: (e) => {update({...options,choice:''});setFilter({ ...filter, year: e.target.value })}, style: { width: 'auto' } },
           h('option', { value: 'all' }, 'All years'),
           years.map(y => h('option', { key: y, value: y }, y)),
         ),
@@ -2001,7 +2095,7 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
     ),
     h('div', { className: 'filter-summary', role: 'status' },
       activeFilterCount > 0 && h(React.Fragment, null, filterSummary,
-        h('button', { className: 'filter-reset', onClick: () => setFilter({ year: 'all', status: 'upcoming', venue: 'all', search: '' }) }, 'Reset filters'))
+        h('button', { className: 'filter-reset', onClick: () => {update(defaults);setFilter({ year: 'all', status: 'upcoming', venue: 'all', search: '' })} }, 'Reset filters'))
     ),
     !currentUser && h('div', { className: 'notice-banner' }, 'Pick your name at the top to add tickets or react to shows.'),
     shows.length===0 && savedOnly && h('button',{className:'ghost-btn',onClick:()=>setSavedOnly(false)},'No saved matches · Show all'),
@@ -2011,21 +2105,23 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
       filter.status === 'upcoming' && h('button', { className: 'primary-btn', style: { marginTop: 16 }, onClick: () => setFilter({ ...filter, status: 'past' }) }, 'View past raves'),
       filter.status === 'upcoming' && activeFilterCount > 0 && h('p', { style: { marginTop: 10, fontSize: 12 } }, 'Your search, year and venue filters will stay on.')
     ),
-    view === 'feed' && h(FeedEvents, { shows, cardProps }),
-    view==='feed'&&!savedOnly&&filter.status!=='past'&&h(Upcoming,{shows:allShows,filter,onPlan}),
+    browsing&&h('p',{className:'subtle',role:'status',style:{marginBottom:16}},shows.length+' '+(shows.length===1?'rave':'raves')+' · '+({All:'Earliest first',Popular:'Most people going first',New:'Latest additions first · NYC listings added Dec 25, 2026',Saved:'Your bookmarked shows'})[options.sort]),
+    browsing&&!shows.length&&h('div',{className:'empty-state'},h('h3',null,options.sort==='Popular'?'No one has shared plans for these dates':options.sort==='Saved'?'No saved shows match':'No raves match'),h('button',{className:'ghost-btn',onClick:()=>{update(defaults);setFilter({year:'all',status:'upcoming',venue:'all',search:''})}},'All upcoming raves')),
+    view === 'feed' && h(FeedEvents, { key:browsing?JSON.stringify([options,filter]):filter.status,shows, cardProps,onPlan }),
+    view==='feed'&&!savedOnly&&filter.status==='all'&&h(Upcoming,{shows:allShows,filter,onPlan}),
     view === 'timeline' && h(TimelineEvents, { shows, cardProps }),
     view === 'crew' && h(CrewEvents, { shows, cardProps })
   );
 }
 
 // All three layouts receive exactly the same filtered event scope.
-function FeedEvents({ shows, cardProps }) {
+function FeedEvents({ shows, cardProps,onPlan }) {
   const [limit,more]=useState(16), sentinel=useRef(null);
   useEffect(()=>{if(!sentinel.current||!window.IntersectionObserver)return;
     const obs=new IntersectionObserver(entries=>{if(entries[0].isIntersecting)more(n=>n+16)},{rootMargin:'450px'});
     obs.observe(sentinel.current);return ()=>obs.disconnect()
   },[limit,shows.length]);
-  return h('div',{className:'shows-stack'},shows.slice(0,limit).map(show=>h(ShowCard,{key:show.id,show,...cardProps})),limit<shows.length&&h('button',{ref:sentinel,className:'ghost-btn',onClick:()=>more(n=>n+16)},'More raves'));
+  return h('div',{className:'shows-stack'},shows.slice(0,limit).map(show=>show.id==null?h(Night,{key:Object.values(show.links)[0],event:show,onPlan}):h(ShowCard,{key:show.id,show,...cardProps})),limit<shows.length&&h('button',{ref:sentinel,className:'ghost-btn',onClick:()=>more(n=>n+16)},'More raves'));
 }
 function PlanningEvent({ show, cardProps, dated }) {
   const [open, setOpen] = useState(false);
