@@ -426,6 +426,7 @@ html:has(.flyer-view[open]){overflow:hidden}
 .vm-card h2{margin:6px 0 12px;font-size:22px}
 .vm-card article{padding:12px 0;border-top:1px solid #ffffff26;overflow-wrap:anywhere}
 .vm time{color:#dfc6ff;margin-bottom:6px}
+.vm-card .vm-directions{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin-bottom:14px;border:1px solid #ffffff45;border-radius:13px;color:white;font-size:14px;font-weight:600;text-decoration:none}.vm-card .vm-directions:hover{background:#ffffff1f}
 .vm-event-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.vm-event-row .sales{margin:0}
 .vm .vm-crew{flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0;font-size:14px;line-height:1.25;text-align:left;color:#e2d9f5}
 .vm button.vm-crew:hover{color:white;text-decoration:underline}.vm-crew .stacked-avatars{flex:none}
@@ -881,6 +882,9 @@ function venueLabels(m,node,venues,open,project){
  return ()=>{for(const type of ['move','resize','moveend'])m.off(type,draw);observer.disconnect();cancelAnimationFrame(frame);layer.remove()};
 }
 
+// Google Maps fills in the start and live travel times. Search by name, since our points are approximate.
+const directionsUrl=v=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(v.name.replace(/ (NYC|New York)$/,'')+', '+(v.area==='Manhattan'?'New York':v.area)+', NY');
+
 // Who has tickets: you first, then the crew. Private tickets show only to their owner.
 function EventCrew({event,friends,user,onOpen}){
  const going=(event.tickets||[]).filter(t=>t.count>0&&(!t.private||t.friend_id===user?.id))
@@ -968,6 +972,7 @@ function VenueMap({shows,friends,user,onOpenGoing}){
          h('button',{ref:close,className:'vm-close','aria-label':'Close calendar',onClick:dismiss},'×'),
          h('small',null,active.area+' · Next '+days+' days'),
          h('h2',null,active.name),
+         h('a',{className:'vm-directions',href:directionsUrl(active),target:'_blank',rel:'noopener noreferrer','aria-label':'Directions to '+active.name+' in Google Maps'},'Directions ↗'),
          active.events.length?active.events.map((e,i)=>h('article',{key:i},
            h('time',{dateTime:e.date},new Date(e.date+'T12:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})),
            h('strong',null,e.artist),
