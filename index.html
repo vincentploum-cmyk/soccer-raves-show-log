@@ -557,7 +557,8 @@ html{background:#09090d;color-scheme:dark}
 .print{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:12px;background:#201c2c}
 .print-art,.print-art .friend-row-art{display:grid;place-items:center;width:100%;height:100%;min-height:0;min-width:0;border-radius:0;padding:0;font-size:38px;cursor:zoom-in}
 .print-art{position:absolute;inset:0}
-.print-art img.friend-row-art{object-position:center!important}
+.print-art img.friend-row-art{object-position:center!important;object-fit:contain!important;isolation:isolate}
+.print-back{position:absolute;inset:-12%;height:124%;width:124%;object-fit:cover;filter:blur(16px) brightness(.65);pointer-events:none}
 .page .save-bill{position:absolute;right:5px;top:5px;display:grid;place-items:center;background:#090811b8;color:#fff;width:36px;min-height:36px;border-radius:50%;border:1px solid #ffffff30}
 .save-bill[aria-pressed=true] svg{fill:#cbaaff;color:#cbaaff}
 .bill-copy{padding:10px 0 0}
@@ -846,6 +847,7 @@ function Night({event,onPlan,people,me,crew,inPopup=false,board,expanded,toggle}
    const flyer=linked?{...event,links:linked.links}:event;
    return h('article',{ref,className:'bill'+(expanded?' expanded':'')},
     h('div',{className:'print'},
+      art&&h('img',{className:'print-back',src:art,alt:'',loading:'lazy','aria-hidden':true}),
       h('button',{className:'print-art',onClick:()=>openArt(flyer,art),'aria-label':'View artwork for '+event.artist},
         h(ArtistPhoto,{artist:event.artist,imgUrl:art,className:'friend-row-art'})),
       h('button',{className:'save-bill','aria-label':(marked?'Unsave ':'Save ')+event.artist,'aria-pressed':marked,onClick:()=>bookmark(key)},h(Glyph,{name:'save',size:18}))),
