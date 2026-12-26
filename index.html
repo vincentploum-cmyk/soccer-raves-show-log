@@ -481,6 +481,30 @@ html:has(.flyer-view[open]){overflow:hidden}
 .discover-bar+.toolbar{margin-top:0}
 @media(max-width:620px){.discover-bar{gap:0}.browse-tabs{width:100%;justify-content:space-between;gap:4px}.browse-tabs button{min-height:46px;font-size:16px}}
 </style>
+<style>
+.plans-panel{background:linear-gradient(105deg,#302050e6,#18152bd9);border:1px solid #ffffff25;border-radius:16px;margin-bottom:14px}
+.plans-panel+.toolbar{margin-top:0}
+.plans-panel summary{display:flex;align-items:center;gap:18px;cursor:pointer;list-style:none;padding:14px 16px;font-size:15px}
+.plans-panel summary::-webkit-details-marker{display:none}
+.plans-panel summary strong{margin-right:auto}
+.plans-panel summary span{white-space:nowrap;color:#ede7ff}
+.plans-panel summary b{color:#dfc4ff;margin-left:3px;font-variant-numeric:tabular-nums}
+.plans-panel summary:after{content:'';width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 2px 4px}
+.plans-panel[open] summary:after{transform:rotate(225deg);margin:4px 2px 0}
+.plans-panel[open] summary{border-bottom:1px solid #ffffff20;margin-bottom:12px}
+.plans-panel>*:not(summary){margin-inline:12px}
+.plans-panel[open]{padding-bottom:12px}
+.plans-panel .period{gap:8px}
+.plans-panel .period strong{font-size:15px}
+@media(max-width:560px){
+.plans-panel summary{gap:9px;font-size:13px;padding:13px 10px;flex-wrap:wrap}
+.plans-panel summary:after{margin-left:auto}
+.plans-panel summary strong{margin-right:0}
+.plans-panel .period button{padding:0 12px}
+.plans-panel .plan-grid>section{padding:10px}
+.plans-panel .night-tile{gap:10px}
+}
+</style>
 </head>
 <body>
 <div id="stage-light" aria-hidden="true"><i><div class="wash"></div><div class="wash"></div></i><b></b><span></span></div>
@@ -1062,7 +1086,7 @@ function VenueMap({shows,friends,user,onOpenGoing}){
  );
 }
 
-function Home({shows,friends,user,onPlan,browse,add}){
+function Plans({shows,friends,user,onPlan}){
  const [mode,setMode]=useState('Week'),[offset,move]=useState(0);
  const today=nyDay(),start=new Date(today+'T12:00:00Z');
  const week=mode==='Week';
@@ -1081,12 +1105,14 @@ function Home({shows,friends,user,onPlan,browse,add}){
    const t=mine(s),names=crew(s).map(f=>f.name);
    return h(Night,{key:s.id,event:s,onPlan:user?onPlan:null,people:names.length?(s.date<today?'Went · ':'Going · ')+names.join(', '):null,me:t&&(t.count>0?(s.date<today?'You went':'You’re going')+' · '+t.count+' ticket'+(t.count===1?'':'s'):'Interested')});
  }
- return h('section',{className:'dash'},h('div',{className:'dash-line'},h('h1',null,'Rave plans'),h('div',{className:'switcher'},['Week','Month'].map(m=>h('button',{key:m,'aria-pressed':mode===m,onClick:()=>{setMode(m);move(0)}},m)))),
+ return h('details',{className:'dash plans-panel'},
+ h('summary',null,h('strong',null,offset===0?(week?'This week':'This month'):label),
+   h('span',null,'My plans ',h('b',null,user?personal.length:'–')),
+   h('span',null,'Crew plans ',h('b',null,group.length))),
+ h('div',{className:'dash-line'},h('h2',null,'Rave plans'),h('div',{className:'switcher'},['Week','Month'].map(m=>h('button',{key:m,'aria-pressed':mode===m,onClick:()=>{setMode(m);move(0)}},m)))),
  h('div',{className:'dash-line period'},h('button',{'aria-label':'Previous period',onClick:()=>move(offset-1)},'‹'),h('strong',{'aria-live':'polite'},label),h('button',{'aria-label':'Next period',onClick:()=>move(offset+1)},'›'),offset!==0&&h('button',{onClick:()=>move(0)},'Today')),
  h('div',{className:'plan-grid'},[['My plans',personal,user?'No plans yet. Add a rave below.':'Pick your name above to see your plans.'],['Crew plans',group,'No shared tickets for this '+mode.toLowerCase()+'.']].map(([title,items,empty])=>h('section',{key:title},h('h2',null,title,' ',h('small',null,items.length)),items.length?items.map(tile):h('p',null,empty)))),
- other.length>0&&h('section',null,h('h2',null,'On the crew calendar'),h('div',{className:'night-grid'},other.map(tile))),
- h('div',{className:'dash-line actions'},h('button',{className:'primary-btn',onClick:browse},'All upcoming raves ↗'),h('button',{className:'ghost-btn',onClick:add},'+ Add show')),
- h(Upcoming,{key:range[0]+mode,range,shows,onPlan}));
+ other.length>0&&h('section',null,h('h2',null,'On the crew calendar'),h('div',{className:'night-grid'},other.map(tile))));
 }
 // ===== Utilities =====
 const initials = (name) => {
@@ -1278,7 +1304,7 @@ function App() {
     const saved = localStorage.getItem('currentUserId');
     return saved ? parseInt(saved) : null;
   });
-  const [tab, setTab] = useState('home');
+  const [tab, setTab] = useState('shows');
   const [eventView, setEventView] = useState('feed');
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [addFriendModalOpen, setAddFriendModalOpen] = useState(false);
@@ -1327,10 +1353,6 @@ function App() {
       ]);
       if(f.error||s.error){setLoadError(true);setLoading(false);return}setFriends(f.data || []);
       setShows(s.data || []);
-      // An all-past library opens on its clearly labelled archive, not a dead landing page.
-      if (!schedule.some(e=>e.date>=nyDay()) && s.data?.length && s.data.every(show => isPast(show.date))) {
-        setFilter(f => f.status === 'upcoming' && !f.search && f.year === 'all' && f.venue === 'all' ? { ...f, status: 'past' } : f);
-      }
       setTickets(t || []);
       setReactions(r.data || []);
       setMedia(m.data || []);
@@ -1413,7 +1435,7 @@ function App() {
     if (id) {
       localStorage.setItem('currentUserId', id);
       setSelectedFriendId(id);
-      if(tab!=='home')setTab('friend');
+      if(tab!=='shows'||eventView!=='feed'||filter.status!=='upcoming')setTab('friend');
     } else {
       localStorage.removeItem('currentUserId');
     }
@@ -1499,7 +1521,7 @@ function App() {
     } else {
       showToast('Profile created!');
       setFriends(prev => [...prev, data]);
-      localStorage.setItem('currentUserId', data.id); setCurrentUserId(data.id); setSelectedFriendId(data.id); if(tab!=='home')setTab('friend');
+      localStorage.setItem('currentUserId', data.id); setCurrentUserId(data.id); setSelectedFriendId(data.id); if(tab!=='shows'||eventView!=='feed'||filter.status!=='upcoming')setTab('friend');
     }
     setProfileTarget(null);
   };
@@ -1642,7 +1664,7 @@ function App() {
 
   return h('div', null,
     h(RaveNavigation, { tab, eventView, status: filter.status, currentUser, onNavigate: (destination) => {
-      if(destination==='home'||destination==='map'){setTab(destination);window.scrollTo(0,0);return}
+      if(destination==='map'){setTab(destination);window.scrollTo(0,0);return}
       if (destination === 'tickets') { setSelectedFriendId(currentUser.id);setTab('friend');window.scrollTo(0,0); return; }
       setTab('shows');
       if (destination === 'archive') { setFilter(f => ({ ...f, status: 'past' })); setEventView('feed'); }
@@ -1670,7 +1692,6 @@ function App() {
     h('main', { className: 'page', id: 'raves' },
     // Content below panel (events are their own cards, no outer wrapper)
     tab==='map'&&h(VenueMap,{shows:showsEnriched,friends,user:currentUser,onOpenGoing:setGoingListShowId}),
-    tab==='home'&&h(Home,{shows:showsEnriched,friends,user:currentUser,add:()=>setAddModalOpen(true),onPlan:e=>e.id!=null?setEditModal({showId:e.id,friendId:currentUser.id}):setAddModalOpen(e),browse:()=>{setTab('shows');setEventView('feed');setFilter({year:'all',status:'upcoming',venue:'all',search:''});window.scrollTo(0,0)}}),
     tab === 'shows' && h(ShowsView, {onPlan:e=>setAddModalOpen(e),
       shows: sorted, allShows: showsEnriched, friends, currentUser, view: eventView,
       isAdmin,
@@ -1805,7 +1826,7 @@ function App() {
       friends,
       onPick: (id) => {
         switchUser(id);
-        setTab('home');
+        setTab('shows');setEventView('feed');setFilter(f=>({...f,status:'upcoming'}));
         setShowWelcomeModal(false);
         const visited = JSON.parse(localStorage.getItem('visitedUsers') || '[]');
         if (!visited.includes(id)) {
@@ -1822,11 +1843,11 @@ function App() {
 // ===== App shell =====
 // `children` is the profile picker, which sits at the right of the bar.
 function RaveNavigation({ tab, eventView, status, currentUser, onNavigate, children }) {
-  const current = tab==='map'?'map':tab==='home'?'home':tab === 'friend' ? 'tickets' : (eventView === 'feed' && status === 'past' ? 'archive' : eventView);
-  const items = [['home','Home'],['feed', 'Raves'], ['map','Map'], ['timeline', 'Calendar'], ['crew', 'Crew'], ['archive', 'Archive'], currentUser && ['tickets', 'My Raves']].filter(Boolean);
+  const current = tab==='map'?'map':tab === 'friend' ? 'tickets' : (eventView === 'feed' && status === 'past' ? 'archive' : eventView);
+  const items = [['feed', 'Raves'], ['map','Map'], ['timeline', 'Calendar'], ['crew', 'Crew'], ['archive', 'Archive'], currentUser && ['tickets', 'My Raves']].filter(Boolean);
   return h('nav', { className: 'site-nav', 'aria-label': 'Main navigation' },
     h('div', { className: 'site-nav-inner' },
-      h('button', { className: 'wordmark', 'aria-label': 'Soccer Raves home', onClick: () => onNavigate('home') }, 'Soccer Raves'),
+      h('button', { className: 'wordmark', 'aria-label': 'Soccer Raves home', onClick: () => onNavigate('feed') }, 'Soccer Raves'),
       h('div', { className: 'nav-links' }, items.map(([id, label]) => h('button', {
         key: id, className: 'nav-link' + (current === id ? ' active' : ''), 'aria-current': current === id ? 'page' : undefined, onClick: () => onNavigate(id),
       }, label))),
@@ -2077,6 +2098,7 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
 
   return h('section', { 'aria-label': 'Raves' },
     browsing?h(DiscoveryBar,{options,change,months,today}):h('h2', { className: 'page-title' }, view==='crew'?'Crew':view==='timeline'?'Calendar':filter.status==='past'?'Past raves':'Raves', view==='feed'&&filter.status==='upcoming'?null:h('span', null, ` ${shows.length}`)),
+    browsing&&h(Plans,{shows:allShows,friends,user:currentUser,onPlan:s=>onEditChip(s.id,currentUser.id)}),
     h('div', { className: 'toolbar' },
       h('div', { className: 'discovery-search' },
         h('svg', { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', 'aria-hidden': true }, h('circle', { cx: 10, cy: 10, r: 6 }), h('path', { d: 'm15 15 6 6' })),
