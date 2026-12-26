@@ -413,14 +413,23 @@ html:has(.flyer-view[open]){overflow:hidden}
 .vm-list button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px;text-align:left;border-radius:12px}
 .vm-list button:hover{background:#534475;color:white}
 .vm small,.vm time{display:block;font-size:13px;opacity:.8}
-.vm-card{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(350px,94%);max-height:72%;overflow:auto;padding:18px;border-radius:18px;background:#191821;color:white;border:1px solid #ffffff38;box-shadow:0 12px 40px #0009}
+.vm-card{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);width:min(350px,94%);max-height:58%;overflow:auto;padding:18px;border-radius:18px;background:#191821;color:white;border:1px solid #ffffff38;box-shadow:0 12px 40px #0009}
 .vm-card h2{margin:6px 0 12px;font-size:22px}
 .vm-card article{padding:12px 0;border-top:1px solid #ffffff26;overflow-wrap:anywhere}
 .vm time{color:#dfc6ff;margin-bottom:6px}
 .vm .vm-close{float:right;font-size:25px;width:44px;height:44px;background:#ffffff14;border-radius:50%}
-.vm-map .vm-dot{display:grid;place-items:center;background:#caacff;color:#120d1c;border-radius:50%;border:2px solid white;font:bold 14px system-ui}
-.vm-map .vm-group{background:#7044ba;color:white;box-shadow:0 0 0 5px #bd94ff40}
-.vm-map .vm-muted{background:#393844;color:white;border-color:#93909c}
+.vm-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.58) brightness(1.32) contrast(.92)}
+.vm-map .vm-dot{display:grid;place-items:center;border-radius:50%;font:700 14px system-ui;cursor:pointer}
+.vm-map .vm-group{background:#5534ad;color:white;border:2px solid #e4daff;box-shadow:0 3px 9px #09032199}
+.vm-map .vm-dot span,.vm-key span:nth-child(-n+2):before{content:"";display:inline-block;width:15px;height:15px;border-radius:50%;background:#ff61b6;border:2px solid white;box-shadow:0 1px 5px #14051b}
+.vm-map .vm-muted span,.vm-key span:nth-child(2):before{background:#373647;border-color:#dddce6;width:12px;height:12px}
+.vm-map .vm-dot:hover span{transform:scale(1.4)}
+.vm-key,.vm-key span{display:flex;align-items:center;gap:7px}
+.vm-key{flex-wrap:wrap;gap:8px 18px;font-size:13px;padding-top:6px}
+.vm-key span:last-child{color:#eee5ff}
+.vm-map .leaflet-control-attribution{background:#fff;color:#222}
+.vm-map .leaflet-control-attribution a{color:#20507a}
+.vm-map .leaflet-tooltip{background:#161420;color:white;border:0;border-radius:8px;font-weight:600}
 @media(max-width:760px){.vm-layout{grid-template-columns:1fr;--height:clamp(340px,50svh,540px)}.vm-list{height:auto}.vm-toggle button{padding:0 10px}.vm-frame{scroll-margin-top:110px}}
 </style>
 </head>
@@ -721,7 +730,8 @@ function VenueMap({shows}){
  const active=venues.find(v=>v.name===selected);
  function open(v){
    select(v.name);
-   map.current?.setView([v.lat,v.lng],16);
+   map.current?.setView([v.lat,v.lng],16,{animate:false});
+   if(map.current)map.current.panBy([0,Math.round(host.current.clientHeight*.29)],{animate:false});
    host.current?.scrollIntoView({block:'nearest'});
  }
  useEffect(()=>{
@@ -729,16 +739,16 @@ function VenueMap({shows}){
    loadVenueMap().then(L=>{
      if(disposed)return;
      const m=map.current=L.map(host.current,{scrollWheelZoom:false});
-     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',{
-       maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
+     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+       referrerPolicy:'strict-origin-when-cross-origin',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
      }).addTo(m);
      const icon=(html,size,cls)=>L.divIcon({html,iconSize:[size,size],className:'vm-dot '+cls});
-     const group=L.markerClusterGroup({maxClusterRadius:34,showCoverageOnHover:false,
+     const group=L.markerClusterGroup({maxClusterRadius:52,showCoverageOnHover:false,
        iconCreateFunction:c=>icon(c.getChildCount()+'',38,'vm-group')});
      for(const v of venues){
        const label=v.name+' · '+v.events.length+' events';
        group.addLayer(L.marker([v.lat,v.lng],{title:label,alt:label,
-         icon:icon(v.events.length?String(v.events.length):'–',30,v.events.length?'':'vm-muted')
+         icon:icon('<span></span>',32,v.events.length?'':'vm-muted')
        }).bindTooltip(v.name).on('click',()=>open(v)));
      }
      m.addLayer(group).fitBounds(group.getBounds(),{padding:[28,28],maxZoom:15});
@@ -753,6 +763,7 @@ function VenueMap({shows}){
  return h('section',{className:'dash vm',onKeyDown:e=>{if(e.key==='Escape')select(null)}},
    h('div',{className:'dash-line'},h('h1',null,'Venue map'),toggle([7,30],days,setDays)),
    toggle(['All','Brooklyn','Manhattan'],area,a=>{setArea(a);select(null)}),
+   h('div',{className:'vm-key'},h('span',null,'Upcoming events'),h('span',null,'No events listed'),h('span',null,'Number = venues · Tap to zoom')),
    h('div',{className:'vm-layout'},
      h('div',{className:'vm-frame'},
        h('div',{ref:host,className:'vm-map','aria-label':'NYC venues'},failed?'Map unavailable. Choose a venue from the list.':null),
