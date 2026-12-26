@@ -402,15 +402,18 @@ html:has(.flyer-view[open]){overflow:hidden}
 @media(max-width:900px){.plan-grid,.night-grid{grid-template-columns:1fr}.nav-links{min-width:0;gap:10px}.nav-link{padding-inline:2px;font-size:13px}.site-nav-inner{grid-template-columns:minmax(0,1fr) auto}.night-tile{padding:12px;gap:12px}.plan-grid>section{padding:14px}.switcher button{padding:0 11px}.up-next h2{flex-basis:100%}.night-copy .sales{margin-left:0}.up-next select{font-size:14px!important;max-width:52%}}
 </style><style>
 .vm-tools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 8px}
-.vm-map .maplibregl-ctrl-group button{background:#fff;color:#111}
-.vm-map .maplibregl-ctrl-attrib a{color:#222}
-.vm-map .maplibregl-ctrl-attrib-button{background-color:white}
-.vm .vm-card{z-index:3}
+.cm-canvas{display:block;width:100%;height:100%;cursor:grab;outline-offset:-3px}.cm-canvas:active{cursor:grabbing}
+.cm-buttons{position:absolute;z-index:2;top:10px;right:10px;display:grid;gap:6px}
+.vm .cm-buttons button{width:44px;height:44px;min-height:0;padding:0;border-radius:12px;background:#1b1928e6;color:white;border:1px solid #ffffff38;font-size:20px}
+.vm .cm-buttons button:hover{background:#534475}
+.cm-credit{position:absolute;right:0;bottom:0;padding:2px 8px;font-size:11px;background:#15131fcc;color:#ddd;border-top-left-radius:8px}.cm-credit a{color:#d8c4ff}
+.cm-loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.vm .vm-card{z-index:4}
 @media(max-width:500px){.vm-tools .vm-toggle button{font-size:12px;padding:0 7px}.vm-tools .vm-toggle{gap:2px}}
 .vm-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-top:14px;--height:clamp(390px,63vh,740px)}
 .vm-frame,.vm-list{height:var(--height);border-radius:20px;background:#15151d;overflow:hidden}
 .vm-frame{position:relative;isolation:isolate}
-.vm-map{height:100%;z-index:0;background:#17171d}
+.vm-map{position:relative;height:100%;z-index:0;background:#17171d}
 .vm button{cursor:pointer;background:transparent;color:inherit;border:none;font:inherit}
 .vm-toggle{display:flex;gap:4px;margin:8px 0}
 .vm-toggle button{border-radius:24px;padding:0 13px;min-height:44px;background:#ffffff14;font-size:14px}
@@ -550,7 +553,8 @@ html:has(.flyer-view[open]){overflow:hidden}
     "react-dom": "https://esm.sh/react-dom@18.2.0",
     "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
     "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2",
-    "three": "https://esm.sh/three@0.170.0"
+    "three": "https://esm.sh/three@0.170.0",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
 </script>
@@ -778,44 +782,6 @@ function loadVenueMap(){
  return mapAssets;
 }
 
-let cityAssets;
-function loadCity(){
- if(!cityAssets)cityAssets=new Promise((resolve,reject)=>{
-   const base='https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl';
-   const css=document.createElement('link');
-   css.rel='stylesheet';css.href=base+'.css';document.head.append(css);
-   const js=document.createElement('script');
-   js.src=base+'.js';js.onload=()=>resolve(window.maplibregl);js.onerror=reject;document.head.append(js);
- });
- return cityAssets;
-}
-
-function cityView(gl,node,venues,open,close){
- const m=new gl.Map({container:node,style:'https://tiles.openfreemap.org/styles/dark',
-   center:[-73.963,40.721],zoom:11,pitch:48,bearing:-18,maxPitch:70,maxZoom:19,
-   attributionControl:false});
- m.addControl(new gl.AttributionControl({compact:true}),'bottom-right');
- m.addControl(new gl.NavigationControl({visualizePitch:true}),'top-right');
- const bounds=new gl.LngLatBounds();
- venues.forEach(v=>bounds.extend([v.lng,v.lat]));
- const inset=Math.min(115,node.clientWidth*.29);
- m.showAll=()=>m.fitBounds(bounds,{padding:{left:inset,right:inset,top:70,bottom:70},animate:false,bearing:-18,pitch:48});
- m.showAll();
- m.on('load',()=>{
-   m.setLayoutProperty('building','visibility','none');
-   m.setPaintProperty('water','fill-color','#172641');
-   m.addLayer({id:'skyline',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:13,
-     paint:{
-       'fill-extrusion-height':['coalesce',['get','render_height'],7],
-       'fill-extrusion-base':['coalesce',['get','render_min_height'],0],
-       'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],7],0,'#55566f',35,'#9185c5',150,'#edbaff'],
-       'fill-extrusion-opacity':0.89
-     }},m.getLayer('highway_name_other')?'highway_name_other':undefined);
-   m.on('click',close);
- });
- return m;
-}
-
 // Keep labels in screen space so they stay legible as the map tilts.
 function venueLabels(m,node,venues,open,project){
  const layer=document.createElement('div');
@@ -843,9 +809,11 @@ function venueLabels(m,node,venues,open,project){
  });
  function layout(){
    const W=node.clientWidth,H=node.clientHeight;
+   // Space taken by the map's own buttons, top right.
+   const corner=node.classList.contains('leaflet-container')?{w:48,h:114}:{w:58,h:212};
    const rows=items.map(item=>({...item,...project(item.v),w:item.button.offsetWidth,h:item.button.offsetHeight}));
    const visible=rows.filter(r=>r.x>=0&&r.y>=0&&r.x<=W&&r.y<=H);
-   const occupied=[{x:0,y:0,w:47,h:90},{x:W-48,y:0,w:48,h:114}];
+   const occupied=[{x:0,y:0,w:47,h:90},{x:W-corner.w,y:0,w:corner.w,h:corner.h}];
    for(const r of rows){
      const show=visible.includes(r);
      r.button.style.visibility=show?'visible':'hidden';
@@ -868,7 +836,7 @@ function venueLabels(m,node,venues,open,project){
        const top=Math.max(prev+step,Math.min(y-h/2,H-30-(group.length-i)*step));
        prev=top;
        let left=side?Math.min(W-w-5,x+14):Math.max(5,x-w-14);
-       if(top<114&&side)left=Math.min(left,W-w-45);
+       if(top<corner.h&&side)left=Math.min(left,W-w-corner.w);
        if(top<90&&!side&&node.classList.contains('leaflet-container'))left=Math.max(46,left);
        let ty=top;
        if(W>=620||visible.length<=8){
@@ -891,7 +859,7 @@ function venueLabels(m,node,venues,open,project){
          }
        }else{
          left=side?W-w-5:5;
-         if(ty<114&&side)left-=40;
+         if(ty<corner.h&&side)left-=corner.w-8;
          if(ty<90&&!side&&node.classList.contains('leaflet-container'))left+=40;
        }
        occupied.push({x:left,y:ty,w,h});
@@ -901,44 +869,57 @@ function venueLabels(m,node,venues,open,project){
      });
    }
  }
- let frame;
- function draw(){cancelAnimationFrame(frame);frame=requestAnimationFrame(layout)}
+ // Never cancel a pending layout: a moving map asks again every frame, which would starve it.
+ let frame=0;
+ function draw(){frame||=requestAnimationFrame(()=>{frame=0;layout()})}
  m.on('move',draw);m.on('resize',draw);m.on('moveend',draw);
  const observer=new ResizeObserver(draw);observer.observe(node);
  draw();
- return ()=>{observer.disconnect();cancelAnimationFrame(frame);layer.remove()};
+ return ()=>{for(const type of ['move','resize','moveend'])m.off(type,draw);observer.disconnect();cancelAnimationFrame(frame);layer.remove()};
 }
 
 function VenueMap({shows}){
  const [days,setDays]=useState(7),[area,setArea]=useState('All'),[selected,select]=useState(null);
  const [mode,setMode]=useState('3D'),[fallback,setFallback]=useState(false);
- const [failed,fail]=useState(false);
- const host=useRef(null),map=useRef(null),close=useRef(null);
+ const [failed,fail]=useState(false),[loading,setLoading]=useState(true);
+ const host=useRef(null),map=useRef(null),close=useRef(null),shownArea=useRef(null);
  const today=nyDay();
  const venues=useMemo(()=>venueAgenda(shows,today,days).filter(v=>area==='All'||area===v.area),[shows,today,days,area]);
  const active=venues.find(v=>v.name===selected);
  function dismiss(){select(null);map.current?.showAll?.()}
  function open(v){
    select(v.name);
-   if(mode==='3D')map.current?.easeTo({center:[v.lng,v.lat],zoom:16,pitch:56,bearing:-23,offset:[0,-host.current.clientHeight*.27],duration:prefersReducedMotion()?0:850});
+   if(mode==='3D')map.current?.focus(v);
    else map.current?.setView([v.lat,v.lng],16,{animate:false});
    if(mode==='2D'&&map.current)map.current.panBy([0,Math.round(host.current.clientHeight*.29)],{animate:false});
    host.current?.scrollIntoView({block:'nearest'});
  }
+ // The 3D city stays mounted while filters change; only its venues are replaced.
  useEffect(()=>{
+   if(mode!=='3D')return;
+   let disposed=false,city=null;
+   function flat(){if(!disposed){setFallback(true);setMode('2D')}}
+   setLoading(true);
+   const timer=setTimeout(flat,25000);
+   import('./city-map.js').then(m=>disposed?null:m.createCityMap(host.current,{
+     onClose:()=>select(null),onLost:flat,reducedMotion:prefersReducedMotion
+   })).then(c=>{
+     clearTimeout(timer);
+     if(disposed){c?.destroy();return}
+     city=map.current=c;setLoading(false);
+   }).catch(err=>{clearTimeout(timer);console.warn('[venue map] 3D unavailable',err);flat()});
+   return ()=>{disposed=true;clearTimeout(timer);city?.destroy();map.current=null;shownArea.current=null};
+ },[mode]);
+ useEffect(()=>{
+   if(mode!=='3D'||loading||!map.current)return;
+   const m=map.current;
+   m.setVenues(venues,{fit:shownArea.current!==area});
+   shownArea.current=area;
+   return venueLabels(m,host.current,venues,v=>openRef.current(v),m.project);
+ },[venues,mode,loading]);
+ useEffect(()=>{
+   if(mode!=='2D')return;
    let disposed=false,clearLabels;
-   if(mode==='3D'){
-     function flat(){if(!disposed){setFallback(true);setMode('2D')}}
-     const timer=setTimeout(flat,25000);
-     loadCity().then(gl=>{
-       if(disposed)return;
-       const m=map.current=cityView(gl,host.current,venues,open,()=>select(null));
-       clearLabels=venueLabels(m,host.current,venues,open,v=>m.project([v.lng,v.lat]));
-       m.once('load',()=>clearTimeout(timer));
-       m.once('webglcontextlost',flat);
-     }).catch(flat);
-     return ()=>{disposed=true;clearTimeout(timer);clearLabels?.();map.current?.remove();map.current=null};
-   }
    loadVenueMap().then(L=>{
      if(disposed)return;
      const m=map.current=L.map(host.current,{scrollWheelZoom:false});
@@ -952,6 +933,7 @@ function VenueMap({shows}){
    }).catch(()=>{if(!disposed)fail(true)});
    return ()=>{disposed=true;clearLabels?.();map.current?.remove();map.current=null};
  },[venues,mode]);
+ const openRef=useRef(open);openRef.current=open;
  useEffect(()=>{if(selected)close.current?.focus({preventScroll:true})},[selected]);
  const toggle=(items,value,change)=>h('div',{className:'vm-toggle'},items.map(i=>h('button',{
    key:i,'aria-pressed':value===i,onClick:()=>change(i)
@@ -965,6 +947,7 @@ function VenueMap({shows}){
    h('div',{className:'vm-layout'},
      h('div',{className:'vm-frame'},
        h('div',{key:mode,ref:host,className:'vm-map','aria-label':'NYC venues'},failed?'Map unavailable. Choose a venue from the list.':null),
+       mode==='3D'&&loading&&h('small',{className:'cm-loading',role:'status'},'Loading the city…'),
        active&&h('aside',{className:'vm-card',role:'dialog','aria-label':active.name},
          h('button',{ref:close,className:'vm-close','aria-label':'Close calendar',onClick:dismiss},'×'),
          h('small',null,active.area+' · Next '+days+' days'),
