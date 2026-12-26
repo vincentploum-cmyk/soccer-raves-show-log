@@ -397,7 +397,7 @@ html:has(.flyer-view[open]){overflow:hidden}
 .night-cover{padding:0;min-width:0}.night-copy{font-size:15px;color:#e2d9f5;overflow-wrap:anywhere}
 .night-copy time{color:#d5baff;font-size:12px;font-weight:750;letter-spacing:.06em}
 .night-name{display:block;text-align:left;color:white;font-size:clamp(18px,2vw,25px);font-weight:750;line-height:1.12;margin:6px 0;cursor:zoom-in}
-.sales{gap:5px;margin-top:8px}.sales a,.plan-btn{display:inline-flex;align-items:center;font-size:14px;min-height:44px;padding:0 12px;border-radius:13px;background:#dbcaff;color:#241639;font-weight:700}
+.sales a{max-width:100%;overflow-wrap:anywhere;line-height:1.25;padding-block:6px}.sales{gap:5px;margin-top:8px}.sales a,.plan-btn{display:inline-flex;align-items:center;font-size:14px;min-height:44px;padding:0 12px;border-radius:13px;background:#dbcaff;color:#241639;font-weight:700}
 .plan-btn{margin-top:8px;background:#ffffff12;color:white;border:1px solid #ffffff38}
 @media(max-width:900px){.plan-grid,.night-grid{grid-template-columns:1fr}.nav-links{min-width:0;gap:10px}.nav-link{padding-inline:2px;font-size:13px}.site-nav-inner{grid-template-columns:minmax(0,1fr) auto}.night-tile{padding:12px;gap:12px}.plan-grid>section{padding:14px}.switcher button{padding:0 11px}.up-next h2{flex-basis:100%}.night-copy .sales{margin-left:0}.up-next select{font-size:14px!important;max-width:52%}}
 </style><style>
@@ -583,6 +583,7 @@ function openArt(show,src){
  el('div',info,[show.date&&formatDate(show.date),show.venue].filter(Boolean).join(' · '));
  if(show.links)for(const [k,url] of Object.entries(show.links)){
    const a=el('a',info,sellers[k]+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.style.marginRight='16px';
+   ticketInfo(url).then(data=>{if(a.isConnected)a.textContent=ticketLabel(k,data.price)});
  }
  if(show.id!=null){const link=el('a',info,'Listen on Spotify ↗');link.href='https://open.spotify.com/search/'+encodeURIComponent(show.artist);link.target='_blank';link.rel='noopener'}
  dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
@@ -599,13 +600,58 @@ function linkedShow(e,shows){
  return shows.find(s=>s.date===e.date&&((s.artist||'').trim().toLowerCase()===e.artist.trim().toLowerCase()||
  (e.links.D&&e.links.D===s.dice_url)||(e.links.C&&e.links.C===s.crowdvolt_url)||s.note===e.links.R&&!!e.links.R));
 }
+// Share pending lookups across artwork, cards, map popups and the flyer.
+const ticketCache=new Map();
+function ticketInfo(url){
+ const entry=ticketCache.get(url);
+ if(entry&&entry.expires>Date.now())return entry.request;
+ const record={expires:Infinity};
+ record.request=fetch('/api/event-image?url='+encodeURIComponent(url),{signal:AbortSignal.timeout?.(15000)})
+   .then(res=>res.ok?res.json():{})
+   .catch(()=>({}))
+   .then(data=>{
+     record.expires=Date.now()+(data?.price!=null?300000:60000);
+     return data||{};
+   });
+ ticketCache.set(url,record);
+ return record.request;
+}
+function ticketLabel(key,price){
+ const valid=typeof price==='number'&&Number.isFinite(price)&&price>=0;
+ const amount=valid?(price===0?'Free':'from $'+price.toFixed(Number.isInteger(price)?0:2)):'';
+ return sellers[key]+(amount?' · '+amount:'')+' ↗';
+}
+function SellerLink({seller,url}){
+ const ref=useRef(null);
+ const [price,setPrice]=useState(null);
+ useEffect(()=>{
+   let visible=false,disposed=false,timer;
+   async function refresh(){
+     clearTimeout(timer);
+     if(!visible||disposed||document.hidden)return;
+     const data=await ticketInfo(url);
+     if(disposed)return;
+     setPrice(data.price);
+     clearTimeout(timer);
+     if(visible)timer=setTimeout(refresh,300500);
+   }
+   const observer=new IntersectionObserver(([entry])=>{
+     visible=entry.isIntersecting;
+     if(visible)refresh();else clearTimeout(timer);
+   },{rootMargin:'120px'});
+   observer.observe(ref.current);
+   document.addEventListener('visibilitychange',refresh);
+   return ()=>{disposed=true;clearTimeout(timer);observer.disconnect();document.removeEventListener('visibilitychange',refresh)};
+ },[url]);
+ return h('a',{ref,href:url,target:'_blank',rel:'noopener noreferrer'},ticketLabel(seller,price));
+}
 function Sales({event}){
  const links=event.links||schedule.find(e=>linkedShow(e,[event]))?.links||{};
  const urls={...links,D:event.dice_url||links.D,C:event.crowdvolt_url||links.C};
  const keys=Object.keys(sellers).filter(k=>/^https?:\/\//i.test(urls[k]||''));
- return keys.length?h('div',{className:'sales'},keys.map(k=>h('a',{key:k,href:urls[k],target:'_blank',rel:'noopener noreferrer'},sellers[k]+' ↗'))):null;
+ return keys.length?h('div',{className:'sales'},keys.map(k=>h(SellerLink,{key:k+urls[k],seller:k,url:urls[k]}))):null;
 }
-const covers=new Map();
+
 function Night({event,onPlan,people,me}){
  const ref=useRef(null);
  const [art,setArt]=useState(event.artist_image_url||event.media?.find(m=>m.kind==='photo')?.url);
@@ -619,12 +665,8 @@ function Night({event,onPlan,people,me}){
        for(const url of [event.links.D,event.links.R,event.links.C].filter(Boolean)){
          if(pending.signal.aborted)return;
          try{
-           if(!covers.has(url)){
-             const res=await fetch('/api/event-image?url='+encodeURIComponent(url),{signal:pending.signal});
-             if(!res.ok)continue;
-             covers.set(url,(await res.json()).imageUrl);
-           }
-           const src=covers.get(url);
+           const src=(await ticketInfo(url)).imageUrl;
+           if(pending.signal.aborted)return;
            if(src&&src.startsWith('https://')&&!src.includes('/opengraph-image')){setArt(src);break}
          }catch{}
        }
