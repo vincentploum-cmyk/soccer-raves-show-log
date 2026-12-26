@@ -481,7 +481,7 @@ export async function createCityMap(host, { onClose, onLost, reducedMotion = () 
     focus(venue) {
       const [x, z] = place(venue), distance = 620;
       // Aim nearer the viewer than the venue, which lifts it clear of the event card.
-      const lift = distance * .24;
+      const lift = distance * (camera.aspect < .8 ? .85 : .6);
       fly(new T.Vector3(x + Math.sin(BEARING) * lift, 0, z + Math.cos(BEARING) * lift), distance, { pitch: .98 });
     },
     destroy() {

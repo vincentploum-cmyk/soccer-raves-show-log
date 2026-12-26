@@ -422,7 +422,7 @@ html:has(.flyer-view[open]){overflow:hidden}
 .vm-list button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px;text-align:left;border-radius:12px}
 .vm-list button:hover{background:#534475;color:white}
 .vm small,.vm time{display:block;font-size:13px;opacity:.8}
-.vm-card{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);width:min(350px,94%);max-height:58%;overflow:auto;padding:18px;border-radius:18px;background:#191821;color:white;border:1px solid #ffffff38;box-shadow:0 12px 40px #0009}
+.vm-card{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);width:min(400px,94%);max-height:min(75%,68svh);overflow:auto;overscroll-behavior:contain;padding:0 14px 10px;border-radius:18px;background:#191821;color:white;border:1px solid #ffffff38;box-shadow:0 12px 40px #0009}
 .vm-card h2{margin:6px 0 12px;font-size:22px}
 .vm-card article{padding:12px 0;border-top:1px solid #ffffff26;overflow-wrap:anywhere}
 .vm time{color:#dfc6ff;margin-bottom:6px}
@@ -430,7 +430,16 @@ html:has(.flyer-view[open]){overflow:hidden}
 .vm-event-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.vm-event-row .sales{margin:0}
 .vm .vm-crew{flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0;font-size:14px;line-height:1.25;text-align:left;color:#e2d9f5}
 .vm button.vm-crew:hover{color:white;text-decoration:underline}.vm-crew .stacked-avatars{flex:none}
-.vm .vm-close{float:right;font-size:25px;width:44px;height:44px;background:#ffffff14;border-radius:50%}
+.vm .vm-card .vm-close{float:right;position:sticky;top:10px;z-index:2;margin-top:10px;font-size:25px;width:44px;height:44px;background:#353342;border-radius:50%}
+.vm-summary{position:sticky;top:0;z-index:1;padding:12px 48px 10px 0;background:#191821}
+.vm-summary h2{margin:3px 0 0;font-size:20px}
+.vm-front{display:block;border:0;width:100%;height:clamp(200px,25svh,245px);object-fit:cover;border-radius:12px;margin-bottom:10px}
+.vm-front:not([src]){display:none}
+.vm-event{display:grid;grid-template-columns:clamp(74px,25%,96px) minmax(0,1fr);gap:12px;align-items:start;cursor:zoom-in}
+.vm-event .night-cover,.vm-event .friend-row-art{width:100%;height:auto;aspect-ratio:1;border-radius:10px}
+.vm-event .night-name{font-size:16px;font-weight:700;padding:0;line-height:1.25}
+.vm-event .sales{display:flex;flex-wrap:wrap}
+.vm-event .sales a{font-size:13px;padding:6px 9px}
 .vm-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.58) brightness(1.32) contrast(.92)}
 .vm-labels,.vm-labels svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .vm-labels path{stroke:#e8dcff;stroke-width:1;opacity:.49;fill:none}
@@ -453,7 +462,7 @@ html:has(.flyer-view[open]){overflow:hidden}
 @container (max-width:619px){
  .vm .vm-labels button{font-size:11px;line-height:13px;white-space:normal;max-width:36%;padding:3px 5px;min-height:26px}
 }
-@media(max-width:760px){.vm-layout{--height:730px}.vm-card{max-height:38svh}}
+@media(max-width:760px){.vm-layout{--height:730px}.vm-card{max-height:64svh}}
 </style>
 </head>
 <body>
@@ -660,7 +669,7 @@ function Sales({event}){
  return keys.length?h('div',{className:'sales'},keys.map(k=>h(SellerLink,{key:k+urls[k],seller:k,url:urls[k]}))):null;
 }
 
-function Night({event,onPlan,people,me}){
+function Night({event,onPlan,people,me,crew,inPopup=false}){
  const ref=useRef(null);
  const [art,setArt]=useState(event.artist_image_url||event.media?.find(m=>m.kind==='photo')?.url);
  useEffect(()=>{
@@ -683,12 +692,12 @@ function Night({event,onPlan,people,me}){
    observer.observe(ref.current);
    return ()=>{observer.disconnect();pending.abort()};
  },[event,art]);
- return h('article',{ref,className:'night-tile',onClick:e=>{if(!e.target.closest('a,button'))openArt(event,art)}},
+ return h('article',{ref,className:inPopup?'vm-event':'night-tile',onClick:e=>{if(!e.target.closest('a,button'))openArt(event,art)}},
    h('button',{className:'night-cover',onClick:()=>openArt(event,art),'aria-label':'View artwork for '+event.artist},
      h(ArtistPhoto,{artist:event.artist,imgUrl:art,className:'friend-row-art'})),
-   h('div',{className:'night-copy'},h('time',null,formatDate(event.date)),h('button',{className:'night-name',onClick:()=>openArt(event,art)},event.artist),
-    event.venue&&h('div',null,event.venue),people&&h('p',null,people),me&&h('strong',null,me),
-    h(Sales,{event}),onPlan&&h('button',{className:'plan-btn',onClick:()=>onPlan(event)},event.id!=null?'My tickets':'+ Add to crew calendar')));
+   h('div',{className:'night-copy'},h('time',{dateTime:event.date},formatDate(event.date)),h('button',{className:'night-name',onClick:()=>openArt(event,art)},event.artist),
+    !inPopup&&event.venue&&h('div',null,event.venue),people&&h('p',null,people),me&&h('strong',null,me),
+    crew?h('div',{className:'vm-event-row'},h(Sales,{event}),crew):h(Sales,{event}),onPlan&&h('button',{className:'plan-btn',onClick:()=>onPlan(event)},event.id!=null?'My tickets':'+ Add to crew calendar')));
 }
 function Upcoming({shows,filter,onPlan,range}){
  const [month,select]=useState(''),[source,setSource]=useState(''),[limit,setLimit]=useState(12);
@@ -761,7 +770,7 @@ function venueAgenda(shows,today,days){
  for(const e of schedule){
    const saved=linkedShow(e,shows);
    if(saved)used.add(saved);
-   add(saved?{...e,...saved,links:e.links}:e,e.venue||e.artist.split(' - ').pop());
+   add(saved?{...e,...saved,artist_image_url:saved.artist_image_url||e.artist_image_url,links:e.links}:e,e.venue||e.artist.split(' - ').pop());
  }
  for(const s of shows)if(!used.has(s))add(s);
  for(const v of venues)v.events.sort((a,b)=>a.date.localeCompare(b.date));
@@ -882,6 +891,54 @@ function venueLabels(m,node,venues,open,project){
  return ()=>{for(const type of ['move','resize','moveend'])m.off(type,draw);observer.disconnect();cancelAnimationFrame(frame);layer.remove()};
 }
 
+// Street cameras are separate from approximate map pins. [panorama, latitude, longitude, heading]
+const venueViews = {
+ 'Elsewhere':['Rd5ql6xqOHpS6fX1H6zHxg',40.70923626,-73.92303698,328.23],
+ 'Signal':['aM61gfVWRYWSljHwgO95Lg',40.7100925,-73.9333701,250.39],
+ 'Public Records':['aYYfbwJATClNrdjNwNB15A',40.6819747,-73.9864691,11.07],
+ 'Brooklyn Monarch':['ckvAPCbWYchmhHopsS-v1A',40.7107241,-73.9363291,4.17],
+ 'SILO':['Q4tpvTYeP0ZaPEUR-GOojQ',40.7106587,-73.9230485,108.88],
+ 'Jupiter Disco':['wX4LL1lv2UcG73NgEExCxA',40.7081295,-73.9233824,295.54],
+ 'Pine Box Rock Shop':['obw-QzkjLTUUngTB9E9TTg',40.7054953,-73.932743,168.17],
+ 'Paragon':['sRNhSbXYMvRQpA_2DgBMFA',40.696256,-73.9339593,208.99],
+ 'feedbk':['R8aeOwA7C9cvZtqIZ1ML7g',40.7094953,-73.9330995,239.59],
+ 'Gabriela':['GOpSngukaILpFxx8it2flw',40.7216677,-73.9581462,301.93],
+ 'Brooklyn Pacha':['TxKoIykfB9J4LIA4LgQPEw',40.7111859,-73.9258368,167.93],
+ 'Refuge':['ee3kT6xbG0SotbryLXCFuQ',40.7118456,-73.9352826,153.89],
+ 'House of Yes':['LwrXk8ACyiSlyjsTRqwheg',40.7069162,-73.923434,242.3],
+ 'Superior Ingredients':['9XLiB-IEZCOxcqEvMJTj4w',40.7220881,-73.9576704,332.16],
+ '314 Scholes Street':['8_06vZtT6rFgy4iUvK9yug',40.7095177,-73.935756,103.28],
+ 'Industry City':['abDmwcvKsqoOTKGArY7gMA',40.6575171,-74.0066724,345.1],
+ '9 Bob Note':['NXB23Bi1k0naXI30jImn4w',40.7086135,-73.9378262,156.37],
+ 'Barclays Center':['eKAs-J-USlChMKDacohBeg',40.681663,-73.9750174,347.14],
+ 'Market Hotel':['97R87OaHlaixePCGKLPY8w',40.697037,-73.9345598,188.47],
+ 'Xanadu':['0fpvU1yK9hKMZG_ggNCeVg',40.7064131,-73.9218512,81.69],
+ 'KEYBAR':['AcO2QxmEuHwa8AepJ25uPg',40.6999967,-73.9293355,296.14],
+ 'Bossa Nova Civic Club':['PPPLppWdJaHvlnnYcx5sHw',40.6978174,-73.9279611,2.55],
+ 'Brooklyn Steel':['41c5Wc1PN8uBIxHOwly2JQ',40.7191597,-73.9386607,334.72],
+ '3 Dollar Bill':['h_hn1BtwaWWkOFwjvPKWvg',40.7085527,-73.9383352,172.93],
+ 'Somewhere Nowhere NYC':['20fIB4o6x7bERlg3xH9DpQ',40.7444625,-73.9925262,249.32],
+ 'Marquee New York':['Znn3EcHMBesEuic6m_EuvQ',40.7499685,-74.0025241,300.39],
+ 'Sony Hall':['sIdetoiRH-C71w2P5yQPYQ',40.7594915,-73.9871906,81.14],
+ 'Elsie Rooftop NYC':['2lwgAx7r6qXvMZ7nUFwEWg',40.7536663,-73.9871877,60.63],
+ 'Bowery Ballroom':['aTkGOQ1AHpUa3vw0sbIQXQ',40.7202497,-73.9934362,21.52],
+ 'Arlo Williamsburg':['5B81xy79mtMpkhRbEhKMDw',40.7213859,-73.9584345,300.48],
+ 'Outer Heaven':['cdDIzgi_C1uwfqP69vUgVw',40.7218654,-73.9919876,297.59],
+ 'Terminal 5':['VNSt6-CI6-h6xe6MFni5uw',40.7699371,-73.9925904,215.52],
+ '99 Scott':['Msp0ESnh9ht6Gf_rd5xnSQ',40.7105772,-73.9230136,290],
+ 'DROM':['SMshSl99hZLIe2nLC1gmWg',40.7251502,-73.9841772,300],
+ 'Madison Square Garden':['Sk-U5JClX0Li7Vq-kwT77A',40.7502628,-73.9908987,240],
+ 'Under the K Bridge':['m45Ligkre5HxkdukkObD3Q',40.7248557,-73.9367765,60]
+};
+function VenueFront({name}){
+ if(name==='Brooklyn Storehouse')return h('a',{href:'https://spacesstories.com/space/brooklyn-storehouse/',target:'_blank',rel:'noopener noreferrer'},
+   h('img',{className:'vm-front',src:'https://spacesstories.com/app/uploads/2024/03/bsh-00003-2560x1440.jpg',alt:'Brooklyn Storehouse exterior · Spaces & Stories',onError:e=>e.currentTarget.removeAttribute('src')}));
+ if(!venueViews[name])return null;
+ const [id,lat,lng,heading]=venueViews[name];
+ return h('iframe',{className:'vm-front',title:'Street view near '+name,allowFullScreen:true,
+   referrerPolicy:'strict-origin-when-cross-origin',
+   src:`https://www.google.com/maps/embed?pb=!4v1798311082406!6m8!1m7!1s${id}!2m2!1d${lat}!2d${lng}!3f${heading}!4f0!5f0.7820865974627469`});
+}
 // Google Maps fills in the start and live travel times. Search by name, since our points are approximate.
 const directionsUrl=v=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(v.name.replace(/ (NYC|New York)$/,'')+', '+(v.area==='Manhattan'?'New York':v.area)+', NY');
 
@@ -954,7 +1011,7 @@ function VenueMap({shows,friends,user,onOpenGoing}){
    return ()=>{disposed=true;clearLabels?.();map.current?.remove();map.current=null};
  },[venues,mode]);
  const openRef=useRef(open);openRef.current=open;
- useEffect(()=>{if(selected)close.current?.focus({preventScroll:true})},[selected]);
+ useEffect(()=>{if(selected){close.current?.focus({preventScroll:true});close.current?.closest('aside')?.scrollIntoView({block:'nearest'})}},[selected]);
  const toggle=(items,value,change)=>h('div',{className:'vm-toggle'},items.map(i=>h('button',{
    key:i,'aria-pressed':value===i,onClick:()=>change(i)
  },typeof i==='number'?'Next '+i+' days':i)));
@@ -968,16 +1025,15 @@ function VenueMap({shows,friends,user,onOpenGoing}){
      h('div',{className:'vm-frame'},
        h('div',{key:mode,ref:host,className:'vm-map','aria-label':'NYC venues'},failed?'Map unavailable. Choose a venue from the list.':null),
        mode==='3D'&&loading&&h('small',{className:'cm-loading',role:'status'},'Loading the city…'),
-       active&&h('aside',{className:'vm-card',role:'dialog','aria-label':active.name},
+       active&&h('aside',{key:active.name,className:'vm-card',role:'dialog','aria-label':active.name},
          h('button',{ref:close,className:'vm-close','aria-label':'Close calendar',onClick:dismiss},'×'),
-         h('small',null,active.area+' · Next '+days+' days'),
-         h('h2',null,active.name),
+         h('div',{className:'vm-summary'},h('small',null,active.area+' · Next '+days+' days'),
+         h('h2',null,active.name)),
+         h(VenueFront,{name:active.name}),
          h('a',{className:'vm-directions',href:directionsUrl(active),target:'_blank',rel:'noopener noreferrer','aria-label':'Directions to '+active.name+' in Google Maps'},'Directions ↗'),
-         active.events.length?active.events.map((e,i)=>h('article',{key:i},
-           h('time',{dateTime:e.date},new Date(e.date+'T12:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})),
-           h('strong',null,e.artist),
-           h('div',{className:'vm-event-row'},h(Sales,{event:e}),h(EventCrew,{event:e,friends,user,onOpen:onOpenGoing}))
-         )):h('p',null,'No events listed for these dates.')
+         active.events.length?active.events.map((e,i)=>h(Night,{
+           key:[e.id,e.date,e.artist,i].join('|'),event:e,inPopup:true,crew:h(EventCrew,{event:e,friends,user,onOpen:onOpenGoing})
+         })):h('p',null,'No events listed for these dates.')
        )
      ),
      h('div',{className:'vm-list'},
