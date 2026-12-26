@@ -402,15 +402,29 @@ html:has(.flyer-view[open]){overflow:hidden}
 @media(max-width:900px){.plan-grid,.night-grid{grid-template-columns:1fr}.nav-links{min-width:0;gap:10px}.nav-link{padding-inline:2px;font-size:13px}.site-nav-inner{grid-template-columns:minmax(0,1fr) auto}.night-tile{padding:12px;gap:12px}.plan-grid>section{padding:14px}.switcher button{padding:0 11px}.up-next h2{flex-basis:100%}.night-copy .sales{margin-left:0}.up-next select{font-size:14px!important;max-width:52%}}
 </style><style>
 .vm-tools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 8px}
-.vm-map .maplibregl-ctrl-group button{background:#fff;color:#111}
-.vm-map .maplibregl-ctrl-attrib a{color:#222}
-.vm-map .maplibregl-ctrl-attrib-button{background-color:white}
-.vm .vm-card{z-index:3}
+.cm-canvas{display:block;width:100%;height:100%;cursor:grab;outline-offset:-3px}.cm-canvas:active{cursor:grabbing}
+.cm-overlay{position:absolute;inset:0;overflow:hidden;pointer-events:none}.cm-overlay>*{position:absolute;left:0;top:0}
+.cm-overlay [hidden]{display:none!important}
+.vm .cm-pin{width:44px;height:44px;margin:-22px;padding:0;min-height:0;display:grid;place-items:center;pointer-events:auto}
+.cm-pin b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#474457;border:2px solid #dddce6;color:white;font:700 12px/1 system-ui;box-shadow:0 1px 6px #0009}
+.cm-pin.cm-live b{width:26px;height:26px;background:#d81b74;border-color:white}
+.cm-pin.cm-group b{width:36px;height:36px;background:#5534ad;border-color:#e4daff;font-size:15px}
+.cm-pin.cm-chosen{z-index:3}.cm-pin.cm-chosen b{outline:4px solid #ffffff80}.cm-pin.cm-chosen span{font-size:15px}
+.cm-pin:hover{z-index:2}.cm-pin:hover b{filter:brightness(1.25)}
+.cm-pin span{position:absolute;bottom:38px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 13px/1.3 system-ui;color:white;text-shadow:0 0 4px #0b0a16,0 0 4px #0b0a16,0 1px 2px #0b0a16}
+.cm-area{margin:-9px 0 0;font:600 12px/18px system-ui;color:#cfc8e8;text-shadow:0 0 4px #0b0a16,0 0 4px #0b0a16;white-space:nowrap;translate:-50% 0}
+.cm-water{color:#8fb4e8;font-style:italic}
+.cm-buttons{position:absolute;top:10px;right:10px;display:grid;gap:6px}
+.vm .cm-buttons button{width:44px;height:44px;min-height:0;padding:0;border-radius:12px;background:#1b1928e6;color:white;border:1px solid #ffffff38;font-size:20px}
+.vm .cm-buttons button:hover{background:#534475}
+.cm-credit{position:absolute;right:0;bottom:0;padding:2px 8px;font-size:11px;background:#15131fcc;color:#ddd;border-top-left-radius:8px}.cm-credit a{color:#d8c4ff}
+.cm-loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.vm .vm-card{z-index:4}
 @media(max-width:500px){.vm-tools .vm-toggle button{font-size:12px;padding:0 7px}.vm-tools .vm-toggle{gap:2px}}
 .vm-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;margin-top:14px;--height:clamp(390px,63vh,740px)}
 .vm-frame,.vm-list{height:var(--height);border-radius:20px;background:#15151d;overflow:hidden}
 .vm-frame{position:relative;isolation:isolate}
-.vm-map{height:100%;z-index:0;background:#17171d}
+.vm-map{position:relative;height:100%;z-index:0;background:#17171d}
 .vm button{cursor:pointer;background:transparent;color:inherit;border:none;font:inherit}
 .vm-toggle{display:flex;gap:4px;margin:8px 0}
 .vm-toggle button{border-radius:24px;padding:0 13px;min-height:44px;background:#ffffff14;font-size:14px}
@@ -540,7 +554,8 @@ html:has(.flyer-view[open]){overflow:hidden}
     "react-dom": "https://esm.sh/react-dom@18.2.0",
     "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
     "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2",
-    "three": "https://esm.sh/three@0.170.0"
+    "three": "https://esm.sh/three@0.170.0",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
 </script>
@@ -727,95 +742,46 @@ function loadVenueMap(){
  return mapAssets;
 }
 
-let cityAssets;
-function loadCity(){
- if(!cityAssets)cityAssets=new Promise((resolve,reject)=>{
-   const base='https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl';
-   const css=document.createElement('link');
-   css.rel='stylesheet';css.href=base+'.css';document.head.append(css);
-   const js=document.createElement('script');
-   js.src=base+'.js';js.onload=()=>resolve(window.maplibregl);js.onerror=reject;document.head.append(js);
- });
- return cityAssets;
-}
-
-function cityView(gl,node,venues,open,close){
- const m=new gl.Map({container:node,style:'https://tiles.openfreemap.org/styles/dark',
-   center:[-73.963,40.721],zoom:11,pitch:48,bearing:-18,maxPitch:70,maxZoom:19,
-   attributionControl:false});
- m.addControl(new gl.AttributionControl({compact:true}),'bottom-right');
- m.addControl(new gl.NavigationControl({visualizePitch:true}),'top-right');
- const bounds=new gl.LngLatBounds();
- venues.forEach(v=>bounds.extend([v.lng,v.lat]));
- m.fitBounds(bounds,{padding:44,animate:false,bearing:-18,pitch:48});
- m.on('load',()=>{
-   m.setLayoutProperty('building','visibility','none');
-   m.setPaintProperty('water','fill-color','#172641');
-   m.addLayer({id:'skyline',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:13,
-     paint:{
-       'fill-extrusion-height':['coalesce',['get','render_height'],7],
-       'fill-extrusion-base':['coalesce',['get','render_min_height'],0],
-       'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],7],0,'#55566f',35,'#9185c5',150,'#edbaff'],
-       'fill-extrusion-opacity':0.89
-     }},m.getLayer('highway_name_other')?'highway_name_other':undefined);
-   m.addSource('clubs',{type:'geojson',cluster:true,clusterRadius:43,clusterMaxZoom:17,
-     data:{type:'FeatureCollection',features:venues.map(v=>({type:'Feature',properties:{name:v.name,count:v.events.length},
-       geometry:{type:'Point',coordinates:[v.lng,v.lat]}}))}});
-   const cluster=['has','point_count'];
-   m.addLayer({id:'pins',type:'circle',source:'clubs',paint:{
-     'circle-radius':['case',cluster,18,['>', ['get','count'],0],10,7],
-     'circle-color':['case',cluster,'#6942c2',['>', ['get','count'],0],'#ff409c','#474457'],
-     'circle-stroke-width':2,'circle-stroke-color':'#fff','circle-pitch-alignment':'viewport','circle-pitch-scale':'viewport'
-   }});
-   const font=m.getStyle().layers.find(l=>l.type==='symbol'&&l.layout?.['text-font'])?.layout['text-font'];
-   m.addLayer({id:'numbers',type:'symbol',source:'clubs',filter:cluster,
-     layout:{'text-field':'{point_count}','text-size':15,'text-allow-overlap':true,...(font?{'text-font':font}:{})},
-     paint:{'text-color':'#ffffff'}});
-   m.addLayer({id:'names',type:'symbol',source:'clubs',filter:['!',cluster],minzoom:13,
-     layout:{'text-field':'{name}','text-size':14,'text-anchor':'bottom','text-offset':[0,-1.1],...(font?{'text-font':font}:{})},
-     paint:{'text-color':'#fff','text-halo-color':'#151524','text-halo-width':2}});
-   m.on('mouseenter','pins',()=>m.getCanvas().style.cursor='pointer');
-   m.on('mouseleave','pins',()=>m.getCanvas().style.cursor='');
-   m.on('click',async e=>{
-     const f=m.queryRenderedFeatures(e.point,{layers:['pins','names']})[0];
-     if(!f)return close();
-     if(f.properties.cluster){
-       const zoom=await m.getSource('clubs').getClusterExpansionZoom(f.properties.cluster_id);
-       close();m.easeTo({center:f.geometry.coordinates,zoom:Math.min(19,zoom+.4),pitch:55});
-     }else open(venues.find(v=>v.name===f.properties.name));
-   });
- });
- return m;
-}
-
 function VenueMap({shows}){
  const [days,setDays]=useState(7),[area,setArea]=useState('All'),[selected,select]=useState(null);
  const [mode,setMode]=useState('3D'),[fallback,setFallback]=useState(false);
- const [failed,fail]=useState(false);
- const host=useRef(null),map=useRef(null),close=useRef(null);
+ const [failed,fail]=useState(false),[loading,setLoading]=useState(true);
+ const host=useRef(null),map=useRef(null),close=useRef(null),shownArea=useRef(null);
  const today=nyDay();
  const venues=useMemo(()=>venueAgenda(shows,today,days).filter(v=>area==='All'||area===v.area),[shows,today,days,area]);
  const active=venues.find(v=>v.name===selected);
  function open(v){
    select(v.name);
-   if(mode==='3D')map.current?.easeTo({center:[v.lng,v.lat],zoom:16,pitch:56,bearing:-23,offset:[0,-host.current.clientHeight*.27],duration:prefersReducedMotion()?0:850});
+   if(mode==='3D')map.current?.focus(v);
    else map.current?.setView([v.lat,v.lng],16,{animate:false});
    if(mode==='2D'&&map.current)map.current.panBy([0,Math.round(host.current.clientHeight*.29)],{animate:false});
    host.current?.scrollIntoView({block:'nearest'});
  }
+ // The 3D city stays mounted while filters change; only its venues are replaced.
  useEffect(()=>{
+   if(mode!=='3D')return;
+   let disposed=false,city=null;
+   function flat(){if(!disposed){setFallback(true);setMode('2D')}}
+   setLoading(true);
+   const timer=setTimeout(flat,25000);
+   import('./city-map.js').then(m=>disposed?null:m.createCityMap(host.current,{
+     onOpen:v=>openRef.current(v),onClose:()=>select(null),onLost:flat,reducedMotion:prefersReducedMotion
+   })).then(c=>{
+     clearTimeout(timer);
+     if(disposed){c?.destroy();return}
+     city=map.current=c;setLoading(false);
+   }).catch(err=>{clearTimeout(timer);console.warn('[venue map] 3D unavailable',err);flat()});
+   return ()=>{disposed=true;clearTimeout(timer);city?.destroy();map.current=null;shownArea.current=null};
+ },[mode]);
+ useEffect(()=>{
+   if(mode!=='3D'||loading||!map.current)return;
+   map.current.setVenues(venues,{fit:shownArea.current!==area});
+   shownArea.current=area;
+ },[venues,mode,loading]);
+ useEffect(()=>{if(mode==='3D'&&!loading)map.current?.select(selected)},[selected,mode,loading]);
+ useEffect(()=>{
+   if(mode!=='2D')return;
    let disposed=false;
-   if(mode==='3D'){
-     function flat(){if(!disposed){setFallback(true);setMode('2D')}}
-     const timer=setTimeout(flat,25000);
-     loadCity().then(gl=>{
-       if(disposed)return;
-       const m=map.current=cityView(gl,host.current,venues,open,()=>select(null));
-       m.once('load',()=>clearTimeout(timer));
-       m.once('webglcontextlost',flat);
-     }).catch(flat);
-     return ()=>{disposed=true;clearTimeout(timer);map.current?.remove();map.current=null};
-   }
    loadVenueMap().then(L=>{
      if(disposed)return;
      const m=map.current=L.map(host.current,{scrollWheelZoom:false});
@@ -836,6 +802,7 @@ function VenueMap({shows}){
    }).catch(()=>{if(!disposed)fail(true)});
    return ()=>{disposed=true;map.current?.remove();map.current=null};
  },[venues,mode]);
+ const openRef=useRef(open);openRef.current=open;
  useEffect(()=>{if(selected)close.current?.focus({preventScroll:true})},[selected]);
  const toggle=(items,value,change)=>h('div',{className:'vm-toggle'},items.map(i=>h('button',{
    key:i,'aria-pressed':value===i,onClick:()=>change(i)
@@ -845,10 +812,11 @@ function VenueMap({shows}){
    h('div',{className:'vm-tools'},toggle(['All','Brooklyn','Manhattan'],area,a=>{setArea(a);select(null)}),
      toggle(['3D','2D'],mode,value=>{select(null);setFallback(false);setMode(value)})),
    fallback&&h('small',null,'3D unavailable. Showing the street map.'),
-   h('div',{className:'vm-key'},h('span',null,'Upcoming events'),h('span',null,'No events listed'),h('span',null,'Tap a number to zoom in')),
+   h('div',{className:'vm-key'},h('span',null,'Upcoming events'),h('span',null,'No events listed'),h('span',null,mode==='3D'?'Purple circles group venues. Tap to zoom in. Drag to move, right-drag or two fingers to turn.':'Tap a number to zoom in')),
    h('div',{className:'vm-layout'},
      h('div',{className:'vm-frame'},
        h('div',{key:mode,ref:host,className:'vm-map','aria-label':'NYC venues'},failed?'Map unavailable. Choose a venue from the list.':null),
+       mode==='3D'&&loading&&h('small',{className:'cm-loading',role:'status'},'Loading the city…'),
        active&&h('aside',{className:'vm-card',role:'dialog','aria-label':active.name},
          h('button',{ref:close,className:'vm-close','aria-label':'Close calendar',onClick:()=>select(null)},'×'),
          h('small',null,active.area+' · Next '+days+' days'),
