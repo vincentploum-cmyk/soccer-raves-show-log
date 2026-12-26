@@ -489,22 +489,22 @@ html:has(.flyer-view[open]){overflow:hidden}
 <style>
 .plans-panel{background:linear-gradient(105deg,#302050e6,#18152bd9);border:1px solid #ffffff25;border-radius:16px;margin-bottom:14px}
 .plans-panel+.toolbar{margin-top:0}
-.plans-panel summary{display:flex;align-items:center;gap:18px;cursor:pointer;list-style:none;padding:14px 16px;font-size:15px}
-.plans-panel summary::-webkit-details-marker{display:none}
-.plans-panel summary strong{margin-right:auto}
-.plans-panel summary span{white-space:nowrap;color:#ede7ff}
-.plans-panel summary b{color:#dfc4ff;margin-left:3px;font-variant-numeric:tabular-nums}
-.plans-panel summary:after{content:'';width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 2px 4px}
-.plans-panel[open] summary:after{transform:rotate(225deg);margin:4px 2px 0}
-.plans-panel[open] summary{border-bottom:1px solid #ffffff20;margin-bottom:12px}
-.plans-panel>*:not(summary){margin-inline:12px}
-.plans-panel[open]{padding-bottom:12px}
-.plans-panel .period{gap:8px}
+.plans-panel{padding:12px}
+.plans-panel .period{gap:8px;margin:0}
+.plans-panel .dash-line{justify-content:space-between}
+.plans-panel .plan-grid{margin-top:10px}
+.plans-panel .plan-grid h2{font-size:19px}
+.plans-panel .plan-grid p{line-height:1.4}
+.plans-panel .plan-grid .night-copy p{color:#fff;font-weight:650}
+.plans-panel .switcher button{padding-inline:12px}
+.plans-panel .plan-grid+section{margin-top:16px}
 .plans-panel .period strong{font-size:15px}
 @media(max-width:560px){
-.plans-panel summary{gap:9px;font-size:13px;padding:13px 10px;flex-wrap:wrap}
-.plans-panel summary:after{margin-left:auto}
-.plans-panel summary strong{margin-right:0}
+.plans-panel{padding:8px}
+.plans-panel .switcher{width:100%}
+.plans-panel .switcher button{flex:1;padding-inline:6px;font-size:14px}
+.plans-panel .period{width:100%;justify-content:center}
+.plans-panel .plan-grid{gap:8px}
 .plans-panel .period button{padding:0 12px}
 .plans-panel .plan-grid>section{padding:10px}
 .plans-panel .night-tile{gap:10px}
@@ -1092,13 +1092,13 @@ function VenueMap({shows,friends,user,onOpenGoing}){
 }
 
 function Plans({shows,friends,user,onPlan}){
- const [mode,setMode]=useState('Week'),[offset,move]=useState(0);
+ const [mode,setMode]=useState('Weekend'),[offset,move]=useState(0);
  const today=nyDay(),start=new Date(today+'T12:00:00Z');
- const week=mode==='Week';
- if(week)start.setUTCDate(start.getUTCDate()-(start.getUTCDay()+6)%7+offset*7);
+ const weekend=mode==='Weekend',week=weekend||mode==='Week';
+ if(week)start.setUTCDate(start.getUTCDate()-(start.getUTCDay()+6)%7+(weekend?4:0)+offset*7);
  else start.setUTCMonth(start.getUTCMonth()+offset,1);
  const end=new Date(start);
- if(week)end.setUTCDate(end.getUTCDate()+6);else end.setUTCMonth(end.getUTCMonth()+1,0);
+ if(week)end.setUTCDate(end.getUTCDate()+(weekend?2:6));else end.setUTCMonth(end.getUTCMonth()+1,0);
  const iso=d=>d.toISOString().slice(0,10),range=[iso(start),iso(end)];
  const dateLabel=d=>d.toLocaleString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
  const label=week?dateLabel(start)+' – '+dateLabel(end)+', '+end.getUTCFullYear():start.toLocaleString('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
@@ -1110,13 +1110,10 @@ function Plans({shows,friends,user,onPlan}){
    const t=mine(s),names=crew(s).map(f=>f.name);
    return h(Night,{key:s.id,event:s,onPlan:user?onPlan:null,people:names.length?(s.date<today?'Went · ':'Going · ')+names.join(', '):null,me:t&&(t.count>0?(s.date<today?'You went':'You’re going')+' · '+t.count+' ticket'+(t.count===1?'':'s'):'Interested')});
  }
- return h('details',{className:'dash plans-panel'},
- h('summary',null,h('strong',null,offset===0?(week?'This week':'This month'):label),
-   h('span',null,'My plans ',h('b',null,user?personal.length:'–')),
-   h('span',null,'Crew plans ',h('b',null,group.length))),
- h('div',{className:'dash-line'},h('h2',null,'Rave plans'),h('div',{className:'switcher'},['Week','Month'].map(m=>h('button',{key:m,'aria-pressed':mode===m,onClick:()=>{setMode(m);move(0)}},m)))),
- h('div',{className:'dash-line period'},h('button',{'aria-label':'Previous period',onClick:()=>move(offset-1)},'‹'),h('strong',{'aria-live':'polite'},label),h('button',{'aria-label':'Next period',onClick:()=>move(offset+1)},'›'),offset!==0&&h('button',{onClick:()=>move(0)},'Today')),
- h('div',{className:'plan-grid'},[['My plans',personal,user?'No plans yet. Add a rave below.':'Pick your name above to see your plans.'],['Crew plans',group,'No shared tickets for this '+mode.toLowerCase()+'.']].map(([title,items,empty])=>h('section',{key:title},h('h2',null,title,' ',h('small',null,items.length)),items.length?items.map(tile):h('p',null,empty)))),
+ return h('section',{className:'dash plans-panel','aria-label':'Rave plans'},
+ h('div',{className:'dash-line'},h('div',{className:'switcher'},['Weekend','Week','Month'].map(m=>h('button',{key:m,'aria-pressed':mode===m,onClick:()=>{setMode(m);move(0)}},m))),
+ h('div',{className:'dash-line period'},h('button',{'aria-label':'Previous period',onClick:()=>move(offset-1)},'‹'),h('strong',{'aria-live':'polite'},label),h('button',{'aria-label':'Next period',onClick:()=>move(offset+1)},'›'),offset!==0&&h('button',{onClick:()=>move(0)},'Reset'))),
+ h('div',{className:'plan-grid'},[['My plans',personal,user?'No plans yet. Add a rave below.':'Pick your name above to see your plans.'],['Crew plans',group,'No shared tickets for this '+mode.toLowerCase()+'.']].map(([title,items,empty])=>h('section',{key:title},h('h2',null,title,' ',h('small',null,title==='My plans'&&!user?'–':items.length)),items.length?items.map(tile):h('p',null,empty)))),
  other.length>0&&h('section',null,h('h2',null,'On the crew calendar'),h('div',{className:'night-grid'},other.map(tile))));
 }
 // ===== Utilities =====
