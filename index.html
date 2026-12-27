@@ -1319,7 +1319,7 @@ function Plans({shows,friends,user,onPlan}){
  const period=shows.filter(s=>s.date>=range[0]&&s.date<=range[1]).sort((a,b)=>Number(a.date<today)-Number(b.date<today)||a.date.localeCompare(b.date));
  const mine=s=>user&&s.tickets.find(t=>t.friend_id===user.id);
  const crew=s=>friends.filter(f=>f.id!==user?.id&&s.tickets.some(t=>t.friend_id===f.id&&!t.private&&t.count>0));
- const personal=period.filter(mine),group=period.filter(s=>crew(s).length);
+ const personal=period.filter(mine),group=period.filter(s=>s.tickets.some(t=>t.count>0&&!t.private));
  const cards=period.filter(s=>mine(s)||crew(s).length);
  function tile(s){
    const t=mine(s),attending=crew(s),past=s.date<today;
