@@ -335,6 +335,7 @@
 .tf-card-box:nth-child(6n+5) .artwork-fallback:before{background:radial-gradient(ellipse,#ff4888,transparent 70%)}
 .tf-card-box:nth-child(6n) .artwork-fallback{background:#17171c!important;color:#ffc334}
 @media(max-width:820px){.toolbar>.roster-shell{flex:1 1 45%}.toolbar>.ghost-btn,.toolbar>.primary-btn{flex:auto}.site-nav-inner{gap:0 4px}.user-picker{max-width:48vw}.nav-link{padding:0 2px}}
+
 </style>
 <style>body{background:#190f29}
 .site-nav{background:#160c2bbd}
@@ -424,8 +425,8 @@ html:has(.flyer-view[open]){overflow:hidden}
 .vm-toggle button{border-radius:24px;padding:0 13px;min-height:44px;background:#ffffff14;font-size:14px}
 .vm button[aria-pressed=true]{background:#e7defe;color:#171321}
 .vm-list{overflow:auto;padding:16px}
-.vm-list button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px;text-align:left;border-radius:12px}
-.vm-list button:hover{background:#534475;color:white}
+.vm-list .venue-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px;text-align:left;border-radius:12px}
+.vm-list .venue-toggle:hover{background:#534475;color:white}
 .vm small,.vm time{display:block;font-size:13px;opacity:.8}
 .vm-card{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);width:min(400px,94%);max-height:min(75%,68svh);overflow:auto;overscroll-behavior:contain;padding:0 14px 10px;border-radius:18px;background:#191821;color:white;border:1px solid #ffffff38;box-shadow:0 12px 40px #0009}
 .vm-card h2{margin:6px 0 12px;font-size:22px}
@@ -566,8 +567,8 @@ html{background:#09090d;color-scheme:dark}
 .lineup h2:before{content:'';background:#bd94ff;width:5px;height:20px;border-radius:3px;transform:skew(-14deg);margin-left:2px}
 .lineup h2 small{margin-left:auto;font-size:12px;color:#bdb7ca;font-weight:500;letter-spacing:0}
 .lineup section{margin-bottom:28px}
-.bill-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 18px;align-items:start}
-.bill{min-width:0;overflow-wrap:anywhere}
+.bill-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.bill{display:grid;grid-template-columns:clamp(100px,30%,180px) minmax(0,1fr);align-items:start;gap:12px;min-width:0;overflow-wrap:anywhere}
 .print{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:12px;background:#201c2c}
 .print-art,.print-art .friend-row-art{display:grid;place-items:center;width:100%;height:100%;min-height:0;min-width:0;border-radius:0;padding:0;font-size:38px;cursor:zoom-in}
 .print-art{position:absolute;inset:0}
@@ -583,7 +584,6 @@ html{background:#09090d;color-scheme:dark}
 .bill .sales{gap:0 14px;margin:4px 0 0}
 .bill .sales a{font-size:13px;padding:4px 0;min-height:38px;max-width:100%;border:0;border-radius:0;background:none;color:#f0edf8;font-weight:550}
 .page .bill-action{font-size:13px;color:#cfb4ff;font-weight:600;min-height:38px}
-.bill.expanded{grid-column:1/-1;display:grid;grid-template-columns:105px 1fr;gap:12px}
 .bill-detail{grid-column:1/-1}
 @media(max-width:960px){
 :root{--nav:54px}
@@ -592,7 +592,6 @@ html{background:#09090d;color-scheme:dark}
 .nav-links .nav-link{flex:1;min-width:0;flex-direction:column;padding:4px 0;font-size:11px;gap:3px;height:50px;border-radius:0}
 .nav-links .active{color:#d4baff}
 .page{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
-.bill-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:700px){
 .page{padding:8px 14px calc(104px + env(safe-area-inset-bottom))}
@@ -605,7 +604,7 @@ html{background:#09090d;color-scheme:dark}
 .plan-line{gap:4px;justify-content:space-between;font-size:12px;min-height:40px;white-space:nowrap}
 .page .plan-line select{font-size:12px;min-height:40px;height:40px;padding-right:17px;max-width:95px}
 .page .period-jump{min-width:28px;min-height:40px;margin:0}
-.bill-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px}
+.bill-grid{gap:17px}
 .lineup h2{margin-bottom:10px}
 .bill .sales a{font-size:12px}
 }
@@ -636,6 +635,17 @@ html{background:#09090d;color-scheme:dark}
 .bill .sales a:hover,.page .bill-action:hover{text-decoration:underline;text-underline-offset:4px}
 @media(max-width:700px){.discover-bar{column-gap:18px}.page .date-trigger{font-size:14px}.page .area-picker{font-size:14px!important}}
 @media(max-width:365px){.discover-bar{column-gap:9px}.page .date-trigger,.page .area-picker{font-size:13px!important}}
+.vm-list .venue-toggle{min-height:52px;border-bottom:1px solid #ffffff20;border-radius:0;gap:8px}
+.venue-toggle b{font-size:24px;color:#cbadff}
+.vm-list .vm-card{position:static;transform:none;width:100%;max-height:none;overflow:visible;padding:8px 0;background:none;box-shadow:none;border:0}
+.vm-layout{grid-template-columns:minmax(0,1fr) minmax(340px,38%)}
+.page .join-rave{display:block;color:#d4baff;font-weight:700;min-height:44px}
+@media(max-width:760px){
+ .vm-layout{grid-template-columns:minmax(0,1fr);--height:28svh;gap:8px}
+ .vm .vm-list{height:max(200px,calc(72svh - 260px - env(safe-area-inset-bottom)));padding:10px}
+ .vm-key{display:none}
+ .vm-list .vm-front{height:95px}
+}
 </style>
 </head>
 <body>
@@ -882,7 +892,8 @@ function Night({event,onPlan,people,me,crew,inPopup=false,board,expanded,toggle}
       h('button',{className:'bill-title',onClick:()=>openArt(flyer,art)},event.artist),
       h('div',{className:'bill-place'},h(Glyph,{name:'pin',size:15}),event.venue||'Venue TBA'),
       going.length>0&&h('div',{className:'bill-crew'},h(Glyph,{name:'crew',size:16}),going.length+' going'),
-      event.id==null?h(React.Fragment,null,h(Sales,{event}),h('button',{className:'bill-action',onClick:()=>onPlan(event)},'+ Add to crew'))
+      h(JoinRave,{event,user:board.currentUser,onJoin:board.onJoin}),
+      event.id==null?h(Sales,{event})
         :h('button',{className:'bill-action','aria-expanded':expanded,onClick:toggle},expanded?'Close details ↑':'Tickets & crew ↓')),
     expanded&&h('div',{className:'bill-detail'},h(ShowCard,{show:event,...board})));
  }
@@ -1188,7 +1199,18 @@ function EventCrew({event,friends,user,onOpen}){
    h('span',null,text));
 }
 
-function VenueMap({shows,friends,user,onOpenGoing}){
+function JoinRave({event,user,onJoin}){
+ const [busy,setBusy]=useState(false);
+ const going=event.tickets?.some(t=>t.friend_id===user?.id&&t.count>0);
+ async function join(){
+   setBusy(true);
+   try {await onJoin(event)} finally {setBusy(false)}
+ }
+ return h('button',{className:'join-rave',disabled:busy||going,onClick:join},
+   going?'✓ Going':busy?'Saving…':'I’m going');
+}
+
+function VenueMap({shows,friends,user,onOpenGoing,onJoin}){
  const [days,setDays]=useState(7),[area,setArea]=useState('All'),[selected,select]=useState(null);
  const [mode,setMode]=useState('3D'),[fallback,setFallback]=useState(false);
  const [failed,fail]=useState(false),[loading,setLoading]=useState(true);
@@ -1202,7 +1224,7 @@ function VenueMap({shows,friends,user,onOpenGoing}){
    if(mode==='3D')map.current?.focus(v);
    else map.current?.setView([v.lat,v.lng],16,{animate:false});
    if(mode==='2D'&&map.current)map.current.panBy([0,Math.round(host.current.clientHeight*.29)],{animate:false});
-   host.current?.scrollIntoView({block:'nearest'});
+
  }
  // The 3D city stays mounted while filters change; only its venues are replaced.
  useEffect(()=>{
@@ -1248,7 +1270,10 @@ function VenueMap({shows,friends,user,onOpenGoing}){
    return ()=>{disposed=true;clearLabels?.();map.current?.remove();map.current=null};
  },[venues,mode]);
  const openRef=useRef(open);openRef.current=open;
- useEffect(()=>{if(selected){close.current?.focus({preventScroll:true});close.current?.closest('aside')?.scrollIntoView({block:'nearest'})}},[selected]);
+ useEffect(()=>{
+   const row=close.current;
+   if(row)row.parentElement.scrollTop=row.offsetTop-row.parentElement.offsetTop;
+ },[selected]);
  const toggle=(items,value,change)=>h('div',{className:'vm-toggle'},items.map(i=>h('button',{
    key:i,'aria-pressed':value===i,onClick:()=>change(i)
  },typeof i==='number'?'Next '+i+' days':i)));
@@ -1261,22 +1286,20 @@ function VenueMap({shows,friends,user,onOpenGoing}){
    h('div',{className:'vm-layout'},
      h('div',{className:'vm-frame'},
        h('div',{key:mode,ref:host,className:'vm-map','aria-label':'NYC venues'},failed?'Map unavailable. Choose a venue from the list.':null),
-       mode==='3D'&&loading&&h('small',{className:'cm-loading',role:'status'},'Loading the city…'),
-       active&&h('aside',{key:active.name,className:'vm-card',role:'dialog','aria-label':active.name},
-         h('button',{ref:close,className:'vm-close','aria-label':'Close calendar',onClick:dismiss},'×'),
-         h('div',{className:'vm-summary'},h('small',null,active.area+' · Next '+days+' days'),
-         h('h2',null,active.name)),
+       mode==='3D'&&loading&&h('small',{className:'cm-loading',role:'status'},'Loading the city…')
+     ),
+     h('div',{className:'vm-list'},
+       venues.map(v=>h(React.Fragment,{key:v.name},
+         h('button',{className:'venue-toggle',ref:v===active?close:null,'aria-expanded':v===active,onClick:()=>v===active?dismiss():open(v)},
+           h('span',null,v.name,h('small',null,v.area+' · '+v.events.length+' events')),h('b',null,v===active?'−':'+')),
+         v===active&&h('div',{className:'vm-card'},
          h(VenueFront,{name:active.name}),
          h('a',{className:'vm-directions',href:directionsUrl(active),target:'_blank',rel:'noopener noreferrer','aria-label':'Directions to '+active.name+' in Google Maps'},'Directions ↗'),
          active.events.length?active.events.map((e,i)=>h(Night,{
-           key:[e.id,e.date,e.artist,i].join('|'),event:e,inPopup:true,crew:h(EventCrew,{event:e,friends,user,onOpen:onOpenGoing})
+           key:[e.id,e.date,e.artist,i].join('|'),event:e,inPopup:true,crew:h(React.Fragment,null,h(EventCrew,{event:e,friends,user,onOpen:onOpenGoing}),h(JoinRave,{event:e,user,onJoin}))
          })):h('p',null,'No events listed for these dates.')
-       )
-     ),
-     h('div',{className:'vm-list'},
-       h('small',null,venues.length+' venues · Approximate locations'),
-       venues.map(v=>h('button',{key:v.name,'aria-pressed':selected===v.name,onClick:()=>open(v)},
-         h('span',null,v.name,h('small',null,v.area)),h('b',null,v.events.length||'–')))
+         )
+       ))
      )
    )
  );
@@ -1782,6 +1805,30 @@ function App() {
     return true;
   };
 
+  async function ensureShow(event){
+    if(event.id!=null)return event.id;
+    const {date,artist,venue,links}=event;
+    const lookup=await sb.from('shows').select('*').eq('date',date);
+    if(lookup.error)throw lookup.error;
+    let show=linkedShow(event,lookup.data);
+    if(!show){
+      const result=await sb.from('shows').insert({date,artist,venue,note:links.R||null,
+        dice_url:links.D||null,crowdvolt_url:links.C||null}).select().single();
+      if(result.error)throw result.error;
+      show=result.data;
+    }
+    setShows(rows=>rows.some(s=>s.id===show.id)?rows:[...rows,show]);
+    return show.id;
+  }
+
+  async function joinRave(event){
+    if(!currentUser)return showToast('Select your profile first');
+    try {
+      const id=await ensureShow(event);
+      await setTicketCount(id,currentUser.id,1,currentUser.id);
+    } catch(error){showToast(error.message||'Could not save attendance')}
+  }
+
   const toggleReaction = async (showId, friendId, vote) => {
     const existing = reactions.find((r) => r.show_id === showId && r.friend_id === friendId);
     if (existing && existing.vote === vote) {
@@ -1893,8 +1940,8 @@ function App() {
     ),
     h('main', { className: 'page', id: 'raves' },
     // Content below panel (events are their own cards, no outer wrapper)
-    tab==='map'&&h(VenueMap,{shows:showsEnriched,friends,user:currentUser,onOpenGoing:setGoingListShowId}),
-    tab === 'shows' && h(ShowsView, {onPlan:e=>setAddModalOpen(e),
+    tab==='map'&&h(VenueMap,{onJoin:joinRave,shows:showsEnriched,friends,user:currentUser,onOpenGoing:setGoingListShowId}),
+    tab === 'shows' && h(ShowsView, {onJoin:joinRave,onPlan:e=>setAddModalOpen(e),
       shows: sorted, allShows: showsEnriched, friends, currentUser, view: eventView,
       isAdmin,
       filter, setFilter,
@@ -1978,7 +2025,8 @@ function App() {
       showId: addTicketsModal?.showId ?? null,
       friends, shows: showsEnriched, currentUser,
       onClose: () => setAddTicketsModal(null),
-      onSave: async (showId, friendId, count, isPrivate) => {
+      onSave: async (event, friendId, count, isPrivate) => {
+        const showId = await ensureShow(event);
         const ok = await setTicketCount(showId, friendId, count, currentUser?.id || friendId, isPrivate, { removeOnZero: false });
         if (ok) setAddTicketsModal(null);
         return ok;
@@ -2286,7 +2334,7 @@ function DiscoveryBar({options,change,months,today,tools,toggleTools}){
    h('div',{className:'browse-tabs',role:'group','aria-label':'Browse raves'},['All','Popular','New','Saved'].map(v=>h('button',{key:v,'aria-pressed':sort===v,onClick:()=>change({sort:v})},v))));
 }
 
-function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin, filter, setFilter, viewedFriendId, setViewedFriendId, onEditProfile, onAdd, onAddFriend, onImport, onRefreshImages, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList }) {
+function ShowsView({ onJoin,onPlan,shows, allShows, friends, currentUser, view, isAdmin, filter, setFilter, viewedFriendId, setViewedFriendId, onEditProfile, onAdd, onAddFriend, onImport, onRefreshImages, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList }) {
   const browsing=view==='feed'&&filter.status==='upcoming';
   const defaults={choice:'',sort:'All',seller:'',area:''};
   const [tools,showTools]=useState(false);
@@ -2324,7 +2372,7 @@ function ShowsView({ onPlan,shows, allShows, friends, currentUser, view, isAdmin
     filter.search.trim() ? 'Search on' : null,
   ].filter(Boolean).join(' · ');
 
-  const cardProps = { saved,bookmark,friends, currentUser, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList };
+  const cardProps = { onJoin,saved,bookmark,friends, currentUser, onEditChip, onToggleReaction, onDeleteShow, onEditShow, onAddTickets, onOpenMedia, onOpenGoingList };
 
   const title = filter.status === 'past' ? 'Full time.'
     : view === 'timeline' ? 'The fixtures.'
@@ -4112,9 +4160,18 @@ function FriendRow({ show, friendId, friends, currentUser, onOpenMedia }) {
 
 // ===== Add tickets modal =====
 function AddTicketsModal({ friendId, showId, friends, shows, currentUser, onClose, onSave }) {
-  const allShows = [...shows].filter(s => !s.past || s.id === showId).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const allShows = useMemo(()=>{
+    const today=nyDay();
+    const choices=shows.filter(s=>!s.past||s.id===showId);
+    for(const event of schedule){
+      if(event.date>=today&&!linkedShow(event,shows))choices.push(event);
+    }
+    return choices.sort((a,b)=>a.date.localeCompare(b.date));
+  },[shows,showId]);
   const [selFriendId, setSelFriendId] = useState(friendId || currentUser?.id || friends[0]?.id);
-  const [selShowId, setSelShowId] = useState(showId ?? allShows[0]?.id ?? null);
+  const [selection,setSelection]=useState(null);
+  const selected=allShows.find(s=>selection?String(eventKey(s))===selection:s.id===showId)||allShows[0];
+  const selShowId=selected&&eventKey(selected);
   const [count, setCount] = useState(0);
   const [isPrivate, setIsPrivate] = useState(false);
   const { saving, error, run, close } = useSaveAction(onClose);
@@ -4124,7 +4181,7 @@ function AddTicketsModal({ friendId, showId, friends, shows, currentUser, onClos
 
   const submit = async () => {
     if (!selShowId || !selFriendId) return;
-    await run(() => onSave(selShowId, selFriendId, count, canTogglePrivacy ? isPrivate : undefined));
+    await run(() => onSave(selected, selFriendId, count, canTogglePrivacy ? isPrivate : undefined));
   };
 
   const stepperLabel = count === 0 ? 'interested' : count === 1 ? 'ticket' : 'tickets';
@@ -4141,8 +4198,8 @@ function AddTicketsModal({ friendId, showId, friends, shows, currentUser, onClos
       ),
       h('label', { className: 'field' },
         h('span', { className: 'field-label' }, 'Show'),
-        h('select', { disabled: saving, value: selShowId || '', onChange: e => setSelShowId(parseInt(e.target.value)) },
-          allShows.map(s => h('option', { key: s.id, value: s.id }, formatDate(s.date) + ' · ' + s.artist))
+        h('select', { disabled: saving||!selected, value: selShowId || '', onChange: e => setSelection(e.target.value) },
+          selected?allShows.map(s => h('option', { key:eventKey(s), value:eventKey(s) }, formatDate(s.date) + ' · ' + s.artist+' · '+(s.venue||'TBA'))):h('option',{value:''},'No upcoming shows')
         )
       ),
       h('div', { className: 'stepper' },
