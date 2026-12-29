@@ -650,6 +650,23 @@ html{background:#09090d;color-scheme:dark}
  .vm-key{display:none}
  .vm-list .vm-front{height:95px}
 }
+.vm-find{display:flex;gap:8px;padding:6px 10px;flex:none}
+.vm-find input{min-width:0;flex:1}
+.page .vm-find select{width:142px;padding-left:8px}
+.vm .vm-layout.only-list{grid-template-columns:minmax(0,1fr);grid-template-rows:100%;gap:0}
+.only-list .vm-frame{display:none}
+.vm-list .venue-toggle[aria-expanded=true]{background:#302641;color:#e5d5ff;position:sticky;top:0;z-index:2}
+.vm-list summary{padding:12px 0;cursor:pointer}
+.vm-list .venue-toggle small{display:block;font-size:11px;color:#c6bfce}
+@media(max-width:760px){
+ .vm .vm-toggle{gap:0;margin:0}
+ .page .vm .vm-tools{padding:0 5px;gap:0}
+ .page .vm .vm-toggle button{padding:0 clamp(4px,1.65vw,12px);min-width:32px;background:none;border-radius:0;font-size:12px;color:#bab5c3}
+ .page .vm .vm-toggle button[aria-pressed=true]{color:#dec5ff;box-shadow:inset 0 -2px #c4a0ff}
+ .page .vm .vm-layout:not(.only-list){grid-template-rows:34% minmax(0,1fr)}
+ .vm-list .venue-toggle{padding:9px 6px}
+ .vm-list .venue-toggle b{font-size:22px;color:#d3afff}
+}
 </style>
 </head>
 <body>
@@ -1220,18 +1237,26 @@ function JoinRave({event,user,onJoin}){
 
 function VenueMap({shows,friends,user,onOpenGoing,onJoin}){
  const [days,setDays]=useState(7),[area,setArea]=useState('All'),[selected,select]=useState(null);
- const [mode,setMode]=useState('3D'),[fallback,setFallback]=useState(false);
+ const [query,search]=useState(''),list=useRef(null);
+ const [mode,setMode]=useState(()=>matchMedia('(max-width:760px)').matches?'2D':'3D'),[fallback,setFallback]=useState(false);
  const [failed,fail]=useState(false),[loading,setLoading]=useState(true);
  const host=useRef(null),map=useRef(null),close=useRef(null),shownArea=useRef(null);
  const today=nyDay();
  const venues=useMemo(()=>venueAgenda(shows,today,days).filter(v=>area==='All'||area===v.area),[shows,today,days,area]);
- const active=venues.find(v=>v.name===selected);
+ const norm=x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const q=norm(query.trim());
+ const results=venues.map(v=>!q||v.aliases.some(a=>norm(a).includes(q))?v:
+   {...v,events:v.events.filter(e=>norm(e.artist).includes(q))})
+   .filter(v=>v.events.length||q&&v.aliases.some(a=>norm(a).includes(q))||!q&&selected===v.name)
+   .sort((a,b)=>(a.events[0]?.date||'z').localeCompare(b.events[0]?.date||'z')||a.name.localeCompare(b.name));
+ const active=results.find(v=>v.name===selected);
+ useEffect(()=>{if(list.current)list.current.scrollTop=0},[query,area,days]);
  function dismiss(){select(null);map.current?.showAll?.()}
  function open(v){
+   if(!results.some(r=>r.name===v.name))search('');
    select(v.name);
    if(mode==='3D')map.current?.focus(v);
-   else map.current?.setView([v.lat,v.lng],16,{animate:false});
-   if(mode==='2D'&&map.current)map.current.panBy([0,Math.round(host.current.clientHeight*.29)],{animate:false});
+   else if(mode==='2D')map.current?.setView([v.lat,v.lng],16,{animate:false});
 
  }
  // The 3D city stays mounted while filters change; only its venues are replaced.
@@ -1272,7 +1297,7 @@ function VenueMap({shows,friends,user,onOpenGoing,onJoin}){
      };
      m.showAll=()=>m.fitVenues(venues,15);
      m.showAll();
-     clearLabels=venueLabels(m,host.current,venues,open,v=>m.latLngToContainerPoint([v.lat,v.lng]));
+     clearLabels=venueLabels(m,host.current,venues,v=>openRef.current(v),v=>m.latLngToContainerPoint([v.lat,v.lng]));
      m.on('click',()=>select(null));
    }).catch(()=>{if(!disposed)fail(true)});
    return ()=>{disposed=true;clearLabels?.();map.current?.remove();map.current=null};
@@ -1281,31 +1306,34 @@ function VenueMap({shows,friends,user,onOpenGoing,onJoin}){
  useEffect(()=>{
    const row=close.current;
    if(row)row.parentElement.scrollTop=row.offsetTop-row.parentElement.offsetTop;
- },[selected]);
+ },[selected,mode]);
  const toggle=(items,value,change)=>h('div',{className:'vm-toggle'},items.map(i=>h('button',{
    key:i,'aria-pressed':value===i,onClick:()=>change(i)
  },typeof i==='number'?'Next '+i+' days':i)));
  return h('section',{className:'dash vm',onKeyDown:e=>{if(e.key==='Escape')dismiss()}},
-   h('div',{className:'dash-line'},h('h1',null,'Venue map'),toggle([7,30],days,setDays)),
+   h('div',{className:'vm-find'},
+     h('input',{type:'search','aria-label':'Venue or artist',placeholder:'Venue or artist',value:query,onChange:e=>{search(e.target.value);select(null)}}),
+     h('select',{'aria-label':'Event dates',value:days,onChange:e=>{setDays(Number(e.target.value));select(null)}},[1,7,30].map(n=>h('option',{key:n,value:n},n===1?'Today':'Next '+n+' days')))),
    h('div',{className:'vm-tools'},toggle(['All','Brooklyn','Manhattan'],area,a=>{setArea(a);select(null)}),
-     toggle(['3D','2D'],mode,value=>{select(null);setFallback(false);setMode(value)})),
+     toggle(['2D','3D','List'],mode,value=>{setFallback(false);setMode(value)})),
    fallback&&h('small',null,'3D unavailable. Showing the street map.'),
    h('div',{className:'vm-key'},h('span',null,'Upcoming events'),h('span',null,'No events listed'),h('span',null,'Tap a venue for its calendar, or a number to zoom in')),
-   h('div',{className:'vm-layout'},
+   h('div',{className:'vm-layout'+(mode==='List'?' only-list':'')},
      h('div',{className:'vm-frame'},
        h('div',{key:mode,ref:host,className:'vm-map','aria-label':'NYC venues'},failed?'Map unavailable. Choose a venue from the list.':null),
        mode==='3D'&&loading&&h('small',{className:'cm-loading',role:'status'},'Loading the city…')
      ),
-     h('div',{className:'vm-list'},
-       venues.map(v=>h(React.Fragment,{key:v.name},
+     h('div',{className:'vm-list',ref:list},
+       !results.length&&h('p',{role:'status'},'No matches. Try another date or area.'),
+       results.map(v=>h(React.Fragment,{key:v.name},
          h('button',{className:'venue-toggle',ref:v===active?close:null,'aria-expanded':v===active,onClick:()=>v===active?dismiss():open(v)},
-           h('span',null,v.name,h('small',null,v.area+' · '+v.events.length+' events')),h('b',null,v===active?'−':'+')),
+           h('span',null,v.name,h('small',null,v.area+' · '+(v.events.length?formatDate(v.events[0].date)+' · '+v.events.length+(v.events.length===1?' event':' events'):'No events'))),h('b',null,v===active?'−':'+')),
          v===active&&h('div',{className:'vm-card'},
-         h(VenueFront,{name:active.name}),
-         h('a',{className:'vm-directions',href:directionsUrl(active),target:'_blank',rel:'noopener noreferrer','aria-label':'Directions to '+active.name+' in Google Maps'},'Directions ↗'),
          active.events.length?active.events.map((e,i)=>h(Night,{
            key:[e.id,e.date,e.artist,i].join('|'),event:e,inPopup:true,crew:h(React.Fragment,null,h(EventCrew,{event:e,friends,user,onOpen:onOpenGoing}),h(JoinRave,{event:e,user,onJoin}))
-         })):h('p',null,'No events listed for these dates.')
+         })):h('p',null,'No events listed for these dates.'),
+         h('a',{className:'vm-directions',href:directionsUrl(active),target:'_blank',rel:'noopener noreferrer','aria-label':'Directions to '+active.name+' in Google Maps'},'Directions ↗'),
+         h('details',null,h('summary',null,'Venue entrance'),h(VenueFront,{name:active.name}))
          )
        ))
      )
