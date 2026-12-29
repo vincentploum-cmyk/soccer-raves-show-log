@@ -650,6 +650,24 @@ html{background:#09090d;color-scheme:dark}
  .vm-key{display:none}
  .vm-list .vm-front{height:95px}
 }
+/* Compact chronological event rows */
+.page .lineup section{margin:0 0 14px}
+.page .lineup h2{font-size:18px;text-transform:uppercase;color:#d1b2ff;letter-spacing:.015em;margin:0;padding:12px 0;border-bottom:1px solid #ffffff26}
+.page .lineup h2:before{width:2px;transform:skew(-30deg);margin:0 5px}
+.page .bill-grid{gap:0}
+.page .bill{grid-template-columns:clamp(74px,22vw,112px) minmax(0,1fr);gap:0 12px;border-bottom:1px solid #ffffff1c;padding:10px 0}
+.page .bill .print{aspect-ratio:5/7;width:100%;border-radius:3px}
+.page .bill-copy{padding:0;min-width:0;display:flex;flex-direction:column;align-self:stretch}
+.page .bill-title{font-size:clamp(16px,4vw,20px);line-height:1.18;margin:2px 0 4px;letter-spacing:-.02em}
+.bill-lineup,.bill-place span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bill-lineup{font-size:13px;color:#c2bdca}
+.bill-meta,.bill-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bill-meta{margin-top:auto;padding-top:6px}
+.page .bill-place,.page .bill-crew{margin:0;gap:5px;font-size:12px;text-transform:none;min-width:0}
+.page .bill-crew{flex:none}
+.page .bill-actions button{min-height:42px;font-size:13px;padding:0 2px}
+.page .bill-actions .bill-action{color:#bcb5ca}
+.page .bill-detail{padding-top:8px}
 </style>
 </head>
 <body>
@@ -860,7 +878,7 @@ function Sales({event}){
  return keys.length?h('div',{className:'sales'},keys.map(k=>h(SellerLink,{key:k+urls[k],seller:k,url:urls[k]}))):null;
 }
 
-function Night({event,onPlan,people,me,crew,inPopup=false,board,expanded,toggle}){
+function Night({event,onPlan,people,me,crew,inPopup=false,board,expanded,toggle,showDate}){
  const ref=useRef(null);
  const [art,setArt]=useState(event.artist_image_url||event.media?.find(m=>m.kind==='photo')?.url);
  useEffect(()=>{
@@ -896,14 +914,16 @@ function Night({event,onPlan,people,me,crew,inPopup=false,board,expanded,toggle}
         h(ArtistPhoto,{artist:event.artist,imgUrl:art,className:'friend-row-art'})),
       h('button',{className:'save-bill','aria-label':(marked?'Unsave ':'Save ')+event.artist,'aria-pressed':marked,onClick:()=>bookmark(key)},h(Glyph,{name:'save',size:18}))),
     h('div',{className:'bill-copy'},
-      h('time',null,formatDate(event.date)),
+      showDate&&h('time',null,formatDate(event.date)),
       h('button',{className:'bill-title',onClick:()=>openArt(flyer,art)},event.artist),
-      h('div',{className:'bill-place'},h(Glyph,{name:'pin',size:15}),event.venue||'Venue TBA'),
-      going.length>0&&h('div',{className:'bill-crew'},h(Glyph,{name:'crew',size:16}),going.length+' going'),
-      h(JoinRave,{event,user:board.currentUser,onJoin:board.onJoin}),
-      event.id==null?h(Sales,{event})
-        :h('button',{className:'bill-action','aria-expanded':expanded,onClick:toggle},expanded?'Close details ↑':'Tickets & crew ↓')),
-    expanded&&h('div',{className:'bill-detail'},h(ShowCard,{show:event,...board})));
+      event.lineup&&typeof event.lineup==='string'&&event.lineup!==event.artist&&h('span',{className:'bill-lineup'},event.lineup),
+      h('div',{className:'bill-meta'},
+        h('div',{className:'bill-place'},h(Glyph,{name:'pin',size:14}),h('span',null,event.venue||'Venue TBA')),
+        going.length>0&&h('div',{className:'bill-crew','aria-label':going.length+' going'},h(Glyph,{name:'crew',size:15}),going.length)),
+      h('div',{className:'bill-actions'},
+        h(JoinRave,{event,user:board.currentUser,onJoin:board.onJoin}),
+        h('button',{className:'bill-action','aria-expanded':expanded,onClick:toggle},expanded?'Close ↑':event.id==null?'Tickets ↓':'Details ↓'))),
+    expanded&&h('div',{className:'bill-detail'},event.id==null?h(Sales,{event}):h(ShowCard,{show:event,...board})));
  }
  return h('article',{ref,className:inPopup?'vm-event':'night-tile',onClick:e=>{if(!e.target.closest('a,button'))openArt(event,art)}},
    h('button',{className:'night-cover',onClick:()=>openArt(event,art),'aria-label':'View artwork for '+event.artist},
@@ -2474,11 +2494,10 @@ function PosterFeed({shows,cardProps,onPlan,sort,today}){
  }
  return h('div',{className:'lineup'},
    groups.map(([title,items])=>h('section',{key:title},
-    h('h2',null,title,h('small',null,title===groups[0][0]?shows.length+' '+(shows.length===1?'event':'events')+' total':null)),
-    sort==='New'&&h('p',{className:'subtle'},'NYC listings added Dec 25, 2026'),
+    h('h2',null,title),
     h('div',{className:'bill-grid'},items.map(event=>{
       const key=eventKey(event);
-      return h(Night,{key,event,onPlan,board:cardProps,expanded:expanded===key,toggle:()=>expand(expanded===key?null:key)});
+      return h(Night,{key,event,onPlan,board:cardProps,showDate:sort!=='All',expanded:expanded===key,toggle:()=>expand(expanded===key?null:key)});
     })))),
    shows.length>limit&&h('button',{ref:sentinel,className:'ghost-btn',onClick:()=>more(n=>n+16)},'More raves'));
 }
