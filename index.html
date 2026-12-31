@@ -435,10 +435,11 @@ html:has(.flyer-view[open]){overflow:hidden}
 .vm-card .vm-directions{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin-bottom:14px;border:1px solid #ffffff45;border-radius:13px;color:white;font-size:14px;font-weight:600;text-decoration:none}.vm-card .vm-directions:hover{background:#ffffff1f}
 .vm-trip{padding:12px 0;border-top:1px solid #ffffff26;font-size:14px}
 .vm-trip-times{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px}
-.vm-trip small button{min-height:44px;padding:0 6px;font-size:13px;color:#dfc6ff;text-decoration:underline}
+.vm-trip small button{display:block;min-height:44px;padding:0;font-size:13px;color:#dfc6ff;text-decoration:underline}
 .vm-trip label{display:block;font-weight:600}
 .vm-trip input{display:block;width:100%;min-height:44px;margin:6px 0;padding:0 12px;border:1px solid #ffffff45;border-radius:11px;background:#ffffff14;color:white;font-size:16px}
 .vm-trip>button,.vm-trip-actions button{min-height:44px;padding:0 14px;border:1px solid #ffffff45;border-radius:13px;font-size:14px;font-weight:600}
+.vm-trip .vm-station{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;text-align:left}
 .vm-trip-actions{display:flex;gap:8px;margin-top:8px}
 .vm-event-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.vm-event-row .sales{margin:0}
 .vm .vm-crew{flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0;font-size:14px;line-height:1.25;text-align:left;color:#e2d9f5}
@@ -1218,53 +1219,44 @@ function VenueFront({name}){
 // Google Maps fills in the start and live travel times. Search by name, since our points are approximate.
 const directionsUrl=v=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(v.name.replace(/ (NYC|New York)$/,'')+', '+(v.area==='Manhattan'?'New York':v.area)+', NY');
 
-// Travel times from home. The address stays in this browser, apart from each lookup.
-const HOME_KEY='srHomeAddress',tripCache=new Map();
-let tripsReady;
-const checkTrips=()=>tripsReady||=fetch('/api/travel-time').then(r=>r.ok?r.json():{}).then(d=>d.ready===true).catch(()=>{tripsReady=null;return false});
-const tripText=m=>m<60?m+' min':Math.floor(m/60)+' hr'+(m%60?' '+m%60+' min':'');
-async function fetchTrip(home,venue){
- const key=home+'|'+venue.name,hit=tripCache.get(key);
- if(hit&&Date.now()-hit.at<300000)return hit.trip;
- const res=await fetch('/api/travel-time',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({home,lat:venue.lat,lng:venue.lng})});
- if(res.status===422||res.status===400)return {error:'Google couldn’t find that address.'};
- if(!res.ok)throw new Error('Travel time '+res.status);
- const trip=await res.json();
- tripCache.set(key,{at:Date.now(),trip});
- return trip;
-}
+// Usual travel times from the nearest subway station, worked out ahead of time by scripts/travel-times.
+// The station is remembered only in this browser.
+const HOME_KEY='srHomeStation';
+let tripData;
+const loadTrips=()=>tripData||=fetch('travel-times.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(()=>{tripData=null;return null});
+const stationName=([name,lines])=>name+' ('+lines+')';
+const stationKey=text=>text.toLowerCase().replace(/(\d)(st|nd|rd|th)\b/g,'$1').replace(/\bstreet\b/g,'st').replace(/\bavenue\b/g,'av').replace(/\bsquare\b/g,'sq').replace(/[^a-z0-9]+/g,' ').trim();
+const tripText=m=>{const n=Math.max(5,Math.round(m/5)*5);return 'about '+(n<60?n+' min':Math.floor(n/60)+' hr'+(n%60?' '+n%60+' min':''))};
 function TravelTime({venue}){
- const [ready,setReady]=useState(false),[home,setHome]=useState(()=>localStorage.getItem(HOME_KEY)||'');
- const [editing,edit]=useState(false),[trip,setTrip]=useState(null),[tries,retry]=useState(0);
- useEffect(()=>{let on=true;checkTrips().then(ok=>{if(on)setReady(ok)});return ()=>{on=false}},[]);
- useEffect(()=>{
-   if(!ready||!home)return;
-   let on=true;setTrip(null);
-   fetchTrip(home,venue).catch(()=>({error:'Couldn’t get travel times.',again:true})).then(t=>{if(on)setTrip(t)});
-   return ()=>{on=false};
- },[ready,home,venue.name,tries]);
- function save(e){
-   e.preventDefault();
-   const next=e.currentTarget.elements.home.value.trim();
+ const [data,setData]=useState(null),[home,setHome]=useState(()=>localStorage.getItem(HOME_KEY)||'');
+ const [editing,edit]=useState(false),[query,search]=useState('');
+ useEffect(()=>{let on=true;loadTrips().then(d=>{if(on)setData(d)});return ()=>{on=false}},[]);
+ if(!data)return null;
+ // A venue added since the times were worked out borrows them from one within a few blocks.
+ const away=([,lat,lng])=>Math.hypot((lat-venue.lat)*111200,(lng-venue.lng)*84400);
+ const spot=data.venues.reduce((best,v,i)=>away(v)<away(data.venues[best])?i:best,0);
+ if(away(data.venues[spot])>400)return null;
+ function choose(next){
    if(next)localStorage.setItem(HOME_KEY,next);else localStorage.removeItem(HOME_KEY);
-   setHome(next);edit(false);
+   setHome(next);edit(false);search('');
  }
- if(!ready)return null;
- if(editing)return h('form',{className:'vm-trip',onSubmit:save},
-   h('label',null,'Home address',h('input',{name:'home',defaultValue:home,autoComplete:'street-address',placeholder:'Street, city, ZIP',maxLength:200,minLength:5,autoFocus:true})),
-   h('small',null,'Saved only in this browser. Sent to Google to work out each trip. Clear it to remove it.'),
-   h('div',{className:'vm-trip-actions'},h('button',{type:'submit'},'Save'),h('button',{type:'button',onClick:()=>edit(false)},'Cancel')));
- if(!home)return h('div',{className:'vm-trip'},h('button',{type:'button',onClick:()=>edit(true)},'Add home for travel times'));
- const times=trip&&[trip.drive&&['Drive',trip.drive],trip.transit&&['Transit',trip.transit]].filter(Boolean);
- return h('div',{className:'vm-trip',role:'status'},
-   !trip?h('span',null,'Getting travel times…'):
-   trip.error?h('span',null,trip.error):
-   times.length?h('div',{className:'vm-trip-times'},times.map(([label,m])=>h('span',{key:label},label+' ',h('b',null,tripText(m))))):
-   h('span',null,'No route found from home.'),
-   trip?.unsure&&h('small',null,'Google wasn’t sure about your address. Check it’s complete.'),
-   h('small',null,times?.length?'From home, leaving now ':null,
-     trip?.again&&h('button',{type:'button',onClick:()=>retry(n=>n+1)},'Try again'),
-     h('button',{type:'button',onClick:()=>edit(true)},'Change home')));
+ const station=data.stations.find(s=>stationName(s)===home);
+ if(editing){
+   const words=stationKey(query).split(' ').filter(Boolean);
+   const score=s=>stationKey(s[0]).startsWith(words.join(' '))?0:1;
+   const found=words.length?data.stations.filter(s=>{const parts=stationKey(stationName(s)).split(' ');return words.every(w=>parts.some(p=>/^\d+$/.test(w)?p===w:p.startsWith(w)))}).sort((a,b)=>score(a)-score(b)):[];
+   return h('div',{className:'vm-trip'},
+     h('label',null,'Subway station nearest home',h('input',{type:'search',value:query,placeholder:'Bedford Av',autoComplete:'off',autoFocus:true,onChange:e=>search(e.target.value)})),
+     found.slice(0,6).map(s=>h('button',{key:stationName(s),type:'button',className:'vm-station',onClick:()=>choose(stationName(s))},s[0],h('small',null,s[1]))),
+     words.length>0&&!found.length&&h('small',{role:'status'},'No station with that name.'),
+     found.length>6&&h('small',null,'Keep typing to narrow it down.'),
+     h('div',{className:'vm-trip-actions'},h('button',{type:'button',onClick:()=>{edit(false);search('')}},'Cancel'),station&&h('button',{type:'button',onClick:()=>choose('')},'Remove')));
+ }
+ if(!station)return h('div',{className:'vm-trip'},h('button',{type:'button',onClick:()=>edit(true)},'Add home station for travel times'));
+ const transit=station[2][spot],drive=station[3][spot];
+ return h('div',{className:'vm-trip'},
+   h('div',{className:'vm-trip-times'},transit!==null&&h('span',null,'Transit ',h('b',null,tripText(transit))),drive!==null&&h('span',null,'Drive ',h('b',null,tripText(drive)))),
+   h('small',null,'From '+station[0]+'. Saturday night subway timetable, driving without traffic. ',h('button',{type:'button',onClick:()=>edit(true)},'Change station')));
 }
 
 // Who has tickets: you first, then the crew. Private tickets show only to their owner.
